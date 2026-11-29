@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 12.3
+**Version:** 12.4
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-11-29  
@@ -169,7 +169,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.9 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-27 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.36 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-29 | Pending Project Owner approval |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.21 | Proposed — Readiness assessment; not an architectural approval | Published | Project Owner | 2026-11-29 | No architectural approval implied |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.22 | Proposed — Readiness assessment; not an architectural approval | Published | Project Owner | 2026-11-29 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.6 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published | Project Owner | 2026-11-29 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -179,7 +179,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 12.3 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-29 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 12.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-29 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.29 | Draft — Under Documentation Review | Published | Project Owner | 2026-11-19 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.51 | Draft — Under Documentation Review | Published | Project Owner | 2026-11-29 | Pending documentation review |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
@@ -412,9 +412,9 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-11-29  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `3ebbfd02e4b70af1f11b3795deb73ec9b004f600`
+**Baseline Commit Inspected:** `31d9012a7c08412d58ba283fa5f1b1dd65450576`
 
-This repository-only snapshot reflects the published `main` branch; the local Working Tree was not inspected. The controlled inventory records Document 02 v1.60, Document 03 v1.64, Document 04 v1.41, Document 08 v1.10, Document 15 v4.36, Document 16 v5.21, Document 17 v3.6, GENI-ADR-011 v1.15, ADR Registry v1.51, and GENI-ADR-005-POC-001 v1.39. The executable baseline includes an immutable `SourceRecord` domain contract and a read-only `SourceRepository.get_by_id` port, in addition to the ArticleRevision orchestration and Article/ArticleRevision repository ports. Source configuration metadata is not collection authorization: source discovery, collection, configuration mutation, health/reliability/relationship assessment, durable Source persistence, and network acquisition remain unimplemented and gated. Basic URL parsing is not SSRF protection; use-time DNS, redirect, egress and operation-specific rights checks remain required.
+This repository-only snapshot reflects the published `main` branch; the local Working Tree was not inspected. The controlled inventory records Document 02 v1.60, Document 03 v1.64, Document 04 v1.41, Document 08 v1.10, Document 15 v4.36, Document 16 v5.22, Document 17 v3.6, GENI-ADR-011 v1.15, ADR Registry v1.51, and GENI-ADR-005-POC-001 v1.39. The executable baseline includes an immutable `SourceRecord` domain contract and a read-only `SourceRepository.get_by_id` port, in addition to the ArticleRevision orchestration and Article/ArticleRevision repository ports. Source configuration metadata is not collection authorization: source discovery, collection, configuration mutation, health/reliability/relationship assessment, durable Source persistence, and network acquisition remain unimplemented and gated. Basic URL parsing is not SSRF protection; use-time DNS, redirect, egress and operation-specific rights checks remain required.
 
 The inspected executable application/PoC source snapshot is `8b533a7de0b291a287d688b379478e5183db46fc`. Application CI run `46258807139` passed all 306 tests with lock verification, Ruff and mypy; Documentation Validation run `46258807131` passed all 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 PoC run `46258807475` passed all 63 methods (53 PostgreSQL integration methods and ten standalone unit tests; 11 PoC-only migrations; artifact `15308459861`). The PoC includes actual ArticleRevisionService PostgreSQL integration through PoC-only Article, revision, idempotency, and grant-authorization adapters. Twelve service integration tests use injected test verifiers; two additional tests exercise the real authorization adapter. The content-rights verifier remains a test double, and no production adapters are qualified. The PoC remains partial: no approved workload profile or performance thresholds, production key custody/rotation, retention enforcement, off-site/immutable protection, restore authorization, full cluster recovery, or formal security/operational qualification is evidenced. PostgreSQL remains the Project Owner-selected target but is not production-qualified, and GENI-ADR-005/016 remain Proposed. The inspected documentation snapshot is `3ebbfd02e4b70af1f11b3795deb73ec9b004f600`; the executable application/PoC evidence remains tied only to source snapshot `8b533a7de0b291a287d688b379478e5183db46fc`. This registry refresh itself is a documentation-only follow-up.
 
@@ -934,3 +934,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v12.3):** Synchronizes GENI-DATA-003 v1.64, GENI-IMPL-015 v4.36, GENI-READY-016 v5.21, and GENI-FOUNDATION-017 v3.6 after defining and implementing distinct metadata and retained-content ArticleRevision rights-scope fingerprints. The manifest-definition blocker is closed; authoritative rights verification, policy/profile locking, revocation serialization, and production adapters remain open. The inspected pre-update documentation snapshot is `3ebbfd02e4b70af1f11b3795deb73ec9b004f600`; no ADR approval or production authorization is implied.
+
+
+**Revision Note (v12.4):** Synchronizes GENI-READY-016 v5.22 after clarifying that the pure ArticleRevision rights-scope manifests are implemented, while concrete RightsAssessment/SourceRightsProfile retrieval, metadata-preservation policy binding, and transaction-bound rights revocation serialization remain open. Synchronizes the Document 15 ContentRightsVerifier dependency description. The inspected pre-update snapshot is `31d9012a7c08412d58ba283fa5f1b1dd65450576`; no production rights authorization is implied.

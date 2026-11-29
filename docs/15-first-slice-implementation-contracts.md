@@ -188,7 +188,7 @@ The executable application contract is `ArticleRevisionService.execute(PersistAr
 - `ArticleRepository[ArticleProjection]` and `ArticleRevisionRepository`;
 - `UnitOfWorkFactory`, which creates one fresh transaction for the command;
 - `AuthorizationVerifier`, which resolves the immutable authorization reference for the exact `article.revision.persist` action and Article or source-scoped Article identity;
-- `ContentRightsVerifier`, which revalidates persistent-storage permission for the exact source/content scope and observation time;
+- `ContentRightsVerifier`, which revalidates metadata-access permission for the exact metadata scope and, for available/partial content, persistent-storage permission for the exact retained-content scope at one trusted evaluation instant;
 - `IdempotencyRepository`, which claims and completes the command key in the same UnitOfWork;
 - `ArticleIdGenerator`, which supplies a server-owned Article ID for a new source identity.
 
