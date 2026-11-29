@@ -1379,7 +1379,7 @@ The tranche remains Proposed and disabled. Numeric retry/lease/time limits, cano
 ---
 
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.36  
+**Version:** 4.37  
 **Status:** Proposed — Pending Project Owner Approval  
 **Last Updated:** 2026-11-28
 
