@@ -2,10 +2,10 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.17  
+**Version:** 5.18  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
-**Last Updated:** 2026-11-28  
+**Last Updated:** 2026-11-29  
 **Baseline:** Executable application, tests, and PostgreSQL PoC reviewed on 2026-11-27 commit `64693999aafd1815f8b9f248c2339e622a29e6cf`. Application CI run `46033471250`, Documentation Validation run `46033471137`, and PostgreSQL 18.7 / Python 3.15 PoC run `46033471023` all completed successfully on this exact commit.
 
 ---
@@ -20,7 +20,7 @@ The authority order is:
 
 1. An accepted ADR governs the architectural decision within its scope.
 2. Approved product, architecture, data, security, privacy, and implementation specifications define the applicable requirements.
-3. Document 15 defines the first-slice repository and application contract baseline, subject to its approval gates.
+3. Document 15 v4.35 defines the first-slice repository and application contract baseline, subject to its approval gates.
 4. This document reports readiness and links the outstanding evidence; it cannot supersede those sources.
 
 A published file, passing documentation check, or merged change is not by itself an approval of an architectural decision.
@@ -53,7 +53,7 @@ The following remain absent or incomplete:
 
 - PostgreSQL is the Project Owner-selected target relational engine. The latest isolated PoC-only run against PostgreSQL 18.7 with Psycopg 3.3.9 passed all 60 methods (53 PostgreSQL integration methods and seven standalone unit tests) on source snapshot `64693999aafd1815f8b9f248c2339e622a29e6cf` (GitHub Actions run `46033471023`, evidence artifact `15215770894`). POC-29 through POC-40 cover ArticleRevision concurrency, deferred ownership, idempotency claim/replay and rollback, lease takeover/fencing, unknown external-outcome reconciliation, transaction-bound authorization/content-rights revocation ordering, and payload schema round trips. Additional integration tests execute ArticleRevisionService against the PoC PostgreSQL repositories, exercise same-key concurrent replay and source-identity races, and verify the grant-row lock blocks revocation until commit. Nine service tests use injected test verifiers; the two authorization-adapter tests use the real PoC grant verifier. Content-rights enforcement remains unimplemented. This remains partial PoC evidence, not production qualification. Production KMS/HSM integration, key custody/rotation, retention enforcement, off-site/immutable protection, restore authorization, full cluster/tablespace/configuration/secret recovery, formal security review, approved workload values, and performance thresholds remain outstanding. GENI-ADR-005 and GENI-ADR-016 remain Proposed.
 - PoC-only synchronous UnitOfWork, ArticleRepository, ArticleRevisionRepository, IdempotencyRepository, and PostgreSQLAuthorizationVerifier adapters now exist under `tools/postgres_poc`; they are exercised only in an isolated test schema. They are not production adapters or production migrations. A concrete ContentRightsVerifier, canonical content-scope fingerprint contract, metadata-retention policy binding, production lease/fencing persistence, and ProcessingStepAttempt adapter remain absent.
-- Document 15 v4.34 defines the first source/article-to-report DTO tranches and a gated Event Identity Operation application-contract tranche (typed prepare/apply/reconcile/finalize commands, repository ports, allocation validation, report-impact tracking, idempotency and recovery). GENI-DATA-003 v1.63 maps durable reconciliation work to typed ProcessingStep records, and GENI-ARCH-002 v1.60 aligns WorkflowOrchestrator ownership. These are proposed logical contracts only: GENI-ADR-011/014/016 remain Proposed; ProcessingStep attempts/leases and Event Identity repositories have no qualified durable adapters; merge/split execution remains disabled. Document 08 v1.10 defines deny-by-default role boundaries and a minimum operation-permission catalogue; final role-to-permission grants, policy administration, exact field bounds/canonicalization, and Project Owner approval remain incomplete.
+- Document 15 v4.35 defines the first source/article-to-report DTO tranches and a gated Event Identity Operation application-contract tranche (typed prepare/apply/reconcile/finalize commands, repository ports, allocation validation, report-impact tracking, idempotency and recovery). GENI-DATA-003 v1.63 maps durable reconciliation work to typed ProcessingStep records, and GENI-ARCH-002 v1.60 aligns WorkflowOrchestrator ownership. These are proposed logical contracts only: GENI-ADR-011/014/016 remain Proposed; ProcessingStep attempts/leases and Event Identity repositories have no qualified durable adapters; merge/split execution remains disabled. Document 08 v1.10 defines deny-by-default role boundaries and a minimum operation-permission catalogue; final role-to-permission grants, policy administration, exact field bounds/canonicalization, and Project Owner approval remain incomplete.
 - Validated environment/log-level configuration, safe error-envelope primitives, and allowlisted structured JSON logging now exist. Non-finite numeric metadata is omitted and strict JSON serialization is enforced; centralized exception mapping, metrics, tracing, alerting, and operational telemetry remain incomplete.
 - A pure, fail-closed content-rights persistence gate now exists for exact source/content scope and PERSISTENT_STORAGE assessments. Rights evidence verification, freshness policy, limited-retention deadlines, temporary-content lifecycle, persistence, revocation propagation, deletion, and operation-specific external-processing enforcement remain unimplemented.
 - No source acquisition, rights adapter, LLM execution adapter, economic analysis workflow, report generator, publication client, or delivery client.
@@ -118,7 +118,7 @@ The logical lifecycle contracts for the first-slice state machines are now speci
 ### 5.1 Field-level DTO and command schemas
 
 Document 15 §10.11–10.13 provides field-level DTO tranches for the core article-to-report flow, source configuration/identity and command-to-permission crosswalk. Section 10.14 defines separate structured-output baselines for Importance, Economic Relevance and Economic Impact; §10.15 defines ReportContent and ReportGenerationProvenance; §10.16 adds the pairwise article-deduplication repository, authorization and DTO contracts. These are proposed logical baselines only. Document 03 v1.56 requires actor and immutable authorization references on both duplicate candidate and decision records, bound to their exact operation scope; v1.54 also makes the Source configuration aggregate version explicit. Neither change approves the proposed contracts or enables production persistence.
-For every actual provider request, Document 15 v4.34 requires an LLMUsageRecord linked to the exact Analysis and/or ProcessingRun/ProcessingStep and carrying the applicable privacy-authorization decision, processing purpose, data category, region, transfer assessment, content-rights decision references, provider/model, prompt/schema versions, outcome and retry provenance. Document 08 v1.10 adds the independent `privacy.processing.authorize` permission bound to the exact purpose, operation, data category, payload/input fingerprint, provider/model and region. Privacy authorization must independently ALLOW that exact request, and source-content rights must separately cover the exact payload and use; missing, unknown, expired, revoked or mismatched references block egress.
+For every actual provider request, Document 15 v4.35 requires an LLMUsageRecord linked to the exact Analysis and/or ProcessingRun/ProcessingStep and carrying the applicable privacy-authorization decision, processing purpose, data category, region, transfer assessment, content-rights decision references, provider/model, prompt/schema versions, outcome and retry provenance. Document 08 v1.10 adds the independent `privacy.processing.authorize` permission bound to the exact purpose, operation, data category, payload/input fingerprint, provider/model and region. Privacy authorization must independently ALLOW that exact request, and source-content rights must separately cover the exact payload and use; missing, unknown, expired, revoked or mismatched references block egress.
 Remaining work includes the explicit blockers in Document 15 §§10.10.1, 10.11.9, 10.12.5, 10.13.2, 10.14.5, 10.15.4 and 10.16.4: exact serialization/bounds/canonicalization, remaining query/report-family schemas, assessment vocabularies/scales/uncertainty calibration, template/input-manifest identity, duplicate-pair canonicalization and score/decision calibration, final grant assignments and policy-administration contracts. These documents remain Proposed and do not authorize execution.
 
 ### 5.2 Persistence and transaction implementation
@@ -272,9 +272,9 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.15  
+**Version:** 5.18  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
-**Last Updated:** 2026-11-27
+**Last Updated:** 2026-11-29
 
 **Revision Note (v5.14):** Records exact-main Python 3.15 verification on commit `2ac253d7f93a04d06ff9861d809d4cfdc6840070`: Application CI passed 303 tests with Ruff and mypy; Documentation Validation passed all 23 validator tests; PostgreSQL 18.7 / Psycopg 3.3.9 PoC passed 49 methods across 11 PoC migrations. Marks the synchronous PoC UnitOfWork tranche complete and explicitly distinguishes schema-level JSONB checks from missing application repositories and service-level PostgreSQL integration. The project remains not ready for production; rights-scope canonicalization, concrete adapters, accepted ADRs, and operational gates remain open.
 
@@ -603,3 +603,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.17):** Aligns readiness references with GENI-IMPL-015 v4.35 and GENI-FOUNDATION-017 v3.5. Records that every ArticleRevision state now requires immutable rights-assessment provenance and that Document 15 explicitly blocks a concrete ContentRightsVerifier until separate, versioned metadata-scope and retained-content-scope manifests and assessment-coverage rules are specified. The semantic revision fingerprint and distribution manifest are expressly not interchangeable with ingestion authorization scopes. No exact-commit CI/PoC evidence has been added; production readiness and the existing fail-closed content-retention gate are unchanged.
+
+
+**Revision Note (v5.18):** Synchronizes active Document 15 references with v4.35 and corrects the duplicated footer metadata to match the controlled header version. The 2026-11-28 exact-main Application CI, Documentation Validation, and PostgreSQL PoC runs exposed regressions in the ArticleRevision contract tests and PoC adapter/test harness; no passing rerun is claimed by this note. The overall readiness verdict, Proposed ADR statuses, source-rights gates, and production-activation restrictions remain unchanged.

@@ -493,16 +493,17 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                 while monotonic() < deadline:
                     wait_state = self.admin.execute(
                         """
-                        SELECT wait_event_type
+                        SELECT wait_event_type, wait_event
                         FROM pg_stat_activity
                         WHERE pid <> pg_backend_pid()
                           AND state = 'active'
-                          AND query LIKE '%pg_advisory_xact_lock%'
+                          AND wait_event_type = 'Lock'
+                          AND wait_event = 'advisory'
                         ORDER BY query_start DESC
                         LIMIT 1
                         """
                     ).fetchone()
-                    if wait_state is not None and wait_state[0] == "Lock":
+                    if wait_state is not None and wait_state == ("Lock", "advisory"):
                         blocked_by_advisory_lock = True
                         break
                     if second_returned.is_set():
@@ -696,6 +697,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                     expected_version=first.article_version,
                 ),
                 changed,
+                article_id=first.article_id,
             )
         )
 

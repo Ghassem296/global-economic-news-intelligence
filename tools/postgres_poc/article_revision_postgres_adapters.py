@@ -77,6 +77,15 @@ def _plain_json(value: object) -> object:
     return value
 
 
+def _freeze_json(value: object) -> object:
+    """Rebuild the immutable nested metadata shape used by domain contracts."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({str(key): _freeze_json(item) for key, item in value.items()})
+    if isinstance(value, (tuple, list)):
+        return tuple(_freeze_json(item) for item in value)
+    return value
+
+
 def _revision_payload_to_json(revision: PersistArticleRevision) -> dict[str, object]:
     return {
         "source_id": revision.source_id,
@@ -171,7 +180,7 @@ _ARTICLE_COLUMNS = """
 
 
 def _projection_from_row(row: tuple[Any, ...]) -> ArticleProjection:
-    metadata = row[17] if row[17] is not None else {}
+    metadata = _freeze_json(row[17] if row[17] is not None else {})
     if not isinstance(metadata, Mapping):
         raise ValueError("Stored Article metadata must be a JSON object.")
     return ArticleProjection(
