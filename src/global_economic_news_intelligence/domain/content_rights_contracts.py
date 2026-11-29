@@ -110,6 +110,7 @@ class ContentRetentionPolicy:
 
     mode: ContentRetentionMode
     policy_version: str
+    rights_profile_reference: str
     maximum_retention_seconds: int | None = None
 
     def __post_init__(self) -> None:
@@ -117,6 +118,11 @@ class ContentRetentionPolicy:
             raise TypeError("mode must be a ContentRetentionMode.")
         if not isinstance(self.policy_version, str) or not self.policy_version.strip():
             raise ValueError("policy_version must be a non-empty string.")
+        if (
+            not isinstance(self.rights_profile_reference, str)
+            or not self.rights_profile_reference.strip()
+        ):
+            raise ValueError("rights_profile_reference must be a non-empty string.")
         if self.mode is ContentRetentionMode.LIMITED_RETENTION:
             if (
                 isinstance(self.maximum_retention_seconds, bool)
@@ -194,7 +200,11 @@ def decide_content_persistence(
         operation=RightsOperation.PERSISTENT_STORAGE,
         at=at,
     )
-    if not allowed or assessment.policy_version != policy.policy_version:
+    if (
+        not allowed
+        or assessment.policy_version != policy.policy_version
+        or assessment.rights_profile_reference != policy.rights_profile_reference
+    ):
         return ContentPersistenceOutcome.METADATA_ONLY
 
     if policy.mode in {

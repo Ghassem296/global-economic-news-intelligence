@@ -55,6 +55,7 @@ def policy(
     return ContentRetentionPolicy(
         mode=mode,
         policy_version="rights-policy-v1",
+        rights_profile_reference="rights-profile-1",
         maximum_retention_seconds=(
             86_400 if mode is ContentRetentionMode.LIMITED_RETENTION else None
         ),
@@ -300,16 +301,33 @@ def test_policy_version_mismatch_fails_closed() -> None:
     ) is ContentPersistenceOutcome.METADATA_ONLY
 
 
+def test_rights_profile_reference_mismatch_fails_closed() -> None:
+    mismatched_policy = ContentRetentionPolicy(
+        mode=ContentRetentionMode.LICENSED_PERSISTENT_STORAGE,
+        policy_version="rights-policy-v1",
+        rights_profile_reference="another-rights-profile",
+    )
+    assert decide_content_persistence(
+        policy=mismatched_policy,
+        assessment=assessment(),
+        source_id="source-1",
+        content_scope_fingerprint=SCOPE,
+        at=NOW,
+    ) is ContentPersistenceOutcome.METADATA_ONLY
+
+
 def test_limited_retention_requires_a_positive_explicit_duration() -> None:
     with pytest.raises(ValueError, match="requires a positive maximum_retention_seconds"):
         ContentRetentionPolicy(
             mode=ContentRetentionMode.LIMITED_RETENTION,
             policy_version="rights-policy-v1",
+            rights_profile_reference="rights-profile-1",
         )
     with pytest.raises(ValueError, match="requires a positive maximum_retention_seconds"):
         ContentRetentionPolicy(
             mode=ContentRetentionMode.LIMITED_RETENTION,
             policy_version="rights-policy-v1",
+            rights_profile_reference="rights-profile-1",
             maximum_retention_seconds=0,
         )
 
@@ -319,6 +337,7 @@ def test_non_limited_modes_reject_a_retention_duration() -> None:
         ContentRetentionPolicy(
             mode=ContentRetentionMode.LICENSED_PERSISTENT_STORAGE,
             policy_version="rights-policy-v1",
+            rights_profile_reference="rights-profile-1",
             maximum_retention_seconds=86_400,
         )
 
