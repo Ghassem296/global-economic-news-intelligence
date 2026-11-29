@@ -4,7 +4,7 @@
 **ADR ID:** GENI-ADR-005  
 **Title:** Initial Persistence Technology and Migration Strategy  
 **Status:** Proposed  
-**Version:** 4.1  
+**Version:** 4.2  
 **Date:** 2026-11-18  
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
@@ -322,7 +322,7 @@ The references below are internal project documents used to establish the curren
 | `docs/03-data-model-and-storage-design.md` | Internal | Defines relational entities, integrity constraints, and transactions. |
 | `docs/04-implementation-plan-and-roadmap.md` | Internal | Records PostgreSQL as the owner-selected target, subject to qualification and formal ADR acceptance. |
 | `GENI-ADR-016` | Internal | Defines persistence and recovery behaviors that constrain engine selection. |
-| `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | Internal evidence protocol and partial results | GENI-ADR-005-POC-001 v1.36 defines the reproducible workload, correctness/failure matrix, measurement controls, and required decision artifacts; records the latest exact-main 41-method PoC rerun on source-code snapshot `cb258297a4568e6eec2083a0803e36caf61198e1` (run `46001262732`, artifact `15198735753`). This remains partial evidence, not full production qualification. |
+| `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | Internal evidence protocol and partial results | GENI-ADR-005-POC-001 v1.39 defines the reproducible workload, correctness/failure matrix, measurement controls, and required decision artifacts; records the latest exact-main 63-method PoC rerun on source-code snapshot `8b533a7de0b291a287d688b379478e5183db46fc` (run `46258807475`, artifact `15308459861`). This remains partial evidence, not full production qualification. |
 
 External legal review, provider measurements, market-data coverage measurements, and model-quality benchmarks remain outstanding wherever relevant.
 
@@ -366,3 +366,4 @@ External legal review, provider measurements, market-data coverage measurements,
 
 
 | 4.1 | 2026-11-27 | Proposed | Synchronizes the PoC evidence reference with GENI-ADR-005-POC-001 v1.36 and the successful exact-main 41-method freshness rerun on commit `cb258297a4568e6eec2083a0803e36caf61198e1` (run `46001262732`, artifact `15198735753`). The rerun adds no PoC scope; production qualification, workload/performance thresholds, security/operations, and formal ADR-005/ADR-016 acceptance remain open. | AI Architecture Assistant |
+| 4.2 | 2026-11-29 | Proposed | Synchronizes the evidence reference with GENI-ADR-005-POC-001 v1.39 and the successful exact-main 63-method rerun on commit `8b533a7de0b291a287d688b379478e5183db46fc` (run `46258807475`, artifact `15308459861`). The PoC remains isolated and partial; production qualification, approved workload/performance thresholds, security/operations, production adapters, and formal ADR-005/ADR-016 acceptance remain open. | AI Architecture Assistant |
