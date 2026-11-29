@@ -150,7 +150,10 @@ def test_metadata_scope_fingerprint_covers_metadata_not_routing_or_runtime_field
     original = revision(metadata={"publisher": {"section": "economy"}})
     changed_metadata = revision(metadata={"publisher": {"section": "markets"}})
     changed_title = revision(normalized_title="Central bank changes rates")
-    changed_url = revision(original_url="https://example.com/another-path")
+    changed_url = revision(
+        original_url="https://example.com/another-path",
+        metadata={"publisher": {"section": "economy"}},
+    )
     changed_observation = revision(
         observed_at=datetime(2026, 11, 27, 10, 0, tzinfo=UTC),
         change_reason="REFETCH",
