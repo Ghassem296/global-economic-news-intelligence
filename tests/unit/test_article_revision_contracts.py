@@ -149,9 +149,18 @@ def test_hash_and_normalization_version_must_be_supplied_together() -> None:
 def test_metadata_scope_fingerprint_covers_metadata_not_routing_or_runtime_fields() -> None:
     original = revision(metadata={"publisher": {"section": "economy"}})
     changed_metadata = revision(metadata={"publisher": {"section": "markets"}})
-    changed_title = revision(normalized_title="Central bank changes rates")
+    changed_title = revision(
+        normalized_title="Central bank changes rates",
+        metadata={"publisher": {"section": "economy"}},
+    )
     changed_url = revision(
         original_url="https://example.com/another-path",
+        external_id="publisher-new-id",
+        source_article_identity=SourceArticleIdentity(
+            "publisher:item:123",
+            "source-identity-v1",
+            canonical_url="https://example.com/canonical/123",
+        ),
         metadata={"publisher": {"section": "economy"}},
     )
     changed_observation = revision(
@@ -173,6 +182,7 @@ def test_retained_content_scope_fingerprint_binds_source_bytes_and_normalization
     original = revision()
     changed_bytes = revision(content_hash="b" * 64)
     changed_normalization = revision(content_normalization_version="normalization-v2")
+    changed_reference = revision(content_reference="content://relocated")
     changed_source = revision(source_id="source-2")
     changed_availability = revision(content_availability=ContentAvailability.PARTIAL)
 
@@ -184,6 +194,10 @@ def test_retained_content_scope_fingerprint_binds_source_bytes_and_normalization
     assert (
         original.retained_content_scope_fingerprint
         != changed_normalization.retained_content_scope_fingerprint
+    )
+    assert (
+        original.retained_content_scope_fingerprint
+        == changed_reference.retained_content_scope_fingerprint
     )
     assert (
         original.retained_content_scope_fingerprint
