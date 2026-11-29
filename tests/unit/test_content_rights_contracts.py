@@ -4,6 +4,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from global_economic_news_intelligence.domain.article_revision_contracts import (
+    ContentAvailability,
+    PersistArticleRevision,
+    SourceArticleIdentity,
+)
 from global_economic_news_intelligence.domain.content_rights_contracts import (
     ContentPersistenceOutcome,
     ContentRetentionMode,
@@ -53,6 +58,93 @@ def policy(
         maximum_retention_seconds=(
             86_400 if mode is ContentRetentionMode.LIMITED_RETENTION else None
         ),
+    )
+
+
+def test_metadata_access_assessment_uses_metadata_scope_fingerprint() -> None:
+    revision = PersistArticleRevision(
+        source_id="source-1",
+        source_article_identity=SourceArticleIdentity(
+            "publisher:item:1", "source-identity-v1"
+        ),
+        original_url="https://example.com/article",
+        external_id="1",
+        normalized_title="Central bank decision",
+        content_availability=ContentAvailability.METADATA_ONLY,
+        content_reference=None,
+        content_hash=None,
+        content_normalization_version=None,
+        summary=None,
+        author=None,
+        language="en",
+        published_at=None,
+        observed_at=NOW,
+        change_reason="INITIAL_COLLECTION",
+        rights_assessment_references=("metadata-assessment-1",),
+        metadata={"section": "economy"},
+    )
+    item = assessment(
+        operation=RightsOperation.METADATA_ACCESS,
+        fingerprint=revision.metadata_scope_fingerprint,
+    )
+
+    assert is_rights_assessment_effective(
+        item,
+        source_id=revision.source_id,
+        content_scope_fingerprint=revision.metadata_scope_fingerprint,
+        operation=RightsOperation.METADATA_ACCESS,
+        at=NOW,
+    )
+    assert not is_rights_assessment_effective(
+        item,
+        source_id=revision.source_id,
+        content_scope_fingerprint=revision.metadata_scope_fingerprint,
+        operation=RightsOperation.PERSISTENT_STORAGE,
+        at=NOW,
+    )
+
+
+def test_persistent_storage_assessment_uses_retained_content_scope_fingerprint() -> None:
+    revision = PersistArticleRevision(
+        source_id="source-1",
+        source_article_identity=SourceArticleIdentity(
+            "publisher:item:1", "source-identity-v1"
+        ),
+        original_url="https://example.com/article",
+        external_id="1",
+        normalized_title="Central bank decision",
+        content_availability=ContentAvailability.AVAILABLE,
+        content_reference="content://article/1",
+        content_hash="a" * 64,
+        content_normalization_version="normalization-v1",
+        summary=None,
+        author=None,
+        language="en",
+        published_at=None,
+        observed_at=NOW,
+        change_reason="INITIAL_COLLECTION",
+        rights_assessment_references=("metadata-assessment-1", "storage-assessment-1"),
+    )
+    scope = revision.retained_content_scope_fingerprint
+    assert scope is not None
+    item = assessment(
+        operation=RightsOperation.PERSISTENT_STORAGE,
+        fingerprint=scope,
+    )
+
+    assert is_rights_assessment_effective(
+        item,
+        source_id=revision.source_id,
+        content_scope_fingerprint=scope,
+        operation=RightsOperation.PERSISTENT_STORAGE,
+        at=NOW,
+    )
+    assert not is_rights_assessment_effective(
+        item,
+        source_id=revision.source_id,
+        content_scope_fingerprint=revision.metadata_scope_fingerprint,
+        operation=RightsOperation.PERSISTENT_STORAGE,
+        at=NOW,
     )
 
 
