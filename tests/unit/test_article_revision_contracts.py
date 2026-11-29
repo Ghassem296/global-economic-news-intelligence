@@ -156,6 +156,7 @@ def test_metadata_scope_fingerprint_covers_metadata_not_routing_or_runtime_field
         change_reason="REFETCH",
         rights_assessment_references=("rights-assessment-2",),
         content_reference="content://relocated",
+        metadata={"publisher": {"section": "economy"}},
     )
 
     assert original.metadata_scope_fingerprint != changed_metadata.metadata_scope_fingerprint
