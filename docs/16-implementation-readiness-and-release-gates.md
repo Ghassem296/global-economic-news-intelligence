@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.23  
+**Version:** 5.24  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-11-29  
@@ -20,7 +20,7 @@ The authority order is:
 
 1. An accepted ADR governs the architectural decision within its scope.
 2. Approved product, architecture, data, security, privacy, and implementation specifications define the applicable requirements.
-3. Document 15 v4.36 defines the first-slice repository and application contract baseline, subject to its approval gates.
+3. Document 15 v4.37 defines the first-slice repository and application contract baseline, subject to its approval gates.
 4. This document reports readiness and links the outstanding evidence; it cannot supersede those sources.
 
 A published file, passing documentation check, or merged change is not by itself an approval of an architectural decision.
@@ -53,7 +53,7 @@ The following remain absent or incomplete:
 
 - PostgreSQL is the Project Owner-selected target relational engine. The latest isolated PoC-only run against PostgreSQL 18.7 with Psycopg 3.3.9 passed all 63 methods (53 PostgreSQL integration methods and ten standalone unit tests) on source snapshot `8b533a7de0b291a287d688b379478e5183db46fc` (GitHub Actions run `46258807475`, evidence artifact `15308459861`). POC-29 through POC-40 cover ArticleRevision concurrency, deferred ownership, idempotency claim/replay and rollback, lease takeover/fencing, unknown external-outcome reconciliation, transaction-bound authorization/content-rights revocation ordering, and payload schema round trips. Twelve ArticleRevisionService integration tests exercise the PoC PostgreSQL repositories, including same-key concurrent replay, source-identity races, semantic revision reuse, non-semantic URL projection refresh, and rollback; two further tests exercise the real PoC grant verifier and revocation lock. Six UnitOfWork lifecycle/failure-ordering tests and four retention-policy unit tests complete the 63-method run. Content-rights enforcement remains unimplemented. This remains partial PoC evidence, not production qualification. Production KMS/HSM integration, key custody/rotation, retention enforcement, off-site/immutable protection, restore authorization, full cluster/tablespace/configuration/secret recovery, formal security review, approved workload values, and performance thresholds remain outstanding. GENI-ADR-005 and GENI-ADR-016 remain Proposed.
 - PoC-only synchronous UnitOfWork, ArticleRepository, ArticleRevisionRepository, IdempotencyRepository, and PostgreSQLAuthorizationVerifier adapters now exist under `tools/postgres_poc`; they are exercised only in an isolated test schema. They are not production adapters or production migrations. The pure-domain metadata and retained-content rights-scope fingerprint contracts are now defined and tested; a concrete ContentRightsVerifier, authoritative assessment repository, metadata-retention policy binding, production lease/fencing persistence, and ProcessingStepAttempt adapter remain absent.
-- Document 15 v4.36 defines the first source/article-to-report DTO tranches, the versioned ArticleRevision metadata/retained-content rights-scope manifests, and a gated Event Identity Operation application-contract tranche (typed prepare/apply/reconcile/finalize commands, repository ports, allocation validation, report-impact tracking, idempotency and recovery). GENI-DATA-003 v1.64 maps durable reconciliation work to typed ProcessingStep records, and GENI-ARCH-002 v1.60 aligns WorkflowOrchestrator ownership. These are proposed logical contracts only: GENI-ADR-011/014/016 remain Proposed; ProcessingStep attempts/leases and Event Identity repositories have no qualified durable adapters; merge/split execution remains disabled. Document 08 v1.10 defines deny-by-default role boundaries and a minimum operation-permission catalogue; final role-to-permission grants, policy administration, exact field bounds/canonicalization, and Project Owner approval remain incomplete.
+- Document 15 v4.36 defines the first source/article-to-report DTO tranches, the versioned ArticleRevision metadata/retained-content rights-scope manifests, and a gated Event Identity Operation application-contract tranche (typed prepare/apply/reconcile/finalize commands, repository ports, allocation validation, report-impact tracking, idempotency and recovery). GENI-DATA-003 v1.65 maps durable reconciliation work to typed ProcessingStep records, and GENI-ARCH-002 v1.60 aligns WorkflowOrchestrator ownership. These are proposed logical contracts only: GENI-ADR-011/014/016 remain Proposed; ProcessingStep attempts/leases and Event Identity repositories have no qualified durable adapters; merge/split execution remains disabled. Document 08 v1.10 defines deny-by-default role boundaries and a minimum operation-permission catalogue; final role-to-permission grants, policy administration, exact field bounds/canonicalization, and Project Owner approval remain incomplete.
 - Validated environment/log-level configuration, safe error-envelope primitives, and allowlisted structured JSON logging now exist. Non-finite numeric metadata is omitted and strict JSON serialization is enforced; centralized exception mapping, metrics, tracing, alerting, and operational telemetry remain incomplete.
 - Pure, fail-closed ArticleRevision rights-scope fingerprints now exist for metadata preservation and retained-content persistence, and the existing policy gate evaluates exact PERSISTENT_STORAGE assessments against both policy version and rights-profile reference. Authoritative rights-evidence verification, metadata-preservation policy binding, assessment freshness, limited-retention deadlines, temporary-content lifecycle, durable persistence, revocation propagation, deletion, and operation-specific external-processing enforcement remain unimplemented.
 - No source acquisition, rights adapter, LLM execution adapter, economic analysis workflow, report generator, publication client, or delivery client.
@@ -272,7 +272,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.22  
+**Version:** 5.24  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-11-29
 
@@ -621,3 +621,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.23):** Records the fail-closed ContentRetentionPolicy refinement requiring an exact rights-profile reference in addition to the policy version. GENI-FOUNDATION-017 advances to v3.7 and GENI-DATA-003 to v1.65; authoritative profile resolution, metadata policy binding, transaction-bound revocation serialization and production qualification remain open.
+
+
+**Revision Note (v5.24):** Synchronizes active readiness references with GENI-IMPL-015 v4.37 and GENI-DATA-003 v1.65 after clarifying the separate metadata-access and retained-content rights checks. The remaining concrete verifier, authoritative assessment/profile repository, metadata-preservation policy, transaction-bound revocation serialization, and production qualification gates remain unchanged.

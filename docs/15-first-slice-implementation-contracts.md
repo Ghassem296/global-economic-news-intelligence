@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.36  
+**Version:** 4.37  
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-11-29
@@ -1502,3 +1502,6 @@ The tranche remains Proposed and disabled. Numeric retry/lease/time limits, cano
 
 
 **Revision Note (v4.36):** Defines and implements separate versioned JCS/SHA-256 manifests for ArticleRevision metadata-retention and retained-content rights scopes. Specifies exact field sets, exclusions, UTC timestamp normalization, assessment-to-operation binding, and fail-closed behavior. The metadata and retained-content fingerprints are distinct from semantic revision identity and report-distribution authorization. This closes the manifest-definition blocker only; authoritative rights repositories, metadata policy binding, transaction-bound revocation serialization, and production adapters remain open.
+
+
+**Revision Note (v4.37):** Clarifies that the ContentRightsVerifier dependency must separately revalidate the metadata-access scope and, for available/partial content, the retained-content persistent-storage scope at one trusted evaluation instant. This synchronizes the application dependency list with the v4.36 dual-scope manifest contract.
