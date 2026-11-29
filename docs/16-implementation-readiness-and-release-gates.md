@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.22  
+**Version:** 5.23  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-11-29  
@@ -55,7 +55,7 @@ The following remain absent or incomplete:
 - PoC-only synchronous UnitOfWork, ArticleRepository, ArticleRevisionRepository, IdempotencyRepository, and PostgreSQLAuthorizationVerifier adapters now exist under `tools/postgres_poc`; they are exercised only in an isolated test schema. They are not production adapters or production migrations. The pure-domain metadata and retained-content rights-scope fingerprint contracts are now defined and tested; a concrete ContentRightsVerifier, authoritative assessment repository, metadata-retention policy binding, production lease/fencing persistence, and ProcessingStepAttempt adapter remain absent.
 - Document 15 v4.36 defines the first source/article-to-report DTO tranches, the versioned ArticleRevision metadata/retained-content rights-scope manifests, and a gated Event Identity Operation application-contract tranche (typed prepare/apply/reconcile/finalize commands, repository ports, allocation validation, report-impact tracking, idempotency and recovery). GENI-DATA-003 v1.64 maps durable reconciliation work to typed ProcessingStep records, and GENI-ARCH-002 v1.60 aligns WorkflowOrchestrator ownership. These are proposed logical contracts only: GENI-ADR-011/014/016 remain Proposed; ProcessingStep attempts/leases and Event Identity repositories have no qualified durable adapters; merge/split execution remains disabled. Document 08 v1.10 defines deny-by-default role boundaries and a minimum operation-permission catalogue; final role-to-permission grants, policy administration, exact field bounds/canonicalization, and Project Owner approval remain incomplete.
 - Validated environment/log-level configuration, safe error-envelope primitives, and allowlisted structured JSON logging now exist. Non-finite numeric metadata is omitted and strict JSON serialization is enforced; centralized exception mapping, metrics, tracing, alerting, and operational telemetry remain incomplete.
-- Pure, fail-closed ArticleRevision rights-scope fingerprints now exist for metadata preservation and retained-content persistence, and the existing policy gate evaluates exact PERSISTENT_STORAGE assessments. Authoritative rights-evidence verification, metadata-preservation policy binding, assessment freshness, limited-retention deadlines, temporary-content lifecycle, durable persistence, revocation propagation, deletion, and operation-specific external-processing enforcement remain unimplemented.
+- Pure, fail-closed ArticleRevision rights-scope fingerprints now exist for metadata preservation and retained-content persistence, and the existing policy gate evaluates exact PERSISTENT_STORAGE assessments against both policy version and rights-profile reference. Authoritative rights-evidence verification, metadata-preservation policy binding, assessment freshness, limited-retention deadlines, temporary-content lifecycle, durable persistence, revocation propagation, deletion, and operation-specific external-processing enforcement remain unimplemented.
 - No source acquisition, rights adapter, LLM execution adapter, economic analysis workflow, report generator, publication client, or delivery client.
 - No production application integration or complete end-to-end vertical-slice tests. The isolated PostgreSQL PoC does contain ArticleRevisionService integration, concurrency, rollback, idempotency, and authorization-lock tests; these are experimental evidence only and do not qualify production adapters or crash recovery.
 - All 20 ADRs remain Proposed in the current registry snapshot.
@@ -618,3 +618,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.22):** Refines the remaining ArticleRevision rights gate after the two pure scope manifests were implemented. The canonical metadata/retained-content fingerprint definition is no longer an open blocker; authoritative assessment/profile retrieval, exact operation coverage, metadata-preservation policy, transaction-bound locking/revocation serialization, and production integration remain open. Synchronizes the ContentRightsVerifier dependency wording in GENI-IMPL-015 v4.36.
+
+
+**Revision Note (v5.23):** Records the fail-closed ContentRetentionPolicy refinement requiring an exact rights-profile reference in addition to the policy version. GENI-FOUNDATION-017 advances to v3.7 and GENI-DATA-003 to v1.65; authoritative profile resolution, metadata policy binding, transaction-bound revocation serialization and production qualification remain open.

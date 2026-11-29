@@ -1,7 +1,7 @@
 # Global Economic News Intelligence — Data Model & Storage Design
 
 **Document ID:** GENI-DATA-003
-**Version:** 1.64
+**Version:** 1.65
 **Status:** Draft — Under Architecture Review
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner
@@ -2966,7 +2966,7 @@ An immutable, operation-specific assessment. It must identify the subject/conten
 
 **ContentRetentionPolicy**
 
-A versioned policy definition for permitted retention mode, purpose, duration/expiry, deletion behavior, backup treatment, and treatment of derived artifacts. A policy definition must not be confused with a per-content RightsAssessment.
+A versioned policy definition for permitted retention mode, purpose, duration/expiry, deletion behavior, backup treatment, and treatment of derived artifacts. The policy must identify the exact SourceRightsProfile reference/version it belongs to; a RightsAssessment must match both this policy version and profile reference. A policy definition must not be confused with a per-content RightsAssessment.
 
 **DerivedArtifact**
 
@@ -3403,3 +3403,6 @@ See Documents 02, 08, 09, 12, 13 and 14; GENI-ADR-020.
 
 
 **Revision Note (v1.64):** Aligns ArticleRevision rights provenance with Document 15 v4.36 by distinguishing the semantic revision fingerprint from the separate metadata-access and retained-content persistence scope fingerprints. Defines their purpose and operation binding without treating the hashes as permission or changing the production activation gates.
+
+
+**Revision Note (v1.65):** Clarifies that ContentRetentionPolicy must bind to an exact SourceRightsProfile reference/version and that a persistent-storage RightsAssessment must match both the policy version and profile reference. This is a fail-closed contract refinement; the authoritative profile repository and production rights adapter remain unimplemented.

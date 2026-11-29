@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-FOUNDATION-017  
-**Version:** 3.6  
+**Version:** 3.7  
 **Status:** Proposed — Executable baseline; architecture approval remains governed by ADRs  
 **Owner:** Project Owner  
 **Last Updated:** 2026-11-29
@@ -63,7 +63,7 @@ These Protocols are application ports, not PostgreSQL adapters. Reads of the Art
 
 ### 3.4 Content-rights assessment and persistence gate
 
-The pure domain package now includes `domain/content_rights_contracts.py` and unit tests. It defines the operation vocabulary and assessment states from GENI-ADR-013, immutable source/content-scope-specific RightsAssessment records, versioned retention-mode contracts, and a fail-closed persistence decision. Persistent content is eligible only when an ALLOWED assessment matches the exact source, retained_content_scope_fingerprint, PERSISTENT_STORAGE operation, effective time window, and retention-policy version. Metadata preservation is a separate METADATA_ACCESS assessment bound to metadata_scope_fingerprint; it is not authorized by a persistent-content decision. Missing, mismatched, future, expired, denied, revoked, unknown, or review-required assessments result in metadata-only handling. NO_PERSISTENT_CONTENT and TEMPORARY_PROCESSING_ONLY never authorize persistent storage. The pure fingerprints define deterministic request scopes only; the concrete verifier must resolve authoritative assessment references and bind policy/profile versions and revocation state inside the caller's UnitOfWork.
+The pure domain package now includes `domain/content_rights_contracts.py` and unit tests. It defines the operation vocabulary and assessment states from GENI-ADR-013, immutable source/content-scope-specific RightsAssessment records, versioned retention-mode contracts, and a fail-closed persistence decision. Persistent content is eligible only when an ALLOWED assessment matches the exact source, retained_content_scope_fingerprint, PERSISTENT_STORAGE operation, effective time window, retention-policy version, and exact rights_profile_reference. ContentRetentionPolicy therefore requires both a non-empty policy_version and rights_profile_reference; matching a policy version without matching the profile is insufficient. Metadata preservation is a separate METADATA_ACCESS assessment bound to metadata_scope_fingerprint; it is not authorized by a persistent-content decision. Missing, mismatched, future, expired, denied, revoked, unknown, or review-required assessments result in metadata-only handling. NO_PERSISTENT_CONTENT and TEMPORARY_PROCESSING_ONLY never authorize persistent storage. The pure fingerprints define deterministic request scopes only; the concrete verifier must resolve authoritative assessment references and bind policy/profile versions and revocation state inside the caller's UnitOfWork.
 
 This is a bounded pure policy gate, not a legal determination or a complete rights-management subsystem. It does not verify license evidence, establish that an assessment is legally sufficient or freshly reviewed, calculate limited-retention deadlines, implement temporary buffers, persist assessments, evaluate other processing operations, propagate revocation, delete content, or authorize external LLM/provider egress. Those capabilities remain disabled and gated by the applicable ADRs and integration tests. The code must not be interpreted as production authorization.
 
@@ -318,3 +318,6 @@ The first executable baseline includes the Python package, validated configurati
 
 
 **Revision Note (v3.6):** Records the executable metadata_scope_fingerprint and retained_content_scope_fingerprint properties and their distinct schema versions/field sets. Updates the rights-policy description to bind metadata preservation to METADATA_ACCESS and retained bytes to PERSISTENT_STORAGE. No concrete verifier, rights repository, or production authorization is implied.
+
+
+**Revision Note (v3.7):** Requires ContentRetentionPolicy to identify the exact rights-profile reference as well as the policy version, and makes persistent-content eligibility fail closed when the assessment profile differs. This tightens policy-to-assessment binding; no authoritative profile repository or production verifier is implied.
