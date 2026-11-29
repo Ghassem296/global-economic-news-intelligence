@@ -146,7 +146,7 @@ def test_hash_and_normalization_version_must_be_supplied_together() -> None:
         revision(content_normalization_version=None)
 
 
-def test_metadata_rights_scope_fingerprint_covers_source_metadata_not_routing_or_runtime_fields() -> None:
+def test_metadata_scope_fingerprint_covers_metadata_not_routing_or_runtime_fields() -> None:
     original = revision(metadata={"publisher": {"section": "economy"}})
     changed_metadata = revision(metadata={"publisher": {"section": "markets"}})
     changed_title = revision(normalized_title="Central bank changes rates")
@@ -173,10 +173,22 @@ def test_retained_content_scope_fingerprint_binds_source_bytes_and_normalization
     changed_availability = revision(content_availability=ContentAvailability.PARTIAL)
 
     assert original.retained_content_scope_fingerprint is not None
-    assert original.retained_content_scope_fingerprint != changed_bytes.retained_content_scope_fingerprint
-    assert original.retained_content_scope_fingerprint != changed_normalization.retained_content_scope_fingerprint
-    assert original.retained_content_scope_fingerprint != changed_source.retained_content_scope_fingerprint
-    assert original.retained_content_scope_fingerprint != changed_availability.retained_content_scope_fingerprint
+    assert (
+        original.retained_content_scope_fingerprint
+        != changed_bytes.retained_content_scope_fingerprint
+    )
+    assert (
+        original.retained_content_scope_fingerprint
+        != changed_normalization.retained_content_scope_fingerprint
+    )
+    assert (
+        original.retained_content_scope_fingerprint
+        != changed_source.retained_content_scope_fingerprint
+    )
+    assert (
+        original.retained_content_scope_fingerprint
+        != changed_availability.retained_content_scope_fingerprint
+    )
     assert len(original.retained_content_scope_fingerprint) == 64
 
 
