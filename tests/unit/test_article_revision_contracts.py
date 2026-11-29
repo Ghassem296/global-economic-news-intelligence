@@ -146,6 +146,63 @@ def test_hash_and_normalization_version_must_be_supplied_together() -> None:
         revision(content_normalization_version=None)
 
 
+def test_metadata_rights_scope_fingerprint_covers_source_metadata_not_routing_or_runtime_fields() -> None:
+    original = revision(metadata={"publisher": {"section": "economy"}})
+    changed_metadata = revision(metadata={"publisher": {"section": "markets"}})
+    changed_title = revision(normalized_title="Central bank changes rates")
+    changed_url = revision(original_url="https://example.com/another-path")
+    changed_observation = revision(
+        observed_at=datetime(2026, 11, 27, 10, 0, tzinfo=UTC),
+        change_reason="REFETCH",
+        rights_assessment_references=("rights-assessment-2",),
+        content_reference="content://relocated",
+    )
+
+    assert original.metadata_scope_fingerprint != changed_metadata.metadata_scope_fingerprint
+    assert original.metadata_scope_fingerprint != changed_title.metadata_scope_fingerprint
+    assert original.metadata_scope_fingerprint == changed_url.metadata_scope_fingerprint
+    assert original.metadata_scope_fingerprint == changed_observation.metadata_scope_fingerprint
+    assert len(original.metadata_scope_fingerprint) == 64
+
+
+def test_retained_content_scope_fingerprint_binds_source_bytes_and_normalization() -> None:
+    original = revision()
+    changed_bytes = revision(content_hash="b" * 64)
+    changed_normalization = revision(content_normalization_version="normalization-v2")
+    changed_source = revision(source_id="source-2")
+    changed_availability = revision(content_availability=ContentAvailability.PARTIAL)
+
+    assert original.retained_content_scope_fingerprint is not None
+    assert original.retained_content_scope_fingerprint != changed_bytes.retained_content_scope_fingerprint
+    assert original.retained_content_scope_fingerprint != changed_normalization.retained_content_scope_fingerprint
+    assert original.retained_content_scope_fingerprint != changed_source.retained_content_scope_fingerprint
+    assert original.retained_content_scope_fingerprint != changed_availability.retained_content_scope_fingerprint
+    assert len(original.retained_content_scope_fingerprint) == 64
+
+
+@pytest.mark.parametrize(
+    "availability",
+    [ContentAvailability.METADATA_ONLY, ContentAvailability.UNAVAILABLE],
+)
+def test_non_content_revision_has_no_retained_content_rights_scope(
+    availability: ContentAvailability,
+) -> None:
+    item = revision(
+        content_availability=availability,
+        content_reference=None,
+        content_hash=None,
+        content_normalization_version=None,
+    )
+    assert item.metadata_scope_fingerprint
+    assert item.retained_content_scope_fingerprint is None
+
+
+def test_rights_scope_fingerprints_are_separate_from_semantic_revision_fingerprint() -> None:
+    item = revision()
+    assert item.metadata_scope_fingerprint != item.revision_fingerprint
+    assert item.retained_content_scope_fingerprint != item.revision_fingerprint
+
+
 def test_source_identity_is_source_scoped_and_versioned() -> None:
     identity = SourceArticleIdentity("provider:opaque-id:ABC", "source-id-v2")
     assert identity.canonical_source_identifier == "provider:opaque-id:ABC"

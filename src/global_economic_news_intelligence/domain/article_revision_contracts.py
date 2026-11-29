@@ -23,6 +23,8 @@ type JsonScalar = str | int | bool | None
 type FrozenJson = JsonScalar | tuple[FrozenJson, ...] | Mapping[str, FrozenJson]
 
 ARTICLE_REVISION_FINGERPRINT_SCHEMA_VERSION = "article-revision-fingerprint-v1"
+ARTICLE_METADATA_RIGHTS_SCOPE_SCHEMA_VERSION = "article-metadata-rights-scope-v1"
+ARTICLE_RETAINED_CONTENT_RIGHTS_SCOPE_SCHEMA_VERSION = "article-retained-content-rights-scope-v1"
 _MAX_SAFE_INTEGER = (2**53) - 1
 
 
@@ -228,6 +230,58 @@ class PersistArticleRevision:
             raise ValueError("rights_assessment_references must not contain duplicates.")
         object.__setattr__(self, "metadata", _freeze_metadata(self.metadata))
 
+
+    @property
+    def metadata_scope_fingerprint(self) -> str:
+        """Fingerprint the exact source-derived metadata governed by METADATA_ACCESS.
+
+        Routing identifiers/URLs, storage references, observation fields, rights
+        references, and retained-content bytes are deliberately separate scopes.
+        """
+        manifest: dict[str, FrozenJson] = {
+            "schema_version": ARTICLE_METADATA_RIGHTS_SCOPE_SCHEMA_VERSION,
+            "source_id": self.source_id,
+            "canonical_source_identifier": (
+                self.source_article_identity.canonical_source_identifier
+            ),
+            "source_identity_normalization_version": (
+                self.source_article_identity.normalization_version
+            ),
+            "normalized_title": self.normalized_title,
+            "summary": self.summary,
+            "author": self.author,
+            "language": self.language,
+            "published_at": _timestamp_for_fingerprint(self.published_at),
+            "metadata": (
+                cast(FrozenJson, self.metadata)
+                if self.metadata is not None
+                else MappingProxyType({})
+            ),
+        }
+        return hashlib.sha256(_jcs(manifest).encode("utf-8")).hexdigest()
+
+    @property
+    def retained_content_scope_fingerprint(self) -> str | None:
+        """Fingerprint retained bytes and their normalization, or None without content."""
+        if self.content_availability not in {
+            ContentAvailability.AVAILABLE,
+            ContentAvailability.PARTIAL,
+        }:
+            return None
+        manifest: dict[str, FrozenJson] = {
+            "schema_version": ARTICLE_RETAINED_CONTENT_RIGHTS_SCOPE_SCHEMA_VERSION,
+            "source_id": self.source_id,
+            "canonical_source_identifier": (
+                self.source_article_identity.canonical_source_identifier
+            ),
+            "source_identity_normalization_version": (
+                self.source_article_identity.normalization_version
+            ),
+            "content_availability": self.content_availability.value,
+            "content_hash": self.content_hash,
+            "content_normalization_version": self.content_normalization_version,
+        }
+        return hashlib.sha256(_jcs(manifest).encode("utf-8")).hexdigest()
 
     @property
     def revision_fingerprint(self) -> str:
