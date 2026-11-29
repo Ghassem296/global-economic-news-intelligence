@@ -1,11 +1,11 @@
 # Global Economic News Intelligence — Data Model & Storage Design
 
 **Document ID:** GENI-DATA-003
-**Version:** 1.63
+**Version:** 1.64
 **Status:** Draft — Under Architecture Review
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner
-**Last Updated:** 2026-11-27
+**Last Updated:** 2026-11-29
 
 ---
 
@@ -460,6 +460,7 @@ Fields:
 - `content_normalization_version` — required with content_hash; identifies the exact normalization rules used before hashing
 - `revision_fingerprint` — SHA-256 identity of the semantic revision snapshot, independent of the content hash and storage location
 - `revision_fingerprint_schema_version` — exact schema/canonicalization version used for the revision fingerprint
+- `rights_assessment_references` — immutable references to the exact operation/content-scope assessments relied on when the revision was persisted; metadata and retained-content assessments are separate
 - `summary`
 - `author` — source-reported author snapshot, when permitted and available
 - `language`
@@ -480,6 +481,9 @@ Constraints:
 - `metadata-only` and `unavailable` require null `content_reference`, `content_hash`, and `content_normalization_version`; an empty string or placeholder object is not a substitute for an absent value.
 - `content_hash` is the lowercase 64-hex SHA-256 digest of the exact UTF-8 bytes of the retained normalized content representation. The normalization algorithm/version must be explicit. The hash is itself content-derived data and may be persisted only when the applicable rights decision permits retention of that fingerprint; this baseline requires it only for persistently retained `available`/`partial` content.
 - `revision_fingerprint` is a separate lowercase 64-hex SHA-256 digest used only to identify semantic equality with the current revision of the same Article. It is not a content hash, a cross-article identity, or evidence of rights permission. It must be computed from the versioned revision-fingerprint manifest defined in Document 15 and verified on persistence/read.
+- `metadata_scope_fingerprint` is a computed lowercase 64-hex SHA-256 digest over the versioned `article-metadata-rights-scope-v1` manifest defined in Document 15. It binds source identity and the permission-filtered descriptive metadata fields; it is used only for `METADATA_ACCESS` assessment matching.
+- `retained_content_scope_fingerprint` is a computed lowercase 64-hex SHA-256 digest over the versioned `article-retained-content-rights-scope-v1` manifest defined in Document 15. It binds source identity, available/partial state, exact retained-content hash and normalization version; it is absent for metadata-only/unavailable revisions and is used only for `PERSISTENT_STORAGE` assessment matching.
+- Neither rights-scope fingerprint is a persisted content hash or a substitute for `revision_fingerprint` or the report-distribution authorization manifest. Storage locators, observation/change fields and rights references are excluded from the two content authorization manifests; changes to their field sets require a new schema version.
 - Repeated collection is compared only with the Article's current revision. If the current fingerprint and schema version match, no new revision is created. If the article changes away and later returns to an earlier representation, the return is a new chronological revision; fingerprints are not globally unique across all historical revisions.
 - A metadata-only or unavailable revision uses a metadata-derived revision fingerprint; it must never persist a content hash merely to obtain idempotency.
 - A metadata-only revision may retain only metadata and other source-derived fields explicitly permitted by the applicable source/content rights decision.
@@ -3396,3 +3400,6 @@ See Documents 02, 08, 09, 12, 13 and 14; GENI-ADR-020.
 **Revision Note (v1.62):** Clarifies that Event Identity reconciliation may create multiple ProcessingSteps with the same step_name only when each server-derived input fingerprint identifies a distinct operation/work-kind/target/version unit, and adds immutable attempt-number/idempotency uniqueness. This prevents an ambiguous generic step-identity rule from collapsing distinct reconciliation targets or duplicating retries.
 
 **Revision Note (v1.63):** Tightens EventIdentityOperation terminal-state guards: FAILED requires proven NOT_APPLIED, CANCELLED is pre-effect only, and an APPLIED core effect cannot be relabeled as failed/cancelled while downstream reconciliation remains open.
+
+
+**Revision Note (v1.64):** Aligns ArticleRevision rights provenance with Document 15 v4.36 by distinguishing the semantic revision fingerprint from the separate metadata-access and retained-content persistence scope fingerprints. Defines their purpose and operation binding without treating the hashes as permission or changing the production activation gates.
