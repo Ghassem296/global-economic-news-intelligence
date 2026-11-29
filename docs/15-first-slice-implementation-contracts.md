@@ -1372,9 +1372,9 @@ The tranche remains Proposed and disabled. Numeric retry/lease/time limits, cano
 ---
 
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.34  
+**Version:** 4.35  
 **Status:** Proposed — Pending Project Owner Approval  
-**Last Updated:** 2026-11-27
+**Last Updated:** 2026-11-28
 
 **Revision Note (v2.8):** Tightened provider-backed analysis provenance by requiring each provider request to create an LLMUsageRecord linked to the exact Analysis/ProcessingRun and to preserve privacy, purpose, data-category, region, transfer and content-rights decision references. Added the explicit privacy-processing authorization permission to the PersistAnalysis crosswalk. No provider egress is authorized by this contract.
 
