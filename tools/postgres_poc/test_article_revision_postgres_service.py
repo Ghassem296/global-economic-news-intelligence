@@ -57,6 +57,7 @@ MIGRATION_NAMES = tuple(
         (10, "article_revision_service_payload"),
         (11, "idempotency_result_payload"),
         (12, "source_rights_profiles"),
+        (13, "immutable_rights_policy_transitions"),
     )
 )
 
@@ -896,6 +897,129 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
 
         self.assertIs(exc.exception.code, ErrorCode.RIGHTS_NOT_ALLOWED)
         self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_rights_profile_policy_change_requires_new_policy_version(self) -> None:
+        self._insert_rights_profile()
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_source_rights_profiles
+                    SET metadata_preservation_allowed = FALSE, version = version + 1
+                    WHERE rights_profile_reference = 'profile-test'
+                    """
+                ).format(sql.Identifier(self.schema))
+            )
+        self.admin.rollback()
+
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_source_rights_profiles
+                SET policy_version = 'policy-v2',
+                    metadata_preservation_allowed = FALSE,
+                    version = version + 1
+                WHERE rights_profile_reference = 'profile-test'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+        row = self.admin.execute(
+            sql.SQL(
+                "SELECT policy_version, metadata_preservation_allowed, version "
+                "FROM {}.poc_source_rights_profiles WHERE rights_profile_reference = %s"
+            ).format(sql.Identifier(self.schema)),
+            ("profile-test",),
+        ).fetchone()
+        self.assertEqual(row, ("policy-v2", False, 2))
+
+    def test_revoked_rights_profile_is_terminal(self) -> None:
+        self._insert_rights_profile()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_source_rights_profiles
+                SET status = 'REVOKED', version = version + 1
+                WHERE rights_profile_reference = 'profile-test'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_source_rights_profiles
+                    SET status = 'ACTIVE', version = version + 1
+                    WHERE rights_profile_reference = 'profile-test'
+                    """
+                ).format(sql.Identifier(self.schema))
+            )
+        self.admin.rollback()
+
+    def test_rights_assessment_scope_is_immutable_and_revocation_is_versioned(self) -> None:
+        revision = make_revision()
+        self._insert_rights_profile()
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_content_rights_assessments
+                    SET content_scope_fingerprint = %s, version = version + 1
+                    WHERE assessment_reference = 'metadata-rights-1'
+                    """
+                ).format(sql.Identifier(self.schema)),
+                ("0" * 64,),
+            )
+        self.admin.rollback()
+
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status = 'REVOKED', version = version + 1
+                WHERE assessment_reference = 'metadata-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+        row = self.admin.execute(
+            sql.SQL(
+                "SELECT status, version FROM {}.poc_content_rights_assessments "
+                "WHERE assessment_reference = %s"
+            ).format(sql.Identifier(self.schema)),
+            ("metadata-rights-1",),
+        ).fetchone()
+        self.assertEqual(row, ("REVOKED", 2))
+
+    def test_assessment_revocation_requires_exact_version_increment(self) -> None:
+        revision = make_revision()
+        self._insert_rights_profile()
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_content_rights_assessments
+                    SET status = 'REVOKED'
+                    WHERE assessment_reference = 'metadata-rights-1'
+                    """
+                ).format(sql.Identifier(self.schema))
+            )
+        self.admin.rollback()
 
     def test_content_rights_assessment_and_profile_revocation_wait_for_protected_commit(self) -> None:
         command = PersistArticleRevisionCommand(make_metadata(), make_revision())
