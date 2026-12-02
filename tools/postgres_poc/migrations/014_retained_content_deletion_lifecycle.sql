@@ -116,6 +116,10 @@ BEGIN
       AND assessment.status = 'ALLOWED'
     FOR SHARE OF assessment, profile;
 
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'persistent-storage assessment or rights profile changed during retention registration';
+    END IF;
+
     IF rights_row.profile_status <> 'ACTIVE'
        OR rights_row.policy_version <> rights_row.profile_policy_version
        OR rights_row.retention_mode NOT IN (
