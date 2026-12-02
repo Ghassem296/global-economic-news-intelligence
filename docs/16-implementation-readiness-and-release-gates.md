@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.34  
+**Version:** 5.35  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -129,9 +129,9 @@ The latest exact-commit PoC run on `4c7d64dbaf89226065f6bde28c0f282503ecbfbf` is
 
 #### 5.2.1 Next bounded integration tranche: ArticleRevisionService over PostgreSQL
 
-The next executable qualification step is an isolated PoC integration of the existing `ArticleRevisionService` through concrete adapters. It must not introduce production dependencies, production migrations, or an enabled source-ingestion capability. The service's synchronous application ports and the PoC's current asynchronous Psycopg tests must be reconciled explicitly; do not bridge them with hidden event-loop nesting or share one connection across concurrent tasks.
+The isolated qualification PoC for the existing `ArticleRevisionService` is implemented through PoC-only PostgreSQL adapters and disposable-schema migrations. It must not introduce production dependencies, production migrations, or an enabled source-ingestion capability. The service's synchronous application ports and the PoC's synchronous Psycopg integration tests are aligned; preserve one connection per UnitOfWork/thread and do not share a connection across concurrent tasks. The exact-main hardening described above still awaits fresh workflow verification.
 
-Implement the tranche in this order:
+The tranche was implemented in this order; the current PoC status follows:
 
 1. **Transaction boundary — completed in the PoC:** a synchronous Psycopg UnitOfWork/factory now has single-use ACTIVE/COMMITTED/ROLLED_BACK states, thread ownership, and failure-safe cleanup. Regression tests cover rollback/close and commit/close failure ordering; service integration tests verify the multi-repository write set rolls back after injected failure.
 2. **Revision and Article persistence — PoC adapters implemented:** PoC-only ArticleRepository and ArticleRevisionRepository adapters persist/reconstruct the full typed ArticleRevision payload and Article projection, enforce v2 source identity uniqueness, detect canonical-URL collisions without merging distinct identities, append revision numbers, and use aggregate-version compare-and-swap. Twelve ArticleRevisionService integration tests exercise new Article creation, existing Article append, stale versions, and concurrent identity collisions. Append-only and production concurrency qualification remain open.
@@ -144,15 +144,15 @@ The PoC now demonstrates that ArticleRevision append, Article projection update,
 
 This tranche does **not** authorize real-source collection, full-text persistence, production database adapters, or production activation. GENI-ADR-005/016 and the existing rights/security approval gates remain in force.
 
-Then implement:
-- Concrete database adapters, migrations, durable repository implementations, and UnitOfWork behind the existing application ports.
+Production work remains:
+- Production-qualified database adapters, production migrations, durable repository implementations, and UnitOfWork behind the existing application ports.
 - Optimistic concurrency and unique constraints for idempotency and linear decision successors, including canonical DuplicateCandidate pairs and one linear DuplicateDecision chain per candidate.
 - ProcessingStepAttempt, state-transition history, PublicationAttempt, and DeliveryAttempt persistence.
 - Atomic write sets for decision pointer and ArticleEventLink reconciliation.
 - EventIdentityOperation persistence, merge/split application commands, per-subject EventIdentityOperationAllocation records, type-specific validation of affected Article/Claim/Evidence/MarketObservation references, event-scoped overlap serialization, historical-identity resolution, downstream reconciliation through successor EventMatchDecision records, and durable discovery/assessment of affected immutable Report versions through EventIdentityOperationReportImpact and append-only EventIdentityOperationReportImpactHistory records, explicit impact-state transitions, and durable accountable remediation work-item references are not implemented. Documents 03 §7.5 and §7.5.1 define the logical allocation and report-impact records, but no executable persistence/workflow exists. These capabilities remain disabled pending the dedicated Document 15 contract, GENI-ADR-011 acceptance, durable persistence/reconciliation, and failure-injection tests.
 - Atomic EvidenceLocation, AnalysisInput/AnalysisEvidenceLink, and ReportEventLink/ReportEvidenceLink/ReportArticleLink/ReportAnalysisLink writes through the parent aggregate repositories; child link persistence must not commit independently.
 - Atomic review action sequencing and projection updates.
-- Durable leases, fencing, idempotency records, and recovery.
+- Production-qualified leases, fencing, idempotency records, and recovery.
 - Backup/restore and crash-recovery tests.
 
 ### 5.3 Security, source rights, and privacy
@@ -273,7 +273,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.34  
+**Version:** 5.35  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-02
 
@@ -655,3 +655,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.34):** Adds PostgreSQL regression coverage for expired source-rights profiles and future-dated persistent-storage assessments. Together with the missing-assessment and expired-assessment cases recorded in v5.32, four direct-main tests now verify that the database trigger rejects retained-content writes without an effective storage authorization. The new tests are committed at `558ad113c426ff96e5f023f850b35e1ab10c5f27`; exact-main Application CI, Documentation Validation, and PostgreSQL PoC results remain pending. Production authorization, external object deletion, and all applicable ADR approval gates remain unchanged.
+
+
+**Revision Note (v5.35):** Corrects the ArticleRevision persistence tranche status: the isolated synchronous PostgreSQL PoC is implemented, while production-grade adapters and production activation remain gated. Also corrects the execution-model description to match the synchronous Psycopg adapters/tests and clarifies that remaining durable lease/idempotency/recovery work is production qualification, not absence of the PoC. Exact-main workflow verification remains pending.
