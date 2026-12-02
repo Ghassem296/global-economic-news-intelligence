@@ -20,8 +20,12 @@ from article_revision_postgres_adapters import (
     PostgreSQLIdempotencyRepository,
     UUIDArticleIdGenerator,
 )
+from content_rights_postgres_adapter import PostgreSQLContentRightsVerifier
 from postgres_poc_uow import PostgreSQLUnitOfWorkFactory
 from psycopg import sql
+from retained_content_lifecycle_postgres_adapter import (
+    PostgreSQLRetainedContentLifecycleRepository,
+)
 
 from global_economic_news_intelligence.application.article_revision_commands import (
     PersistArticleRevisionCommand,
@@ -55,6 +59,9 @@ MIGRATION_NAMES = tuple(
         (9, "transaction_bound_authorization_and_rights"),
         (10, "article_revision_service_payload"),
         (11, "idempotency_result_payload"),
+        (12, "source_rights_profiles"),
+        (13, "immutable_rights_policy_transitions"),
+        (14, "retained_content_deletion_lifecycle"),
     )
 )
 
@@ -713,3 +720,732 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         self.assertEqual(projection.canonical_url, changed.source_article_identity.canonical_url)
         self.assertEqual(projection.current_revision_id, first.revision_id)
 
+
+    def _insert_rights_profile(
+        self,
+        *,
+        profile_reference: str = "profile-test",
+        retention_mode: str = "NO_PERSISTENT_CONTENT",
+        metadata_preservation_allowed: bool = True,
+        status: str = "ACTIVE",
+        maximum_retention_seconds: int | None = None,
+        expires_at: datetime | None = None,
+    ) -> None:
+        self.admin.execute(
+            sql.SQL(
+                """
+                INSERT INTO {}.poc_source_rights_profiles (
+                    rights_profile_reference, source_id, policy_version, status,
+                    metadata_preservation_allowed, retention_mode,
+                    maximum_retention_seconds, effective_from, expires_at
+                )
+                VALUES (%s, 'source-test', 'policy-v1', %s, %s, %s, %s, %s, %s)
+                """
+            ).format(sql.Identifier(self.schema)),
+            (
+                profile_reference,
+                status,
+                metadata_preservation_allowed,
+                retention_mode,
+                maximum_retention_seconds,
+                NOW - timedelta(minutes=5),
+                expires_at,
+            ),
+        )
+        self.admin.commit()
+
+    def _insert_rights_assessment(
+        self,
+        *,
+        reference: str,
+        fingerprint: str,
+        operation: str,
+        profile_reference: str = "profile-test",
+        status: str = "ALLOWED",
+        policy_version: str = "policy-v1",
+        expires_at: datetime | None = None,
+    ) -> None:
+        self.admin.execute(
+            sql.SQL(
+                """
+                INSERT INTO {}.poc_content_rights_assessments (
+                    assessment_reference, source_id, content_scope_fingerprint,
+                    operation, policy_version, rights_profile_reference, status,
+                    assessed_at, effective_from, expires_at
+                )
+                VALUES (%s, 'source-test', %s, %s, %s, %s, %s, %s, %s, %s)
+                """
+            ).format(sql.Identifier(self.schema)),
+            (
+                reference,
+                fingerprint,
+                operation,
+                policy_version,
+                profile_reference,
+                status,
+                NOW - timedelta(minutes=5),
+                NOW - timedelta(minutes=5),
+                expires_at,
+            ),
+        )
+        self.admin.commit()
+
+    def test_postgres_content_rights_verifier_allows_exact_metadata_scope(self) -> None:
+        revision = make_revision()
+        self._insert_rights_profile()
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+
+        result = self.service.execute(
+            PersistArticleRevisionCommand(make_metadata(), revision)
+        )
+
+        self.assertTrue(result.created)
+        self.assertEqual(self._counts(), (1, 1, 1))
+
+    def test_postgres_content_rights_verifier_fails_closed_for_wrong_scope(self) -> None:
+        revision = make_revision()
+        self._insert_rights_profile()
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint="0" * 64,
+            operation="METADATA_ACCESS",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+
+        with self.assertRaises(GeniError) as exc:
+            self.service.execute(
+                PersistArticleRevisionCommand(make_metadata(), revision)
+            )
+
+        self.assertIs(exc.exception.code, ErrorCode.RIGHTS_NOT_ALLOWED)
+        self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_postgres_content_rights_verifier_requires_metadata_preservation_profile(self) -> None:
+        revision = make_revision()
+        self._insert_rights_profile(metadata_preservation_allowed=False)
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+
+        with self.assertRaises(GeniError) as exc:
+            self.service.execute(
+                PersistArticleRevisionCommand(make_metadata(), revision)
+            )
+
+        self.assertIs(exc.exception.code, ErrorCode.RIGHTS_NOT_ALLOWED)
+        self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_postgres_content_rights_verifier_requires_both_scopes_for_retained_content(self) -> None:
+        body = b"Synthetic full text for the PostgreSQL rights PoC."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/article-123",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=(
+                "metadata-rights-1",
+                "persistent-storage-rights-1",
+            ),
+        )
+        self._insert_rights_profile(
+            retention_mode="LICENSED_PERSISTENT_STORAGE",
+        )
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-1",
+            fingerprint=revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+
+        result = self.service.execute(
+            PersistArticleRevisionCommand(make_metadata(), revision)
+        )
+
+        self.assertTrue(result.created)
+        restored = self.revisions.get_by_id(result.revision_id)
+        self.assertEqual(restored.payload.content_hash, revision.content_hash)
+        self.assertEqual(self._counts(), (1, 1, 1))
+
+    def test_postgres_content_rights_verifier_denies_persistent_storage_without_storage_assessment(self) -> None:
+        body = b"Synthetic full text without a storage grant."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/article-123",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=("metadata-rights-1",),
+        )
+        self._insert_rights_profile(
+            retention_mode="LICENSED_PERSISTENT_STORAGE",
+        )
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+
+        with self.assertRaises(GeniError) as exc:
+            self.service.execute(
+                PersistArticleRevisionCommand(make_metadata(), revision)
+            )
+
+        self.assertIs(exc.exception.code, ErrorCode.RIGHTS_NOT_ALLOWED)
+        self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_rights_profile_policy_change_requires_new_policy_version(self) -> None:
+        self._insert_rights_profile()
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_source_rights_profiles
+                    SET metadata_preservation_allowed = FALSE, version = version + 1
+                    WHERE rights_profile_reference = 'profile-test'
+                    """
+                ).format(sql.Identifier(self.schema))
+            )
+        self.admin.rollback()
+
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_source_rights_profiles
+                SET policy_version = 'policy-v2',
+                    metadata_preservation_allowed = FALSE,
+                    version = version + 1
+                WHERE rights_profile_reference = 'profile-test'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+        row = self.admin.execute(
+            sql.SQL(
+                "SELECT policy_version, metadata_preservation_allowed, version "
+                "FROM {}.poc_source_rights_profiles WHERE rights_profile_reference = %s"
+            ).format(sql.Identifier(self.schema)),
+            ("profile-test",),
+        ).fetchone()
+        self.assertEqual(row, ("policy-v2", False, 2))
+
+    def test_revoked_rights_profile_is_terminal(self) -> None:
+        self._insert_rights_profile()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_source_rights_profiles
+                SET status = 'REVOKED', version = version + 1
+                WHERE rights_profile_reference = 'profile-test'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_source_rights_profiles
+                    SET status = 'ACTIVE', version = version + 1
+                    WHERE rights_profile_reference = 'profile-test'
+                    """
+                ).format(sql.Identifier(self.schema))
+            )
+        self.admin.rollback()
+
+    def test_rights_assessment_scope_is_immutable_and_revocation_is_versioned(self) -> None:
+        revision = make_revision()
+        self._insert_rights_profile()
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_content_rights_assessments
+                    SET content_scope_fingerprint = %s, version = version + 1
+                    WHERE assessment_reference = 'metadata-rights-1'
+                    """
+                ).format(sql.Identifier(self.schema)),
+                ("0" * 64,),
+            )
+        self.admin.rollback()
+
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status = 'REVOKED', version = version + 1
+                WHERE assessment_reference = 'metadata-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+        row = self.admin.execute(
+            sql.SQL(
+                "SELECT status, version FROM {}.poc_content_rights_assessments "
+                "WHERE assessment_reference = %s"
+            ).format(sql.Identifier(self.schema)),
+            ("metadata-rights-1",),
+        ).fetchone()
+        self.assertEqual(row, ("REVOKED", 2))
+
+    def test_assessment_revocation_requires_exact_version_increment(self) -> None:
+        revision = make_revision()
+        self._insert_rights_profile()
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+
+        with self.assertRaises(psycopg.Error):
+            self.admin.execute(
+                sql.SQL(
+                    """
+                    UPDATE {}.poc_content_rights_assessments
+                    SET status = 'REVOKED'
+                    WHERE assessment_reference = 'metadata-rights-1'
+                    """
+                ).format(sql.Identifier(self.schema))
+            )
+        self.admin.rollback()
+
+    def _persist_retained_content_for_lifecycle(
+        self,
+        *,
+        retention_mode: str = "LICENSED_PERSISTENT_STORAGE",
+        maximum_retention_seconds: int | None = None,
+    ) -> PersistArticleRevisionResult:
+        body = b"Synthetic retained content for deletion lifecycle PoC."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/article-123",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=(
+                "metadata-rights-1",
+                "persistent-storage-rights-1",
+            ),
+        )
+        self._insert_rights_profile(
+            retention_mode=retention_mode,
+            maximum_retention_seconds=maximum_retention_seconds,
+        )
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-1",
+            fingerprint=revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+        return self.service.execute(
+            PersistArticleRevisionCommand(make_metadata(), revision)
+        )
+
+    def test_retained_content_registration_fails_closed_without_storage_assessment(self) -> None:
+        body = b"Missing persistent-storage assessment."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/missing-rights",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=("metadata-rights-1",),
+        )
+        self._insert_rights_profile(retention_mode="LICENSED_PERSISTENT_STORAGE")
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self.service._content_rights = AllowContentRights()
+
+        with self.assertRaises(psycopg.Error):
+            self.service.execute(
+                PersistArticleRevisionCommand(make_metadata(), revision)
+            )
+
+        self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_retained_content_registration_rejects_expired_storage_assessment(self) -> None:
+        body = b"Expired persistent-storage assessment."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/expired-rights",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=(
+                "metadata-rights-1",
+                "persistent-storage-rights-1",
+            ),
+        )
+        self._insert_rights_profile(retention_mode="LICENSED_PERSISTENT_STORAGE")
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-1",
+            fingerprint=revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+            expires_at=NOW - timedelta(seconds=1),
+        )
+        self.service._content_rights = AllowContentRights()
+
+        with self.assertRaises(psycopg.Error):
+            self.service.execute(
+                PersistArticleRevisionCommand(make_metadata(), revision)
+            )
+
+        self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_retained_content_deadline_is_registered_and_expiry_is_scheduled(self) -> None:
+        result = self._persist_retained_content_for_lifecycle(
+            retention_mode="LIMITED_RETENTION",
+            maximum_retention_seconds=3600,
+        )
+        lifecycle = self.admin.execute(
+            sql.SQL(
+                """
+                SELECT lifecycle_id, delete_after, state, version
+                FROM {}.poc_retained_content_lifecycle
+                WHERE revision_id = %s
+                """
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(result.revision_id),),
+        ).fetchone()
+        self.assertIsNotNone(lifecycle)
+        self.assertIsNotNone(lifecycle[1])
+        self.assertEqual((lifecycle[2], lifecycle[3]), ("RETAINED", 1))
+
+        uow = self.factory.begin()
+        try:
+            self.admin.execute(
+                sql.SQL(
+                    "UPDATE {}.poc_retained_content_lifecycle "
+                    "SET delete_after = clock_timestamp() - interval '1 second' "
+                    "WHERE lifecycle_id = %s"
+                ).format(sql.Identifier(self.schema)),
+                (lifecycle[0],),
+            )
+            self.admin.commit()
+            changed = PostgreSQLRetainedContentLifecycleRepository.schedule_expired(
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+
+        self.assertEqual(changed, 1)
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state, deletion_reason, version "
+                "FROM {}.poc_retained_content_lifecycle WHERE lifecycle_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (lifecycle[0],),
+        ).fetchone()
+        self.assertEqual(state, ("DELETE_PENDING", "RETENTION_DEADLINE", 2))
+
+    def test_assessment_revocation_queues_content_and_claim_can_be_confirmed(self) -> None:
+        result = self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status = 'REVOKED', version = version + 1
+                WHERE assessment_reference = 'persistent-storage-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        now = datetime.now(UTC)
+        uow = self.factory.begin()
+        try:
+            work = PostgreSQLRetainedContentLifecycleRepository.claim_pending(
+                worker_id="deletion-worker-test",
+                lease=timedelta(minutes=2),
+                limit=10,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+
+        self.assertEqual(len(work), 1)
+        self.assertEqual(work[0].revision_id, result.revision_id)
+        self.assertEqual(work[0].deletion_reason, "RIGHTS_ASSESSMENT_REVOKED")
+
+        uow = self.factory.begin()
+        try:
+            confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                lifecycle_id=work[0].lifecycle_id,
+                claim_token=work[0].claim_token,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertTrue(confirmed)
+
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state, confirmed_at, version "
+                "FROM {}.poc_retained_content_lifecycle WHERE lifecycle_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(work[0].lifecycle_id),),
+        ).fetchone()
+        self.assertEqual(state[0], "DELETION_CONFIRMED")
+        self.assertIsNotNone(state[1])
+        self.assertEqual(state[2], 4)
+
+    def test_profile_revocation_queues_all_retained_content(self) -> None:
+        result = self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_source_rights_profiles
+                SET status = 'REVOKED', version = version + 1
+                WHERE rights_profile_reference = 'profile-test'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state, deletion_reason FROM {}.poc_retained_content_lifecycle "
+                "WHERE revision_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(result.revision_id),),
+        ).fetchone()
+        self.assertEqual(state, ("DELETE_PENDING", "RIGHTS_PROFILE_REVOKED"))
+
+    def test_expired_deletion_lease_can_be_reclaimed_but_stale_token_cannot_confirm(self) -> None:
+        self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status = 'REVOKED', version = version + 1
+                WHERE assessment_reference = 'persistent-storage-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+        def claim():
+            uow = self.factory.begin()
+            try:
+                items = PostgreSQLRetainedContentLifecycleRepository.claim_pending(
+                    worker_id="lease-worker",
+                    lease=timedelta(minutes=2),
+                    limit=1,
+                    uow=uow,
+                )
+                uow.commit()
+                return items
+            except BaseException:
+                if uow.state == "ACTIVE":
+                    uow.rollback()
+                raise
+
+        first = claim()
+        self.admin.execute(
+            sql.SQL(
+                "UPDATE {}.poc_retained_content_lifecycle "
+                "SET claim_expires_at = clock_timestamp() - interval '1 second' "
+                "WHERE lifecycle_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(first[0].lifecycle_id),),
+        )
+        self.admin.commit()
+        second = claim()
+        self.assertEqual(len(first), 1)
+        self.assertEqual(len(second), 1)
+        self.assertNotEqual(first[0].claim_token, second[0].claim_token)
+
+        uow = self.factory.begin()
+        try:
+            stale_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                lifecycle_id=first[0].lifecycle_id,
+                claim_token=first[0].claim_token,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertFalse(stale_confirmed)
+
+        uow = self.factory.begin()
+        try:
+            current_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                lifecycle_id=second[0].lifecycle_id,
+                claim_token=second[0].claim_token,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertTrue(current_confirmed)
+
+    def test_content_rights_assessment_and_profile_revocation_wait_for_protected_commit(self) -> None:
+        command = PersistArticleRevisionCommand(make_metadata(), make_revision())
+        revision = command.revision
+        self._insert_rights_profile()
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+        append_entered = Event()
+        allow_commit = Event()
+        revocation_started = {"assessment": Event(), "profile": Event()}
+        revocation_completed = {"assessment": Event(), "profile": Event()}
+        app_names = {
+            key: f"geni-poc-rights-{key}-{uuid.uuid4().hex}"
+            for key in ("assessment", "profile")
+        }
+
+        class BlockingRevisionRepository(PostgreSQLArticleRevisionRepository):
+            def append_revision(
+                self,
+                article_id: str,
+                revision: PersistArticleRevision,
+                expected_article_version: str | None,
+                uow: UnitOfWork,
+            ):
+                record = super().append_revision(
+                    article_id,
+                    revision,
+                    expected_article_version,
+                    uow,
+                )
+                append_entered.set()
+                if not allow_commit.wait(timeout=10):
+                    raise TimeoutError("Test did not release the rights-protected transaction.")
+                return record
+
+        def revoke(kind: str) -> None:
+            connection = psycopg.connect(DATABASE_URL)
+            try:
+                connection.execute(
+                    sql.SQL("SET search_path TO {}").format(
+                        sql.Identifier(self.schema)
+                    )
+                )
+                connection.execute(
+                    "SELECT set_config('application_name', %s, false)",
+                    (app_names[kind],),
+                )
+                revocation_started[kind].set()
+                if kind == "assessment":
+                    connection.execute(
+                        """
+                        UPDATE poc_content_rights_assessments
+                        SET status = 'REVOKED', version = version + 1
+                        WHERE assessment_reference = 'metadata-rights-1'
+                        """
+                    )
+                else:
+                    connection.execute(
+                        """
+                        UPDATE poc_source_rights_profiles
+                        SET status = 'REVOKED', version = version + 1
+                        WHERE rights_profile_reference = 'profile-test'
+                        """
+                    )
+                connection.commit()
+            finally:
+                connection.close()
+                revocation_completed[kind].set()
+
+        self.service._revisions = BlockingRevisionRepository(self.factory)
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            service_future = executor.submit(self.service.execute, command)
+            self.assertTrue(append_entered.wait(timeout=10))
+            revocation_futures = {
+                kind: executor.submit(revoke, kind)
+                for kind in ("assessment", "profile")
+            }
+            try:
+                for kind in ("assessment", "profile"):
+                    self.assertTrue(revocation_started[kind].wait(timeout=5))
+                deadline = monotonic() + 5
+                blocked = {"assessment": False, "profile": False}
+                while monotonic() < deadline and not all(blocked.values()):
+                    rows = self.admin.execute(
+                        """
+                        SELECT application_name, wait_event_type
+                        FROM pg_stat_activity
+                        WHERE application_name = ANY(%s)
+                        """,
+                        (list(app_names.values()),),
+                    ).fetchall()
+                    for app_name, wait_type in rows:
+                        for kind in app_names:
+                            if app_name == app_names[kind] and wait_type == "Lock":
+                                blocked[kind] = True
+                    if any(revocation_completed[kind].is_set() for kind in blocked if not blocked[kind]):
+                        break
+                    sleep(0.01)
+                self.assertEqual(blocked, {"assessment": True, "profile": True})
+            finally:
+                allow_commit.set()
+            result = service_future.result(timeout=15)
+            for future in revocation_futures.values():
+                future.result(timeout=15)
+
+        self.assertTrue(result.created)
+        self.assertTrue(all(event.is_set() for event in revocation_completed.values()))
+        statuses = self.admin.execute(
+            sql.SQL(
+                """
+                SELECT
+                    (SELECT status FROM {}.poc_content_rights_assessments
+                     WHERE assessment_reference = 'metadata-rights-1'),
+                    (SELECT status FROM {}.poc_source_rights_profiles
+                     WHERE rights_profile_reference = 'profile-test')
+                """
+            ).format(sql.Identifier(self.schema), sql.Identifier(self.schema))
+        ).fetchone()
+        self.assertEqual(statuses, ("REVOKED", "REVOKED"))
+        self.assertEqual(self._counts(), (1, 1, 1))
