@@ -1312,11 +1312,37 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             raise
         self.assertFalse(stale_confirmed)
 
+        self.admin.execute(
+            sql.SQL(
+                "UPDATE {}.poc_retained_content_lifecycle "
+                "SET claim_expires_at = clock_timestamp() - interval '1 second' "
+                "WHERE lifecycle_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(second[0].lifecycle_id),),
+        )
+        self.admin.commit()
+
+        uow = self.factory.begin()
+        try:
+            expired_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                lifecycle_id=second[0].lifecycle_id,
+                claim_token=second[0].claim_token,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertFalse(expired_confirmed)
+
+        third = claim()
+        self.assertEqual(len(third), 1)
         uow = self.factory.begin()
         try:
             current_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
-                lifecycle_id=second[0].lifecycle_id,
-                claim_token=second[0].claim_token,
+                lifecycle_id=third[0].lifecycle_id,
+                claim_token=third[0].claim_token,
                 uow=uow,
             )
             uow.commit()
