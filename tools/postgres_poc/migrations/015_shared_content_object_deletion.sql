@@ -183,7 +183,7 @@ END $$;
 -- object-level deletion gate. Only the object-level confirmation function may
 -- advance all references after external absence verification.
 CREATE OR REPLACE FUNCTION poc_guard_lifecycle_object_confirmation()
-RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $
+RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
 DECLARE object_state TEXT;
 BEGIN
   IF NEW.state IS DISTINCT FROM OLD.state THEN
@@ -201,7 +201,7 @@ BEGIN
     RAISE EXCEPTION 'retained-content lifecycle state transition is not permitted';
   END IF;
   RETURN NEW;
-END $;
+END $$;
 
 CREATE TRIGGER poc_lifecycle_object_confirmation_guard
 BEFORE UPDATE OF state ON poc_retained_content_lifecycle

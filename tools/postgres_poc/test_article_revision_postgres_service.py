@@ -358,6 +358,17 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                 "persistent-storage-rights-1",
             ),
         )
+        self._insert_rights_profile(retention_mode="LICENSED_PERSISTENT_STORAGE")
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-1",
+            fingerprint=revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+        )
 
         result = self.service.execute(
             PersistArticleRevisionCommand(make_metadata(), revision)
