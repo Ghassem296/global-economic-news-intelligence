@@ -1189,7 +1189,6 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         )
         self.admin.commit()
 
-        now = datetime.now(UTC)
         uow = self.factory.begin()
         try:
             work = PostgreSQLRetainedContentLifecycleRepository.claim_pending(
@@ -1267,6 +1266,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             ).format(sql.Identifier(self.schema))
         )
         self.admin.commit()
+
         def claim():
             uow = self.factory.begin()
             try:
