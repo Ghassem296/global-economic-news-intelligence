@@ -21,6 +21,9 @@ from article_revision_postgres_adapters import (
     UUIDArticleIdGenerator,
 )
 from content_rights_postgres_adapter import PostgreSQLContentRightsVerifier
+from retained_content_lifecycle_postgres_adapter import (
+    PostgreSQLRetainedContentLifecycleRepository,
+)
 from postgres_poc_uow import PostgreSQLUnitOfWorkFactory
 from psycopg import sql
 
@@ -58,6 +61,7 @@ MIGRATION_NAMES = tuple(
         (11, "idempotency_result_payload"),
         (12, "source_rights_profiles"),
         (13, "immutable_rights_policy_transitions"),
+        (14, "retained_content_deletion_lifecycle"),
     )
 )
 
@@ -724,6 +728,8 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         retention_mode: str = "NO_PERSISTENT_CONTENT",
         metadata_preservation_allowed: bool = True,
         status: str = "ACTIVE",
+        maximum_retention_seconds: int | None = None,
+        expires_at: datetime | None = None,
     ) -> None:
         self.admin.execute(
             sql.SQL(
@@ -733,7 +739,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                     metadata_preservation_allowed, retention_mode,
                     maximum_retention_seconds, effective_from, expires_at
                 )
-                VALUES (%s, 'source-test', 'policy-v1', %s, %s, %s, NULL, %s, NULL)
+                VALUES (%s, 'source-test', 'policy-v1', %s, %s, %s, %s, %s, %s)
                 """
             ).format(sql.Identifier(self.schema)),
             (
@@ -741,7 +747,9 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                 status,
                 metadata_preservation_allowed,
                 retention_mode,
+                maximum_retention_seconds,
                 NOW - timedelta(minutes=5),
+                expires_at,
             ),
         )
         self.admin.commit()
@@ -755,6 +763,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         profile_reference: str = "profile-test",
         status: str = "ALLOWED",
         policy_version: str = "policy-v1",
+        expires_at: datetime | None = None,
     ) -> None:
         self.admin.execute(
             sql.SQL(
@@ -764,7 +773,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                     operation, policy_version, rights_profile_reference, status,
                     assessed_at, effective_from, expires_at
                 )
-                VALUES (%s, 'source-test', %s, %s, %s, %s, %s, %s, %s, NULL)
+                VALUES (%s, 'source-test', %s, %s, %s, %s, %s, %s, %s, %s)
                 """
             ).format(sql.Identifier(self.schema)),
             (
@@ -776,6 +785,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                 status,
                 NOW - timedelta(minutes=5),
                 NOW - timedelta(minutes=5),
+                expires_at,
             ),
         )
         self.admin.commit()
