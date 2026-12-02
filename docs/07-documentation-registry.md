@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 13.0
+**Version:** 13.1
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -954,3 +954,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v13.0):** Synchronizes GENI-READY-016 v5.28 with the exact-commit verification of the PoC-only PostgreSQL ContentRightsVerifier on `f286199fd8beb34c2fe9888493aa791773c73610`: Application CI passed 314 tests, Documentation Validation passed all 23 validator tests, and PostgreSQL PoC passed 69 methods (artifact `15575517849`). Six additional PostgreSQL integration tests cover exact-scope rights decisions and transaction-bound assessment/profile revocation. This is experimental PoC evidence only; no production rights authorization or ADR acceptance is implied.
+
+
+**Revision Note (v13.1):** Synchronizes GENI-READY-016 v5.29 with the PoC-only immutable rights-policy transition tranche on `poc/postgres-content-rights-verifier`. The migration adds database-enforced policy-version and row-version transitions, immutable assessment scope, and terminal revocation. Four new PostgreSQL integration tests are recorded as pending exact-commit verification. The inspected snapshot is a development branch, not a new `main` publication; no production rights authorization or ADR approval is implied.
