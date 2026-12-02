@@ -3,7 +3,7 @@
 **Project:** Global Economic News Intelligence  
 **Evidence ID:** GENI-ADR-005-POC-001  
 **Related ADR:** GENI-ADR-005 — Initial Persistence Technology and Migration Strategy  
-**Version:** 1.40
+**Version:** 1.41
 **Status:** Proposed PostgreSQL qualification protocol — production qualification not yet passed  
 **Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
@@ -144,6 +144,8 @@ Correctness gates are pass/fail. A fast result cannot compensate for a violated 
 | POC-38 | Content-rights revocation committed before verification | A verifier that locks and reads the exact rights assessment after revocation observes REVOKED and must deny content persistence |
 
 Tests must use synthetic data with no personal data, licensed source text, production credentials, or external provider calls. Failure injection must be deterministic and repeatable.
+
+Any POC scenario not exercised by an exact-commit run with retained evidence must be reported as **remain untested**; a passing subset does not imply that omitted scenarios passed. A scenario that is skipped, unavailable, or lacks its required artifact is not a pass.
 
 ## 6. Performance and operational measurements
 
@@ -312,3 +314,5 @@ The latest exact-main freshness rerun completed successfully on 2026-11-29 in Gi
 
 
 **Revision Note (v1.39):** Records the exact-main 63-method PostgreSQL 18.7 / Psycopg 3.3.9 / Python 3.15.2 run `46258807475` on commit `8b533a7de0b291a287d688b379478e5183db46fc` (artifact `15308459861`). Adds regression evidence for deeply immutable JSONB projection metadata, same-fingerprint revision reuse, non-semantic URL/external-ID projection refresh, and deterministic observation of canonical-URL advisory-lock contention. The run includes 53 PostgreSQL integration methods and ten standalone tests. The content-rights verifier remains a test double in ArticleRevisionService integration; this is isolated correctness evidence only, not production qualification or ADR acceptance.
+
+**Revision Note (v1.41):** Clarifies that scenarios without exact-commit execution and retained evidence remain untested; a partial passing run cannot imply full protocol qualification.
