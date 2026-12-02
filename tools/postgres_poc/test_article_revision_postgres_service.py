@@ -1320,6 +1320,133 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         ).fetchone()
         self.assertEqual(object_state, ("DELETION_CONFIRMED", 0, "CONFIRMED"))
 
+    def test_shared_object_waits_for_last_retained_reference_before_queueing(self) -> None:
+        first = self._persist_retained_content_for_lifecycle()
+        body_hash = hashlib.sha256(
+            b"Synthetic retained content for deletion lifecycle PoC."
+        ).hexdigest()
+        second_revision = replace(
+            make_revision("A second article sharing the same stored object"),
+            source_article_identity=SourceArticleIdentity(
+                "publisher:article-456",
+                "identity-v1",
+                "https://example.test/articles/456",
+            ),
+            original_url="https://example.test/articles/456",
+            external_id="article-456",
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/article-123",
+            content_hash=body_hash,
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=(
+                "metadata-rights-2",
+                "persistent-storage-rights-2",
+            ),
+        )
+        self._insert_rights_assessment(
+            reference="metadata-rights-2",
+            fingerprint=second_revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-2",
+            fingerprint=second_revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+        second = self.service.execute(
+            PersistArticleRevisionCommand(make_metadata(key="request-2"), second_revision)
+        )
+        self.assertNotEqual(first.revision_id, second.revision_id)
+
+        shared = self.admin.execute(
+            sql.SQL(
+                """
+                SELECT active_reference_count, state
+                FROM {}.poc_stored_content_objects
+                WHERE source_id='source-test'
+                  AND content_reference='content://synthetic/article-123'
+                """
+            ).format(sql.Identifier(self.schema))
+        ).fetchone()
+        self.assertEqual(shared, (2, "ACTIVE"))
+
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status='REVOKED', version=version+1
+                WHERE assessment_reference='persistent-storage-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        shared = self.admin.execute(
+            sql.SQL(
+                """
+                SELECT active_reference_count, state
+                FROM {}.poc_stored_content_objects
+                WHERE source_id='source-test'
+                  AND content_reference='content://synthetic/article-123'
+                """
+            ).format(sql.Identifier(self.schema))
+        ).fetchone()
+        self.assertEqual(shared, (1, "ACTIVE"))
+
+        uow = self.factory.begin()
+        try:
+            premature = PostgreSQLRetainedContentLifecycleRepository.claim_pending_objects(
+                worker_id="shared-object-worker",
+                lease=timedelta(minutes=2),
+                limit=10,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertEqual(premature, ())
+
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status='REVOKED', version=version+1
+                WHERE assessment_reference='persistent-storage-rights-2'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        shared = self.admin.execute(
+            sql.SQL(
+                """
+                SELECT active_reference_count, state
+                FROM {}.poc_stored_content_objects
+                WHERE source_id='source-test'
+                  AND content_reference='content://synthetic/article-123'
+                """
+            ).format(sql.Identifier(self.schema))
+        ).fetchone()
+        self.assertEqual(shared, (0, "DELETE_PENDING"))
+
+        uow = self.factory.begin()
+        try:
+            eligible = PostgreSQLRetainedContentLifecycleRepository.claim_pending_objects(
+                worker_id="shared-object-worker",
+                lease=timedelta(minutes=2),
+                limit=10,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertEqual(len(eligible), 1)
+
     def test_profile_revocation_queues_all_retained_content(self) -> None:
         result = self._persist_retained_content_for_lifecycle()
         self.admin.execute(
