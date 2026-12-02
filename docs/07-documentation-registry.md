@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 14.6
+**Version:** 14.7
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -997,3 +997,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v14.6):** Synchronizes the controlled inventory with GENI-DATA-003 v1.66, GENI-IMPL-015 v4.38, and GENI-READY-016 v5.41. Records the inspected pre-update main snapshot `8d32cb913a5cf8972001428b5a25bb72a88b6ad8` and distinguishes the newly specified immutable object/reference/deletion contracts from unimplemented provider adapters, workers, and production qualification. Exact-main CI/PoC remains unconfirmed; ADRs remain Proposed.
+
+
+**Revision Note (v14.7):** Synchronizes the registry with GENI-DATA-003 v1.67, GENI-IMPL-015 v4.39, and GENI-READY-016 v5.42. Records the addition of the shared logical content-object PostgreSQL PoC migration and adapter. This does not imply provider-backed deletion or exact-main CI/PoC verification; ADRs remain Proposed.
