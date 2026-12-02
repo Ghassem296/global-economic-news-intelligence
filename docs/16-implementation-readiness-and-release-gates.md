@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.39  
+**Version:** 5.40  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -667,6 +667,8 @@ If new evidence changes readiness, update this document and the affected source-
 
 **Revision Note (v5.37):** Updates the current-main pending-validation inventory to include the fifth added regression method: a rights-profile policy-version change must queue retained content with reason `RIGHTS_POLICY_CHANGED`. Corrects the R1 narrative to distinguish the earlier 63-method main baseline, whose service tests used a rights test double, from the later 77-method development-branch run, which exercised the PoC ContentRightsVerifier in six integration tests. No production authorization or qualification is implied.
 
-**Revision Note (v5.38):** Reconciles the active readiness narrative with the direct-main port of the 77-method PostgreSQL content-rights/retained-content PoC tranche. Records the five additional main-only regression methods, database-clock lease enforcement, exact main source commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db`, and the inspected pre-update main snapshot `e0f7d92eb01f92cc8d03790c716642b52bafd4f0`. Explicitly attributes the 77-method passing run only to development commit `4d70696fa08981bf100d71f15a0a100c8dde5137`; exact-main Application CI, Documentation Validation, and PostgreSQL PoC results remain unconfirmed. Production qualification and all ADR approval gates remain unchanged.
+**Revision Note (v5.38):** Reconciles the active readiness narrative with the direct-main port of the 77-method PostgreSQL content-rights/retained-content PoC tranche. Records the five additional main-only regression methods, database-clock lease enforcement, exact main source commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db`, and the published main tip at that revision `03d593be2ed087cd688ca8c86ef4d51217aaf678`. Explicitly attributes the 77-method passing run only to development commit `4d70696fa08981bf100d71f15a0a100c8dde5137`; exact-main Application CI, Documentation Validation, and PostgreSQL PoC results remain unconfirmed. Production qualification and all ADR approval gates remain unchanged.
 
 **Revision Note (v5.39):** Corrects the published-main snapshot reference after repository inspection. Separates the inspected pre-update `main` tip `e0f7d92eb01f92cc8d03790c716642b52bafd4f0` from the executable source commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db`. The 77-method passing PoC remains development-branch evidence; exact-main CI and PoC results remain unconfirmed. No production qualification or ADR approval is implied.
+
+**Revision Note (v5.40):** Preserves the historical v5.38 revision note's original published-main tip while retaining the v5.39 correction for the later inspected snapshot. No executable source changed; exact-main CI and PoC results remain unconfirmed.
