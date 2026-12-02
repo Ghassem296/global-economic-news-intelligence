@@ -21,11 +21,11 @@ from article_revision_postgres_adapters import (
     UUIDArticleIdGenerator,
 )
 from content_rights_postgres_adapter import PostgreSQLContentRightsVerifier
+from postgres_poc_uow import PostgreSQLUnitOfWorkFactory
+from psycopg import sql
 from retained_content_lifecycle_postgres_adapter import (
     PostgreSQLRetainedContentLifecycleRepository,
 )
-from postgres_poc_uow import PostgreSQLUnitOfWorkFactory
-from psycopg import sql
 
 from global_economic_news_intelligence.application.article_revision_commands import (
     PersistArticleRevisionCommand,
@@ -1191,7 +1191,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         self.assertEqual(state, ("DELETE_PENDING", "RIGHTS_PROFILE_REVOKED"))
 
     def test_expired_deletion_lease_can_be_reclaimed_but_stale_token_cannot_confirm(self) -> None:
-        result = self._persist_retained_content_for_lifecycle()
+        self._persist_retained_content_for_lifecycle()
         self.admin.execute(
             sql.SQL(
                 """
