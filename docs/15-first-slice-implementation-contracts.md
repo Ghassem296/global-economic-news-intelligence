@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.37  
+**Version:** 4.38  
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-11-29
@@ -1362,6 +1362,105 @@ Before this tranche can be implemented or enabled, all of the following are requ
 
 The tranche remains Proposed and disabled. Numeric retry/lease/time limits, canonical fingerprint encoding, exact SQL lock strategy, discovery cursor serialization and operational SLAs remain explicit Gate A/B decisions; implementations must not invent defaults.
 
+
+### 10.18 Retained-content object identity, shared references, and deletion execution (gated tranche v1.0)
+
+This section defines the application and infrastructure boundary needed to turn the isolated PostgreSQL retained-content deletion outbox into a safe, provider-backed lifecycle. It is a proposed contract only. It does not select an object-storage provider, authorize source-content retention/deletion policy, implement a production worker, or relax GENI-ADR-005, GENI-ADR-013, GENI-ADR-016, privacy, security, or release gates.
+
+#### 10.18.1 Separate logical retention records from physical stored objects
+
+A retained ArticleRevision and the physical bytes it references are different identities. Multiple revisions or derived records may legitimately reference one immutable physical object. Deleting one logical reference must never delete bytes still required by another permitted reference.
+
+Define these logical records:
+
+| Record | Responsibility | Required identity/invariants |
+|---|---|---|
+| `StoredContentObject` | One immutable physical object in an approved storage namespace | Stable object ID; provider/namespace; bucket or container; immutable key; exact provider generation/version when available; SHA-256; byte length; creation time; object state. A key must not be silently overwritten with different bytes. |
+| `ContentObjectReference` | One typed logical owner retaining or depending on an object | Stable reference ID; object ID; owner type and owner ID; exact content/revision/artifact version; retention basis and policy version; state and timestamps. Enforce uniqueness for the same owner/object/reference purpose. |
+| `ContentObjectDeletionWork` | Durable request to delete one exact physical object version | Stable work ID; object ID and immutable generation/version; deletion-intent generation; reason set; state; attempts; next-attempt time; lease owner/token/expiry; verification evidence and timestamps. |
+| `DerivedArtifactDependency` | Directed provenance edge from an upstream source/object/artifact to a derived artifact | Exact upstream and downstream version IDs; processing method/version; rights and privacy decision references; dependency type; creation time. Edges are version-specific and append-only. |
+
+A caller-supplied URI, URL, content hash, ArticleRevision ID, or storage key alone is not a sufficient physical object identity. The adapter must resolve and persist the exact storage namespace and immutable object version/generation. The hash verifies bytes; it does not authorize retention or deletion.
+
+#### 10.18.2 Shared-object reference counting and concurrency
+
+The authoritative reference count is the number of active, policy-valid `ContentObjectReference` rows for the exact `StoredContentObject`. Prefer deriving the count transactionally from reference rows; a denormalized counter is permitted only if every increment/decrement is atomic, auditable, repairable, and covered by reconciliation tests.
+
+The following invariants are mandatory:
+
+1. Attaching or releasing a reference and changing the object's deletion eligibility occur in one UnitOfWork transaction.
+2. Reference attach/release operations serialize on the same object row (or an equivalent proven concurrency primitive). A concurrent attach must either commit before deletion eligibility is established and prevent deletion, or observe the committed deletion tombstone and fail closed.
+3. Deletion work may be created only when the exact object has zero active references, no applicable legal/contractual hold, no required retention exception, and no unresolved dependency that policy says must preserve the object.
+4. Once deletion intent for an exact object version is committed, no new reference may attach to that version. Re-ingestion or later retention must allocate a new immutable object version/key and a new object identity.
+5. A reference release is idempotent and owner-scoped. It cannot decrement or release another owner's reference.
+6. Reconciliation must detect orphan objects, dangling references, inconsistent hashes/lengths for one immutable identity, negative or mismatched materialized counts, and objects marked deletable while active references remain. Ambiguous cases are quarantined; they are never resolved by deleting bytes.
+
+The zero-reference decision and insertion of the deletion outbox item must be atomic. A periodic reconciliation scan is a repair mechanism, not a substitute for transactional eligibility checks.
+
+#### 10.18.3 Durable deletion work and worker fencing
+
+The deletion worker consumes durable work, not an in-memory queue. Claiming work must use bounded batches, row-level concurrency control (for PostgreSQL, a qualified `FOR UPDATE SKIP LOCKED` pattern is acceptable), database-authoritative lease time, unique claim tokens, and monotonically increasing fencing/version values.
+
+A work item must bind to the exact immutable object identity and deletion-intent generation. Every renewal, retry scheduling, failure transition, and completion must compare the current token/fencing value and an unexpired lease. A stale worker must not be able to confirm, overwrite, or reschedule a newer claim.
+
+The worker must re-check the object's zero-reference/tombstone state immediately before the external delete operation. The database lock must not be held across the network call. The workflow is:
+
+1. Claim the durable work item and commit the lease.
+2. Re-read the immutable object identity and verify that the deletion-intent generation is still current, no active references or holds exist, and no newer object state supersedes it.
+3. Call the provider adapter to delete the exact object version conditionally; never delete by a mutable key alone when the provider supports object generations/versions.
+4. Verify absence of that exact version (or obtain provider evidence with equivalent semantics).
+5. In a new UnitOfWork, record completion only if the claim token/fencing value is still current and unexpired. Otherwise leave the work for reconciliation; never let a stale worker finalize it.
+6. On timeout or unknown external outcome, inspect/reconcile the exact object version before retrying. Do not assume that a timeout means deletion failed or succeeded.
+
+A successful database update is not proof that external bytes were deleted. A worker may call the completion method only after provider-side deletion and verification have succeeded. If the provider cannot verify exact-version deletion, the adapter is not qualified for this contract.
+
+#### 10.18.4 Object-storage port and failure semantics
+
+The infrastructure boundary must expose provider-neutral operations equivalent to:
+
+| Operation | Contract |
+|---|---|
+| `delete_exact_object(identity, expected_generation)` | Deletes only the exact immutable object version; conditional mismatch is a conflict, not permission to delete a newer object. |
+| `verify_exact_object_absent(identity, expected_generation)` | Returns a typed verified-absent / still-present / unknown result. A transport error or permission failure is unknown, not absent. |
+| `inspect_exact_object(identity)` | Returns only the metadata required to reconcile identity, generation, size and digest; never logs or returns source bytes. |
+
+Classify outcomes explicitly: verified deletion; already absent for the exact version; retryable provider failure; unknown outcome requiring reconciliation; permanent authorization/configuration failure; identity/generation conflict; and policy/legal hold. Retryable failures use bounded exponential backoff with jitter and an approved maximum-attempt/escalation policy. Unknown outcomes are reconciled before another destructive call. Permanent failures and conflicts are quarantined for accountable operator action.
+
+The provider adapter must use least-privilege credentials scoped to the required namespace and exact operations. Credentials, signed URLs, raw provider responses, and source bytes must not enter ordinary logs or audit payloads. Provider selection, versioning/conditional-delete support, encryption/key custody, region, lifecycle rules, durability, and deletion-evidence semantics remain explicit deployment/security decisions.
+
+#### 10.18.5 Derived-artifact and downstream dependency invalidation
+
+Deleting an original object does not by itself complete a rights or privacy action. Before execution, the application must traverse the versioned dependency graph to identify affected derived artifacts and downstream copies, including translations, embeddings, extracted passages, summaries, analyses, report snapshots, caches, search indexes, queues, temporary files, backups, and external processors where applicable.
+
+For each dependent target, an approved policy must select one of: delete; restrict/suppress; rebuild from still-authorized inputs; retain under a documented exception/hold; or request deletion/acknowledgement from an external processor. The policy must not infer that a derived artifact is unrestricted because it was generated internally. Rebuild is permitted only after revalidating all required upstream rights/privacy decisions and the exact processing operation.
+
+Each target receives a durable, idempotent remediation work item with its own outcome and evidence. A failed or unavailable target does not block unrelated safe remediation, but it prevents the parent request from being reported globally complete. Historical report, publication, and delivery facts remain immutable; any correction, withdrawal, recipient notification, or external recall is a separate workflow whose outcome must be verified.
+
+#### 10.18.6 Backup, restore, and tombstone reconciliation
+
+Deletion tombstones and unresolved remediation work must survive database restore and backup replay. Before a restored environment is exposed or processing resumes, reconcile tombstones against primary object storage, derived stores, indexes, caches, and supported processors. A restored copy of deleted/restricted content must remain quarantined until the applicable deletion/restriction state is re-applied and verified.
+
+Backup expiration and deletion follow separately approved retention/legal-hold policy. Do not claim immediate erasure from immutable/off-site backups where the approved design instead requires access restriction, tombstone propagation, and expiry. Record per-backup reconciliation evidence and unresolved exceptions without copying restricted content into the evidence record.
+
+#### 10.18.7 Required acceptance tests and open gates
+
+At minimum, integration and failure-injection tests must prove:
+
+- Two or more ArticleRevision/artifact references to one object: releasing one reference never makes the object deletable while another active reference remains.
+- Concurrent final-reference release and new-reference attach serialize safely; no interleaving can delete an object that gained a valid reference.
+- Duplicate release, duplicate outbox creation, duplicate worker delivery, and provider "already absent" outcomes are idempotent.
+- Two workers cannot hold valid leases for the same object deletion generation; expired/stale tokens cannot renew, retry, or confirm.
+- Object key reuse, generation mismatch, digest mismatch, and conflicting object metadata fail closed.
+- Provider timeout after a successful delete is reconciled as exact-version absence before completion; timeout before deletion remains retryable/unknown.
+- A provider permission error, unavailable provider, or failed verification never produces a confirmed-deleted state.
+- A new reference cannot attach after deletion intent; re-retention uses a new immutable object identity.
+- Derived dependency traversal covers transitive descendants, cycles/invalid edges, duplicate targets, legal holds, and partial target failure.
+- Backup restore re-applies tombstones before data is exposed or reprocessed.
+- Every state transition and operator override has immutable actor, reason, policy/version, correlation, attempt, and verification provenance without storing restricted payloads.
+
+Provider selection, source-specific retention/deletion rules, legal holds, exact retry/escalation thresholds, object identity format, production schema, worker deployment, credentials/key custody, external processor capabilities, and formal acceptance of GENI-ADR-013/016 remain open. Until those gates and the tests above pass, the existing PostgreSQL lifecycle remains an isolated PoC outbox and no production deletion guarantee may be claimed.
+
+
 ## 11. Related documents
 
 - Document 02 — Component Architecture and Interface Contracts.
@@ -1505,3 +1604,6 @@ The tranche remains Proposed and disabled. Numeric retry/lease/time limits, cano
 
 
 **Revision Note (v4.37):** Clarifies that the ContentRightsVerifier dependency must separately revalidate the metadata-access scope and, for available/partial content, the retained-content persistent-storage scope at one trusted evaluation instant. This synchronizes the application dependency list with the v4.36 dual-scope manifest contract.
+
+
+**Revision Note (v4.38):** Adds a gated application/infrastructure contract for immutable physical object identity, shared-object references, transactional zero-reference deletion eligibility, fenced durable deletion work, exact-version provider deletion/verification, derived-artifact dependency remediation, and backup-restore tombstone reconciliation. This closes a documentation-level contract gap only; no provider, production adapter, worker, legal policy, ADR acceptance, or production deletion capability is selected or enabled.
