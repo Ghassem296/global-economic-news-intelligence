@@ -32,6 +32,17 @@ class DeletionWorkItem:
     claim_expires_at: datetime
 
 
+@dataclass(frozen=True, slots=True)
+class ContentObjectDeletionWorkItem:
+    work_id: str
+    object_id: str
+    source_id: str
+    content_reference: str
+    content_hash: str
+    claim_token: str
+    claim_expires_at: datetime
+
+
 class PostgreSQLRetainedContentLifecycleRepository:
     """Schedule due deletions and lease pending external deletion work."""
 
@@ -109,6 +120,55 @@ class PostgreSQLRetainedContentLifecycleRepository:
             )
             for row in rows
         )
+
+    @staticmethod
+    def claim_pending_objects(*, worker_id: str, lease: timedelta, limit: int, uow: UnitOfWork) -> tuple[ContentObjectDeletionWorkItem, ...]:
+        if not isinstance(worker_id, str) or not worker_id.strip():
+            raise ValueError("worker_id must be a non-empty string.")
+        if not isinstance(lease, timedelta) or lease.total_seconds() <= 0:
+            raise ValueError("lease must be a positive timedelta.")
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError("limit must be a positive integer.")
+        connection = _require_uow(uow).connection
+        rows = connection.execute(
+            """
+            WITH candidates AS (
+                SELECT work.work_id
+                FROM poc_content_object_deletion_work AS work
+                JOIN poc_stored_content_objects AS object ON object.object_id = work.object_id
+                WHERE (work.state = 'PENDING' OR
+                       (work.state = 'CLAIMED' AND work.claim_expires_at <= clock_timestamp()))
+                  AND object.state = 'DELETE_PENDING'
+                  AND object.active_reference_count = 0
+                ORDER BY work.requested_at, work.work_id
+                FOR UPDATE OF work SKIP LOCKED
+                LIMIT %s
+            )
+            UPDATE poc_content_object_deletion_work AS work
+            SET state = 'CLAIMED', claim_owner = %s,
+                claim_token = gen_random_uuid(),
+                claim_expires_at = clock_timestamp() + %s
+            FROM candidates, poc_stored_content_objects AS object
+            WHERE work.work_id = candidates.work_id AND object.object_id = work.object_id
+            RETURNING work.work_id, object.object_id, object.source_id,
+                      object.content_reference, object.content_hash,
+                      work.claim_token, work.claim_expires_at
+            """,
+            (limit, worker_id, lease),
+        ).fetchall()
+        return tuple(ContentObjectDeletionWorkItem(
+            work_id=str(row[0]), object_id=str(row[1]), source_id=row[2],
+            content_reference=row[3], content_hash=row[4],
+            claim_token=str(row[5]), claim_expires_at=row[6],
+        ) for row in rows)
+
+    @staticmethod
+    def confirm_object_deleted(*, work_id: str, claim_token: str, uow: UnitOfWork) -> bool:
+        row = _require_uow(uow).connection.execute(
+            "SELECT poc_confirm_content_object_deletion(%s, %s)",
+            (UUID(work_id), UUID(claim_token)),
+        ).fetchone()
+        return bool(row[0]) if row is not None else False
 
     @staticmethod
     def confirm_deleted(
