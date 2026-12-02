@@ -1031,6 +1031,227 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             )
         self.admin.rollback()
 
+    def _persist_retained_content_for_lifecycle(self, *, retention_mode: str = "LICENSED_PERSISTENT_STORAGE", maximum_retention_seconds: int | None = None) -> PersistArticleRevisionResult:
+        body = b"Synthetic retained content for deletion lifecycle PoC."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/article-123",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=(
+                "metadata-rights-1",
+                "persistent-storage-rights-1",
+            ),
+        )
+        self._insert_rights_profile(
+            retention_mode=retention_mode,
+            maximum_retention_seconds=maximum_retention_seconds,
+        )
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-1",
+            fingerprint=revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+        )
+        self.service._content_rights = PostgreSQLContentRightsVerifier(self.factory)
+        return self.service.execute(
+            PersistArticleRevisionCommand(make_metadata(), revision)
+        )
+
+    def test_retained_content_deadline_is_registered_and_expiry_is_scheduled(self) -> None:
+        result = self._persist_retained_content_for_lifecycle(
+            retention_mode="LIMITED_RETENTION",
+            maximum_retention_seconds=3600,
+        )
+        lifecycle = self.admin.execute(
+            sql.SQL(
+                """
+                SELECT lifecycle_id, delete_after, state, version
+                FROM {}.poc_retained_content_lifecycle
+                WHERE revision_id = %s
+                """
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(result.revision_id),),
+        ).fetchone()
+        self.assertIsNotNone(lifecycle)
+        self.assertIsNotNone(lifecycle[1])
+        self.assertEqual((lifecycle[2], lifecycle[3]), ("RETAINED", 1))
+
+        uow = self.factory.begin()
+        try:
+            changed = PostgreSQLRetainedContentLifecycleRepository.schedule_expired(
+                at=lifecycle[1] + timedelta(seconds=1),
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+
+        self.assertEqual(changed, 1)
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state, deletion_reason, version "
+                "FROM {}.poc_retained_content_lifecycle WHERE lifecycle_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (lifecycle[0],),
+        ).fetchone()
+        self.assertEqual(state, ("DELETE_PENDING", "RETENTION_DEADLINE", 2))
+
+    def test_assessment_revocation_queues_content_and_claim_can_be_confirmed(self) -> None:
+        result = self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status = 'REVOKED', version = version + 1
+                WHERE assessment_reference = 'persistent-storage-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        now = datetime.now(UTC)
+        uow = self.factory.begin()
+        try:
+            work = PostgreSQLRetainedContentLifecycleRepository.claim_pending(
+                worker_id="deletion-worker-test",
+                at=now,
+                lease=timedelta(minutes=2),
+                limit=10,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+
+        self.assertEqual(len(work), 1)
+        self.assertEqual(work[0].revision_id, result.revision_id)
+        self.assertEqual(work[0].deletion_reason, "RIGHTS_ASSESSMENT_REVOKED")
+
+        uow = self.factory.begin()
+        try:
+            confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                lifecycle_id=work[0].lifecycle_id,
+                claim_token=work[0].claim_token,
+                at=now + timedelta(seconds=30),
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertTrue(confirmed)
+
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state, confirmed_at, version "
+                "FROM {}.poc_retained_content_lifecycle WHERE lifecycle_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(work[0].lifecycle_id),),
+        ).fetchone()
+        self.assertEqual(state[0], "DELETION_CONFIRMED")
+        self.assertIsNotNone(state[1])
+        self.assertEqual(state[2], 4)
+
+    def test_profile_revocation_queues_all_retained_content(self) -> None:
+        result = self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_source_rights_profiles
+                SET status = 'REVOKED', version = version + 1
+                WHERE rights_profile_reference = 'profile-test'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state, deletion_reason FROM {}.poc_retained_content_lifecycle "
+                "WHERE revision_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(result.revision_id),),
+        ).fetchone()
+        self.assertEqual(state, ("DELETE_PENDING", "RIGHTS_PROFILE_REVOKED"))
+
+    def test_expired_deletion_lease_can_be_reclaimed_but_stale_token_cannot_confirm(self) -> None:
+        result = self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status = 'REVOKED', version = version + 1
+                WHERE assessment_reference = 'persistent-storage-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+        now = datetime.now(UTC)
+
+        def claim(at: datetime):
+            uow = self.factory.begin()
+            try:
+                items = PostgreSQLRetainedContentLifecycleRepository.claim_pending(
+                    worker_id="lease-worker",
+                    at=at,
+                    lease=timedelta(seconds=30),
+                    limit=1,
+                    uow=uow,
+                )
+                uow.commit()
+                return items
+            except BaseException:
+                if uow.state == "ACTIVE":
+                    uow.rollback()
+                raise
+
+        first = claim(now)
+        second = claim(now + timedelta(seconds=31))
+        self.assertEqual(len(first), 1)
+        self.assertEqual(len(second), 1)
+        self.assertNotEqual(first[0].claim_token, second[0].claim_token)
+
+        uow = self.factory.begin()
+        try:
+            stale_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                lifecycle_id=first[0].lifecycle_id,
+                claim_token=first[0].claim_token,
+                at=now + timedelta(seconds=32),
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertFalse(stale_confirmed)
+
+        uow = self.factory.begin()
+        try:
+            current_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                lifecycle_id=second[0].lifecycle_id,
+                claim_token=second[0].claim_token,
+                at=now + timedelta(seconds=33),
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertTrue(current_confirmed)
+
     def test_content_rights_assessment_and_profile_revocation_wait_for_protected_commit(self) -> None:
         command = PersistArticleRevisionCommand(make_metadata(), make_revision())
         revision = command.revision
