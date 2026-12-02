@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 12.9
+**Version:** 13.0
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -169,7 +169,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.9 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-27 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.37 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-29 | Pending Project Owner approval |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.27 | Proposed — Readiness assessment; not an architectural approval | Published | Project Owner | 2026-12-02 | No architectural approval implied |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.28 | Proposed — Readiness assessment; not an architectural approval | Published | Project Owner | 2026-12-02 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.7 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published | Project Owner | 2026-11-29 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -179,7 +179,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 12.9 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-12-02 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 13.0 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-12-02 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.29 | Draft — Under Documentation Review | Published | Project Owner | 2026-11-19 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.51 | Draft — Under Documentation Review | Published | Project Owner | 2026-11-29 | Pending documentation review |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
@@ -951,3 +951,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 **Revision Note (v12.8):** Synchronizes GENI-READY-016 v5.26 with the exact-main verification on commit `4c7d64dbaf89226065f6bde28c0f282503ecbfbf`: 314 Application CI tests, 23 documentation validator tests, and 63 PostgreSQL PoC methods. Records the PoC evidence artifact `15310686593` and its SHA-256 digest. The dual ArticleRevision rights-scope manifests and exact rights-profile matching are implemented as pure contracts; no production rights verifier or production qualification is implied.
 
 **Revision Note (v12.9):** Synchronizes GENI-READY-016 v5.27 after adding a PoC-only PostgreSQL ContentRightsVerifier and authoritative source-rights profile schema on branch `poc/postgres-content-rights-verifier`. Exact-scope, metadata-preservation, separate persistent-storage, and assessment/profile revocation tests are added; exact-commit CI remains pending. The inspected executable baseline remains main commit `4c7d64dbaf89226065f6bde28c0f282503ecbfbf`; no production rights authorization or ADR approval is implied.
+
+
+**Revision Note (v13.0):** Synchronizes GENI-READY-016 v5.28 with the exact-commit verification of the PoC-only PostgreSQL ContentRightsVerifier on `f286199fd8beb34c2fe9888493aa791773c73610`: Application CI passed 314 tests, Documentation Validation passed all 23 validator tests, and PostgreSQL PoC passed 69 methods (artifact `15575517849`). Six additional PostgreSQL integration tests cover exact-scope rights decisions and transaction-bound assessment/profile revocation. This is experimental PoC evidence only; no production rights authorization or ADR acceptance is implied.
