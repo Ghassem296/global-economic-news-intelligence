@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.38  
+**Version:** 5.39  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -37,7 +37,7 @@ The current-code CI and PostgreSQL evidence above applies to the exact reviewed 
 
 The latest fully verified end-to-end development-branch snapshot is `4d70696fa08981bf100d71f15a0a100c8dde5137`: Application CI run `46822325443` passed 314 tests with Ruff and mypy; Documentation Validation run `46822325410` passed all 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 PoC run `46822325423` passed 77 methods in 12.956 seconds across 14 PoC-only migrations (artifact `15575044723`, SHA-256 `a96504a85d02828a41f219388d64783299f52172d4c3a3a94a3704bca5857087`). This run exercised the PoC ContentRightsVerifier in six ArticleRevisionService integration tests and the retained-content lifecycle ledger, expiry scheduling, rights-change queueing, and database-clock lease fencing. These are isolated PoC results, not production qualification.
 
-The PoC implementation was subsequently ported directly to `main`. The current main source-code commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db` adds five database-trigger regression methods for missing, expired, future-dated, or policy-invalid storage authorization and rights-policy-change deletion scheduling, and enforces database-clock lease timing. The current published main tip at this review is `03d593be2ed087cd688ca8c86ef4d51217aaf678`. Exact-main Application CI, Documentation Validation, and PostgreSQL PoC results are not available for these commits; do not infer a pass from the development-branch runs. The PoC remains non-production and does not qualify production persistence, rights authorization, or object deletion.
+The PoC implementation was subsequently ported directly to `main`. The current main source-code commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db` adds five database-trigger regression methods for missing, expired, future-dated, or policy-invalid storage authorization and rights-policy-change deletion scheduling, and enforces database-clock lease timing. The published `main` tip inspected for this v5.39 reconciliation was `e0f7d92eb01f92cc8d03790c716642b52bafd4f0`; this is a documentation snapshot, not a new executable-source revision. Exact-main Application CI, Documentation Validation, and PostgreSQL PoC results are not available for these commits; do not infer a pass from the development-branch runs. The PoC remains non-production and does not qualify production persistence, rights authorization, or object deletion.
 
 - Python package metadata and supported runtime range (Python 3.15 only; `>=3.15,<3.16`).
 - Pure lifecycle policies for ProcessingRun, ProcessingStep, EventMatchCase, EventMatchCandidate, publication/delivery external operations, and ReviewRecord actions.
@@ -275,7 +275,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.37  
+**Version:** 5.39  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-02
 
@@ -667,4 +667,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 **Revision Note (v5.37):** Updates the current-main pending-validation inventory to include the fifth added regression method: a rights-profile policy-version change must queue retained content with reason `RIGHTS_POLICY_CHANGED`. Corrects the R1 narrative to distinguish the earlier 63-method main baseline, whose service tests used a rights test double, from the later 77-method development-branch run, which exercised the PoC ContentRightsVerifier in six integration tests. No production authorization or qualification is implied.
 
-**Revision Note (v5.38):** Reconciles the active readiness narrative with the direct-main port of the 77-method PostgreSQL content-rights/retained-content PoC tranche. Records the five additional main-only regression methods, database-clock lease enforcement, exact main source commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db`, and published main tip `03d593be2ed087cd688ca8c86ef4d51217aaf678`. Explicitly attributes the 77-method passing run only to development commit `4d70696fa08981bf100d71f15a0a100c8dde5137`; exact-main Application CI, Documentation Validation, and PostgreSQL PoC results remain unconfirmed. Production qualification and all ADR approval gates remain unchanged.
+**Revision Note (v5.38):** Reconciles the active readiness narrative with the direct-main port of the 77-method PostgreSQL content-rights/retained-content PoC tranche. Records the five additional main-only regression methods, database-clock lease enforcement, exact main source commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db`, and the inspected pre-update main snapshot `e0f7d92eb01f92cc8d03790c716642b52bafd4f0`. Explicitly attributes the 77-method passing run only to development commit `4d70696fa08981bf100d71f15a0a100c8dde5137`; exact-main Application CI, Documentation Validation, and PostgreSQL PoC results remain unconfirmed. Production qualification and all ADR approval gates remain unchanged.
+
+**Revision Note (v5.39):** Corrects the published-main snapshot reference after repository inspection. Separates the inspected pre-update `main` tip `e0f7d92eb01f92cc8d03790c716642b52bafd4f0` from the executable source commit `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db`. The 77-method passing PoC remains development-branch evidence; exact-main CI and PoC results remain unconfirmed. No production qualification or ADR approval is implied.
