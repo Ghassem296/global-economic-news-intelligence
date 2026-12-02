@@ -79,9 +79,6 @@ BEGIN
       AND assessment.operation = 'PERSISTENT_STORAGE'
       AND assessment.status = 'ALLOWED';
 
-    IF assessment_count = 0 THEN
-        RAISE EXCEPTION 'retained content requires one exact persistent-storage assessment';
-    END IF;
     IF assessment_count <> 1 THEN
         RAISE EXCEPTION 'retained content requires one exact persistent-storage assessment';
     END IF;
