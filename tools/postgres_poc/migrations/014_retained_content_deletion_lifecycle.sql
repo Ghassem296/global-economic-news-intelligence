@@ -4,7 +4,7 @@
 CREATE TABLE poc_retained_content_lifecycle (
     lifecycle_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     revision_id UUID NOT NULL REFERENCES article_revisions(revision_id),
-    article_id UUID NOT NULL REFERENCES articles(article_id),
+    article_id UUID NOT NULL REFERENCES articles(article_id) DEFERRABLE INITIALLY DEFERRED,
     source_id TEXT NOT NULL REFERENCES sources(source_id),
     content_reference TEXT NOT NULL,
     content_hash TEXT NOT NULL CHECK (content_hash ~ '^[0-9a-f]{64}$'),
@@ -52,7 +52,8 @@ CREATE INDEX poc_retained_content_pending_idx
 CREATE OR REPLACE FUNCTION poc_register_retained_content_revision()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $$
+SET search_path FROM CURRENT
+AS $
 DECLARE
     assessment_count INTEGER;
     rights_row RECORD;
@@ -173,7 +174,8 @@ EXECUTE FUNCTION poc_register_retained_content_revision();
 CREATE OR REPLACE FUNCTION poc_queue_content_on_assessment_revocation()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $$
+SET search_path FROM CURRENT
+AS $
 BEGIN
     IF OLD.status = 'ALLOWED' AND NEW.status = 'REVOKED' THEN
         UPDATE poc_retained_content_lifecycle
@@ -200,7 +202,8 @@ EXECUTE FUNCTION poc_queue_content_on_assessment_revocation();
 CREATE OR REPLACE FUNCTION poc_queue_content_on_profile_change()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $$
+SET search_path FROM CURRENT
+AS $
 DECLARE
     reason TEXT;
 BEGIN
