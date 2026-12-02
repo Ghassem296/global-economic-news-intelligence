@@ -183,20 +183,25 @@ END $$;
 -- object-level deletion gate. Only the object-level confirmation function may
 -- advance all references after external absence verification.
 CREATE OR REPLACE FUNCTION poc_guard_lifecycle_object_confirmation()
-RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $
 DECLARE object_state TEXT;
 BEGIN
-  IF OLD.state<>'DELETION_CONFIRMED' AND NEW.state='DELETION_CONFIRMED' THEN
-    SELECT state INTO object_state
-    FROM poc_stored_content_objects
-    WHERE object_id=NEW.object_id
-    FOR SHARE;
-    IF object_state IS DISTINCT FROM 'DELETION_CONFIRMED' THEN
-      RAISE EXCEPTION 'lifecycle confirmation requires object-level deletion verification';
+  IF NEW.state IS DISTINCT FROM OLD.state THEN
+    IF OLD.state='RETAINED' AND NEW.state='DELETE_PENDING' THEN
+      RETURN NEW;
+    ELSIF OLD.state='DELETE_PENDING' AND NEW.state='DELETION_CONFIRMED' THEN
+      SELECT state INTO object_state
+      FROM poc_stored_content_objects
+      WHERE object_id=NEW.object_id;
+      IF object_state IS DISTINCT FROM 'DELETION_CONFIRMED' THEN
+        RAISE EXCEPTION 'lifecycle confirmation requires object-level deletion verification';
+      END IF;
+      RETURN NEW;
     END IF;
+    RAISE EXCEPTION 'retained-content lifecycle state transition is not permitted';
   END IF;
   RETURN NEW;
-END $$;
+END $;
 
 CREATE TRIGGER poc_lifecycle_object_confirmation_guard
 BEFORE UPDATE OF state ON poc_retained_content_lifecycle
