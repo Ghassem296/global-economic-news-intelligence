@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.29  
+**Version:** 5.30  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -272,7 +272,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.29  
+**Version:** 5.30  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-02
 
@@ -639,3 +639,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.29):** Adds PoC-only PostgreSQL transition guards for source-rights profiles and content-rights assessments. Active profile policy changes must change the policy version and increment the row version exactly once; profile identity is immutable and revocation is terminal. Assessment identity, scope, policy binding and effective window are immutable; the only permitted assessment update is a versioned ALLOWED-to-REVOKED transition. Four PostgreSQL integration tests exercise these constraints. Exact-commit CI and PoC verification are pending; no production rights authorization, source acquisition, or publication capability is implied.
+
+
+**Revision Note (v5.30):** Records exact-commit verification of the immutable rights-policy transition tranche on `5e3fdb9c82fa2d13ec0853826f1c395cb00ad9eb`: Application CI run `46821363714` passed 314 tests with Ruff and mypy; Documentation Validation run `46821363657` passed all 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 PoC run `46821363760` passed 73 methods in 11.130 seconds (artifact `15575592017`, SHA-256 `93f3d556210dd86bcd7755df5790cce4f836892b58838b6653a08d6e1dfd7d57`). The 73 methods include four new profile/assessment transition tests. This remains isolated PoC evidence; production rights lifecycle, legal approval, ADR acceptance, and production qualification remain open.
