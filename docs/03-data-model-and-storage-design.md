@@ -1,11 +1,11 @@
 # Global Economic News Intelligence — Data Model & Storage Design
 
 **Document ID:** GENI-DATA-003
-**Version:** 1.66
+**Version:** 1.67
 **Status:** Draft — Under Architecture Review
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner
-**Last Updated:** 2026-11-29
+**Last Updated:** 2026-12-02
 
 ---
 
@@ -3428,3 +3428,6 @@ See Documents 02, 08, 09, 12, 13 and 14; GENI-ADR-020.
 
 
 **Revision Note (v1.66):** Adds logical storage-object identity, typed shared-object references, durable exact-version deletion work, and version-specific derived-artifact dependency edges. Defines transactional zero-reference and deletion-intent invariants without selecting a storage provider or authorizing production retention/deletion. Aligns with GENI-IMPL-015 v4.38; production schema, adapters, worker, policy and ADR approvals remain gated.
+
+
+**Revision Note (v1.67):** Records the initial PostgreSQL PoC representation of shared logical content objects, retained-reference cardinality, object-level deletion work, and the zero-reference gate. The implementation uses source-scoped content references and hashes as PoC identity only; provider namespace, bucket/key, immutable version/generation, exact-version delete, and provider verification remain unimplemented. This is not a production storage-object identity model.
