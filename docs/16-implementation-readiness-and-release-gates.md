@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.35  
+**Version:** 5.36  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -273,7 +273,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.35  
+**Version:** 5.36  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-02
 
@@ -658,3 +658,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.35):** Corrects the ArticleRevision persistence tranche status: the isolated synchronous PostgreSQL PoC is implemented, while production-grade adapters and production activation remain gated. Also corrects the execution-model description to match the synchronous Psycopg adapters/tests and clarifies that remaining durable lease/idempotency/recovery work is production qualification, not absence of the PoC. Exact-main workflow verification remains pending.
+
+
+**Revision Note (v5.36):** Adds a PostgreSQL integration regression proving that changing an active source-rights profile's policy version queues every retained-content lifecycle row for deletion with reason `RIGHTS_POLICY_CHANGED`. This complements assessment revocation, profile revocation, expiry scheduling, and lease fencing tests. The new test is committed at `597acfd3c7acce31691ee37bdcf6fc2fb6d0c0db`; exact-main Application CI, Documentation Validation, and PostgreSQL PoC results remain pending.
