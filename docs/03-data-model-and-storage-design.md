@@ -1,7 +1,7 @@
 # Global Economic News Intelligence — Data Model & Storage Design
 
 **Document ID:** GENI-DATA-003
-**Version:** 1.65
+**Version:** 1.66
 **Status:** Draft — Under Architecture Review
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner
@@ -2660,6 +2660,9 @@ Where applicable, enforce:
 - Source rights-profile version uniqueness within a source.
 - Content-access and rights-assessment identifiers must be unique and auditable.
 - Content-deletion request/record identity and idempotency keys must be unique within their defined operation scope.
+- A StoredContentObject's immutable provider/namespace/key/generation identity is unique; ContentObjectReference is unique within its owner/object/purpose scope; only one active deletion work item may exist for an object deletion-intent generation.
+- Deletion work must not be claimable while any active ContentObjectReference or applicable legal/retention hold remains; reference attachment and deletion-intent creation serialize on the same object row.
+- A deletion confirmation must reference the exact object generation and current fencing token and include provider-side verification evidence; a lifecycle row cannot infer physical deletion from a database update.
 - Article revision number uniqueness.
 - Composite uniqueness of `(article_id, id)` on ArticleRevision for same-Article current-revision references.
 - Event match case uniqueness by ArticleRevision and development key.
@@ -2981,6 +2984,22 @@ A request and its execution history for restriction or deletion across primary c
 **ContentUsageAuditRecord**
 
 An append-only record of material content-use operations, including operation type, subject, actor, destination/provider where relevant, RightsAssessment and policy version, timestamp, outcome, and audit reference. Sensitive source content and credentials must not be copied into the audit record.
+
+**StoredContentObject**
+
+The immutable physical-storage identity for one exact byte object. It records an opaque object ID, approved provider/namespace and bucket/container, immutable key, provider generation/version where available, SHA-256 digest, byte length, encryption/key reference, object state, and creation/verification provenance. A mutable URI or hash alone is not a storage identity. The same immutable object identity must never be rebound to different bytes; re-ingestion after deletion intent creates a new immutable object identity.
+
+**ContentObjectReference**
+
+A typed, owner-scoped reference from an ArticleRevision, DerivedArtifact, or other approved logical owner to a StoredContentObject. It records owner type/ID/version, purpose, retention basis and policy version, active/released state, and timestamps. The authoritative shared-object reference count is derived from active, policy-valid references for that exact object. Attaching/releasing a reference and changing deletion eligibility must serialize on the same object identity in one UnitOfWork. No new reference may attach after deletion intent is committed.
+
+**ContentObjectDeletionWork**
+
+A durable, idempotent work item for deleting one exact immutable object version after zero active references and all applicable hold/exception checks. It records deletion-intent generation, reason set, attempts, retry schedule, lease owner/token/expiry, fencing/version, provider outcome, exact-version verification evidence, and completion time. A stale or expired claim cannot complete a newer deletion intent. A database state transition alone is not proof of external byte deletion.
+
+**DerivedArtifactDependency**
+
+An append-only, version-specific dependency edge from an exact source object/revision/artifact to a derived artifact or downstream copy. It preserves processing method/version, rights/privacy decision references, dependency type, and timestamps. Rights and privacy remediation traverses transitive dependencies and records delete, restrict/suppress, rebuild, hold/exception, or external-processor acknowledgement outcomes per target. Derived content is not unrestricted merely because it was generated internally.
 
 **Fail-closed invariant:** absent, unknown, expired, revoked, denied, or review-required permission must not authorize a restricted operation. Technical access, public availability, or an earlier permission for a different operation is insufficient. Rights authorization is separate from publication eligibility and recipient-distribution authorization.
 
@@ -3406,3 +3425,6 @@ See Documents 02, 08, 09, 12, 13 and 14; GENI-ADR-020.
 
 
 **Revision Note (v1.65):** Clarifies that ContentRetentionPolicy must bind to an exact SourceRightsProfile reference/version and that a persistent-storage RightsAssessment must match both the policy version and profile reference. This is a fail-closed contract refinement; the authoritative profile repository and production rights adapter remain unimplemented.
+
+
+**Revision Note (v1.66):** Adds logical storage-object identity, typed shared-object references, durable exact-version deletion work, and version-specific derived-artifact dependency edges. Defines transactional zero-reference and deletion-intent invariants without selecting a storage provider or authorizing production retention/deletion. Aligns with GENI-IMPL-015 v4.38; production schema, adapters, worker, policy and ADR approvals remain gated.
