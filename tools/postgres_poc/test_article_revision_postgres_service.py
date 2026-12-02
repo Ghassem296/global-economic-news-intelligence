@@ -1320,6 +1320,54 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         ).fetchone()
         self.assertEqual(object_state, ("DELETION_CONFIRMED", 0, "CONFIRMED"))
 
+    def test_legacy_lifecycle_confirmation_cannot_bypass_object_gate(self) -> None:
+        self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_content_rights_assessments
+                SET status='REVOKED', version=version+1
+                WHERE assessment_reference='persistent-storage-rights-1'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        uow = self.factory.begin()
+        try:
+            lifecycle_work = PostgreSQLRetainedContentLifecycleRepository.claim_pending(
+                worker_id="legacy-path-test",
+                lease=timedelta(minutes=2),
+                limit=1,
+                uow=uow,
+            )
+            uow.commit()
+        except BaseException:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+            raise
+        self.assertEqual(len(lifecycle_work), 1)
+
+        uow = self.factory.begin()
+        try:
+            with self.assertRaises(psycopg.Error):
+                PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
+                    lifecycle_id=lifecycle_work[0].lifecycle_id,
+                    claim_token=lifecycle_work[0].claim_token,
+                    uow=uow,
+                )
+        finally:
+            if uow.state == "ACTIVE":
+                uow.rollback()
+
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state FROM {}.poc_retained_content_lifecycle WHERE lifecycle_id=%s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(lifecycle_work[0].lifecycle_id),),
+        ).fetchone()
+        self.assertEqual(state[0], "DELETE_PENDING")
+
     def test_shared_object_waits_for_last_retained_reference_before_queueing(self) -> None:
         first = self._persist_retained_content_for_lifecycle()
         body_hash = hashlib.sha256(
