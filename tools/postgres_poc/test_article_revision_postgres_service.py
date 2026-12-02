@@ -1448,13 +1448,26 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             raise
         self.assertFalse(expired_confirmed)
 
-        third = claim()
-        self.assertEqual(len(third), 1)
+        object_work_uow = self.factory.begin()
+        try:
+            object_work = PostgreSQLRetainedContentLifecycleRepository.claim_pending_objects(
+                worker_id="object-lease-worker",
+                lease=timedelta(minutes=2),
+                limit=1,
+                uow=object_work_uow,
+            )
+            object_work_uow.commit()
+        except BaseException:
+            if object_work_uow.state == "ACTIVE":
+                object_work_uow.rollback()
+            raise
+        self.assertEqual(len(object_work), 1)
+
         uow = self.factory.begin()
         try:
-            current_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
-                lifecycle_id=third[0].lifecycle_id,
-                claim_token=third[0].claim_token,
+            current_confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_object_deleted(
+                work_id=object_work[0].work_id,
+                claim_token=object_work[0].claim_token,
                 uow=uow,
             )
             uow.commit()
