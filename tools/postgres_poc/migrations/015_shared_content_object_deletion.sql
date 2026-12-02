@@ -177,3 +177,27 @@ BEGIN
     AND l.state='DELETE_PENDING';
   RETURN TRUE;
 END $$;
+
+
+-- Prevent the legacy per-lifecycle acknowledgement path from bypassing the
+-- object-level deletion gate. Only the object-level confirmation function may
+-- advance all references after external absence verification.
+CREATE OR REPLACE FUNCTION poc_guard_lifecycle_object_confirmation()
+RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
+DECLARE object_state TEXT;
+BEGIN
+  IF OLD.state<>'DELETION_CONFIRMED' AND NEW.state='DELETION_CONFIRMED' THEN
+    SELECT state INTO object_state
+    FROM poc_stored_content_objects
+    WHERE object_id=NEW.object_id
+    FOR SHARE;
+    IF object_state IS DISTINCT FROM 'DELETION_CONFIRMED' THEN
+      RAISE EXCEPTION 'lifecycle confirmation requires object-level deletion verification';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER poc_lifecycle_object_confirmation_guard
+BEFORE UPDATE OF state ON poc_retained_content_lifecycle
+FOR EACH ROW EXECUTE FUNCTION poc_guard_lifecycle_object_confirmation();
