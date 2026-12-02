@@ -53,7 +53,7 @@ CREATE OR REPLACE FUNCTION poc_register_retained_content_revision()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path FROM CURRENT
-AS $
+AS $$
 DECLARE
     assessment_count INTEGER;
     rights_row RECORD;
@@ -175,7 +175,7 @@ CREATE OR REPLACE FUNCTION poc_queue_content_on_assessment_revocation()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path FROM CURRENT
-AS $
+AS $$
 BEGIN
     IF OLD.status = 'ALLOWED' AND NEW.status = 'REVOKED' THEN
         UPDATE poc_retained_content_lifecycle
@@ -203,7 +203,7 @@ CREATE OR REPLACE FUNCTION poc_queue_content_on_profile_change()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path FROM CURRENT
-AS $
+AS $$
 DECLARE
     reason TEXT;
 BEGIN
