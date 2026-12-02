@@ -15,7 +15,6 @@ from typing import Any
 from postgres_poc_uow import PostgreSQLUnitOfWork, PostgreSQLUnitOfWorkFactory
 
 from global_economic_news_intelligence.domain.article_revision_contracts import (
-    ContentAvailability,
     PersistArticleRevision,
 )
 from global_economic_news_intelligence.domain.content_rights_contracts import (
