@@ -2,10 +2,10 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.38  
+**Version:** 4.39  
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
-**Last Updated:** 2026-11-29
+**Last Updated:** 2026-12-02
 
 ---
 
@@ -1607,3 +1607,6 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 
 
 **Revision Note (v4.38):** Adds a gated application/infrastructure contract for immutable physical object identity, shared-object references, transactional zero-reference deletion eligibility, fenced durable deletion work, exact-version provider deletion/verification, derived-artifact dependency remediation, and backup-restore tombstone reconciliation. This closes a documentation-level contract gap only; no provider, production adapter, worker, legal policy, ADR acceptance, or production deletion capability is selected or enabled.
+
+
+**Revision Note (v4.39):** Records the isolated PostgreSQL PoC tranche for source-scoped logical object identity, atomic active-reference counting, object-level deletion work leasing, and a database guard that prevents per-lifecycle confirmation from bypassing object-level confirmation. The legacy lifecycle acknowledgement is no longer sufficient. Provider-specific immutable object locators, exact-version deletion/verification, and production worker qualification remain unimplemented.
