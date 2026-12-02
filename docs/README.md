@@ -4,9 +4,9 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.29
+**Version:** 1.30
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-11-24
+**Last Updated:** 2026-12-02
 
 ---
 
@@ -322,7 +322,7 @@ This is an engineering specification, not legal advice, a jurisdiction-specific 
 **File:** `15-first-slice-implementation-contracts.md`  
 **Document ID:** `GENI-IMPL-015`
 
-Defines the proposed method-level repository contracts, field-level DTO schema tranche, state-machine inventory, transaction write sets, idempotency and concurrency requirements, and approval/testing gates for the first implementation slice. ProcessingRun and ProcessingStep lifecycle contracts, EventMatchCase transitions, EventMatchCandidate evaluation lifecycle, PublicationDecision effective-successor rules, PublicationAttempt outcome mapping, ReviewRecord lifecycle, and DeliveryRecord/DeliveryAttempt transitions remain explicitly blocked pending cross-document reconciliation and Project Owner approval. It does not approve a database, programming-language serialization, provider, content-rights policy, or any Proposed ADR.
+Defines the proposed method-level repository contracts, field-level DTO schema tranche, state-machine inventory, transaction write sets, idempotency and concurrency requirements, and approval/testing gates for the first implementation slice. Its ArticleRevision contract distinguishes semantic revision identity from versioned metadata-access and retained-content persistence scope fingerprints, and requires fail-closed rights verification. The executable lifecycle baseline for ProcessingRun, ProcessingStep, EventMatchCase, EventMatchCandidate, publication/delivery external operations, and ReviewRecord is documented separately in Document 17. These contracts remain subject to Project Owner approval and applicable ADR gates; they do not authorize production processing or select a production persistence implementation.
 
 **Consult this document when:**
 
@@ -338,7 +338,7 @@ Defines the proposed method-level repository contracts, field-level DTO schema t
 **File:** `16-implementation-readiness-and-release-gates.md`  
 **Document ID:** `GENI-READY-016`
 
-Records the implementation-readiness assessment, distinguishes foundational from capability-dependent ADRs, and defines evidence-based gates. The first deterministic fixture slice ends at the versioned Report: it excludes authoritative publication decisions and publication execution, provider-backed LLM calls, and cross-language analysis/translation. It preserves unresolved contracts in Document 15 rather than inventing transitions or approving technologies.
+Records the implementation-readiness assessment, distinguishes foundational from capability-dependent ADRs, and defines evidence-based gates. The first deterministic fixture slice ends at the versioned Report: it excludes authoritative publication decisions and publication execution, provider-backed LLM calls, and cross-language analysis/translation. The latest verified PostgreSQL PoC run passed 77 methods on a development branch; the later port to main has no confirmed exact-main CI/PoC result. The readiness document records that distinction and preserves the production qualification and ADR approval gates.
 
 **Consult this document when:**
 
@@ -694,6 +694,6 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.29  
+**Version:** 1.30  
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-11-24
+**Last Updated:** 2026-12-02
