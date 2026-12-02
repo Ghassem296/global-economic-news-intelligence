@@ -1263,8 +1263,8 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
 
         uow = self.factory.begin()
         try:
-            work = PostgreSQLRetainedContentLifecycleRepository.claim_pending(
-                worker_id="deletion-worker-test",
+            work = PostgreSQLRetainedContentLifecycleRepository.claim_pending_objects(
+                worker_id="object-deletion-worker-test",
                 lease=timedelta(minutes=2),
                 limit=10,
                 uow=uow,
@@ -1276,13 +1276,15 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             raise
 
         self.assertEqual(len(work), 1)
-        self.assertEqual(work[0].revision_id, result.revision_id)
-        self.assertEqual(work[0].deletion_reason, "RIGHTS_ASSESSMENT_REVOKED")
+        self.assertEqual(work[0].content_reference, "content://synthetic/article-123")
+        self.assertEqual(work[0].content_hash, hashlib.sha256(
+            b"Synthetic retained content for deletion lifecycle PoC."
+        ).hexdigest())
 
         uow = self.factory.begin()
         try:
-            confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_deleted(
-                lifecycle_id=work[0].lifecycle_id,
+            confirmed = PostgreSQLRetainedContentLifecycleRepository.confirm_object_deleted(
+                work_id=work[0].work_id,
                 claim_token=work[0].claim_token,
                 uow=uow,
             )
@@ -1296,13 +1298,27 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         state = self.admin.execute(
             sql.SQL(
                 "SELECT state, confirmed_at, version "
-                "FROM {}.poc_retained_content_lifecycle WHERE lifecycle_id = %s"
+                "FROM {}.poc_retained_content_lifecycle WHERE revision_id = %s"
             ).format(sql.Identifier(self.schema)),
-            (uuid.UUID(work[0].lifecycle_id),),
+            (uuid.UUID(result.revision_id),),
         ).fetchone()
         self.assertEqual(state[0], "DELETION_CONFIRMED")
         self.assertIsNotNone(state[1])
-        self.assertEqual(state[2], 4)
+        self.assertEqual(state[2], 3)
+
+        object_state = self.admin.execute(
+            sql.SQL(
+                """
+                SELECT object.state, object.active_reference_count, work.state
+                FROM {}.poc_stored_content_objects AS object
+                JOIN {}.poc_content_object_deletion_work AS work
+                  ON work.object_id = object.object_id
+                WHERE object.source_id = 'source-test'
+                  AND object.content_reference = 'content://synthetic/article-123'
+                """
+            ).format(sql.Identifier(self.schema), sql.Identifier(self.schema))
+        ).fetchone()
+        self.assertEqual(object_state, ("DELETION_CONFIRMED", 0, "CONFIRMED"))
 
     def test_profile_revocation_queues_all_retained_content(self) -> None:
         result = self._persist_retained_content_for_lifecycle()
