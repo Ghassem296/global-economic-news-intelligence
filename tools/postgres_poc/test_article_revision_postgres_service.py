@@ -1031,7 +1031,12 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             )
         self.admin.rollback()
 
-    def _persist_retained_content_for_lifecycle(self, *, retention_mode: str = "LICENSED_PERSISTENT_STORAGE", maximum_retention_seconds: int | None = None) -> PersistArticleRevisionResult:
+    def _persist_retained_content_for_lifecycle(
+        self,
+        *,
+        retention_mode: str = "LICENSED_PERSISTENT_STORAGE",
+        maximum_retention_seconds: int | None = None,
+    ) -> PersistArticleRevisionResult:
         body = b"Synthetic retained content for deletion lifecycle PoC."
         revision = replace(
             make_revision(),
