@@ -1325,6 +1325,30 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         ).fetchone()
         self.assertEqual(state, ("DELETE_PENDING", "RIGHTS_PROFILE_REVOKED"))
 
+    def test_rights_profile_policy_change_queues_retained_content(self) -> None:
+        result = self._persist_retained_content_for_lifecycle()
+        self.admin.execute(
+            sql.SQL(
+                """
+                UPDATE {}.poc_source_rights_profiles
+                SET policy_version = 'policy-v2',
+                    metadata_preservation_allowed = FALSE,
+                    version = version + 1
+                WHERE rights_profile_reference = 'profile-test'
+                """
+            ).format(sql.Identifier(self.schema))
+        )
+        self.admin.commit()
+
+        state = self.admin.execute(
+            sql.SQL(
+                "SELECT state, deletion_reason FROM {}.poc_retained_content_lifecycle "
+                "WHERE revision_id = %s"
+            ).format(sql.Identifier(self.schema)),
+            (uuid.UUID(result.revision_id),),
+        ).fetchone()
+        self.assertEqual(state, ("DELETE_PENDING", "RIGHTS_POLICY_CHANGED"))
+
     def test_expired_deletion_lease_can_be_reclaimed_but_stale_token_cannot_confirm(self) -> None:
         self._persist_retained_content_for_lifecycle()
         self.admin.execute(
