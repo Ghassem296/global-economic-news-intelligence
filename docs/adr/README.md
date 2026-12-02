@@ -4,9 +4,9 @@
 **Owner:** Project Owner  
 **Document:** Architecture Decision Records Registry  
 **Document ID:** GENI-ADR-REGISTRY-001  
-**Version:** 1.51
+**Version:** 1.52
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-11-29
+**Last Updated:** 2026-12-02
 
 ---
 
@@ -478,3 +478,5 @@ The registry is the central reference for ADR inventory and status tracking. Ind
 
 
 **Revision Note (v1.51):** Synchronizes the ADR inventory with GENI-ADR-005 v4.2 and GENI-ADR-005-POC-001 v1.39 after the exact-main 63-method PostgreSQL PoC rerun on commit `8b533a7de0b291a287d688b379478e5183db46fc` (run `46258807475`, artifact `15308459861`). Both ADR-005 and ADR-016 remain Proposed; the evidence is partial and does not establish production qualification or acceptance.
+
+**Revision Note (v1.52):** Synchronizes the ADR evidence inventory with GENI-ADR-005-POC-001 v1.40. Records the 77-method/14-migration PostgreSQL PoC run on development commit `4d70696fa08981bf100d71f15a0a100c8dde5137` (run `46822325423`, artifact `15575044723`) and explicitly distinguishes it from the later direct-main port, whose exact-main CI and PoC results remain unconfirmed. GENI-ADR-005 and GENI-ADR-016 remain Proposed; production qualification and formal acceptance remain open.
