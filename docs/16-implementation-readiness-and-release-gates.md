@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.41  
+**Version:** 5.42  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
@@ -675,3 +675,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.41):** Synchronizes readiness with GENI-IMPL-015 v4.38 and GENI-DATA-003 v1.66. The proposed contract now specifies immutable physical object identity, transactionally serialized shared references and zero-reference deletion eligibility, fenced durable exact-version deletion work, provider-side verification, derived-artifact dependency remediation, and backup-restore tombstone reconciliation. This closes a documentation-level contract gap only. Production object-store adapters/workers, reference-count persistence and concurrency qualification, provider selection and credentials/key custody, source-specific legal/retention policy, derived-store integration, backup reconciliation, and failure-injection evidence remain outstanding. Exact-main CI/PoC remains unconfirmed; ADR-005/013/016 and production activation gates are unchanged.
+
+
+**Revision Note (v5.42):** Records migration 015 and the PoC adapter path for shared logical content objects, atomic reference release, object-level fenced deletion work, and guarded object-level confirmation. This is an implementation increment, not a provider-backed deletion worker. Exact-main PostgreSQL PoC, Application CI, and Documentation Validation remain unverified after these changes; the prior 77-method pass remains development-branch evidence only. Exact-version provider deletion, independent absence verification, concurrency/failure-injection coverage, production policy, and ADR approvals remain open.
