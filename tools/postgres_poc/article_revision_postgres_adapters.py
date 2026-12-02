@@ -103,6 +103,7 @@ def _revision_payload_to_json(revision: PersistArticleRevision) -> dict[str, obj
         "content_reference": revision.content_reference,
         "content_hash": revision.content_hash,
         "content_normalization_version": revision.content_normalization_version,
+        "retained_content_scope_fingerprint": revision.retained_content_scope_fingerprint,
         "summary": revision.summary,
         "author": revision.author,
         "language": revision.language,
