@@ -716,7 +716,6 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         self.assertEqual(projection.current_revision_id, first.revision_id)
 
 
-
     def _insert_rights_profile(
         self,
         *,
@@ -993,8 +992,8 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                         (list(app_names.values()),),
                     ).fetchall()
                     for app_name, wait_type in rows:
-                        for kind, expected_name in app_names.items():
-                            if app_name == expected_name and wait_type == "Lock":
+                        for kind in app_names:
+                            if app_name == app_names[kind] and wait_type == "Lock":
                                 blocked[kind] = True
                     if any(revocation_completed[kind].is_set() for kind in blocked if not blocked[kind]):
                         break
