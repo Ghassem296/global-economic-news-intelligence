@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.30  
+**Version:** 5.31  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-02  
-**Baseline:** Latest exact-commit development-branch verification on 2026-12-02 commit `f286199fd8beb34c2fe9888493aa791773c73610` (PR #13): Application CI run `46820370143` passed 314 tests with Ruff and mypy; Documentation Validation run `46820370144` passed all 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Psycopg 3.3.9 / Python 3.15 PoC run `46820370137` passed 69 methods (59 PostgreSQL integration and ten standalone tests; artifact `15575517849`, SHA-256 `f7a0d8feb8d304512ef8c1fbdb6a87c78d1fd54ef6bcd49430c0293c17243eda`). This is isolated PoC evidence, not production qualification.
+**Baseline:** Latest exact-commit development-branch verification on 2026-12-02 commit `4d70696fa08981bf100d71f15a0a100c8dde5137`: Application CI run `46822325443` passed 314 tests with Ruff and mypy; Documentation Validation run `46822325410` passed all 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 PoC run `46822325423` passed 77 methods in 12.956 seconds (artifact `15575044723`, SHA-256 `a96504a85d02828a41f219388d64783299f52172d4c3a3a94a3704bca5857087`). This is isolated PoC evidence, not production qualification.
 
 ---
 
@@ -272,7 +272,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.30  
+**Version:** 5.31  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-02
 
@@ -642,3 +642,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.30):** Records exact-commit verification of the immutable rights-policy transition tranche on `5e3fdb9c82fa2d13ec0853826f1c395cb00ad9eb`: Application CI run `46821363714` passed 314 tests with Ruff and mypy; Documentation Validation run `46821363657` passed all 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 PoC run `46821363760` passed 73 methods in 11.130 seconds (artifact `15575592017`, SHA-256 `93f3d556210dd86bcd7755df5790cce4f836892b58838b6653a08d6e1dfd7d57`). The 73 methods include four new profile/assessment transition tests. This remains isolated PoC evidence; production rights lifecycle, legal approval, ADR acceptance, and production qualification remain open.
+
+
+**Revision Note (v5.31):** Adds a PoC-only retained-content lifecycle ledger. Successful database-backed ArticleRevision writes with an exact persistent-storage assessment automatically register a retention record in the same transaction, including the earliest applicable assessment/profile expiry or maximum-retention deadline. Expiry and rights-profile/assessment revocation move retained content to a durable deletion queue; workers claim work with expiring leases, and stale claim tokens cannot confirm completion. Exact-commit verification on `4d70696fa08981bf100d71f15a0a100c8dde5137` passed 314 Application CI tests, 23 Documentation Validation tests, and 77 PostgreSQL PoC methods (artifact `15575044723`). The queue is not an object-store deletion adapter: an external worker must delete the referenced bytes before calling the confirmation method. Shared-object reference counting, derived-artifact invalidation, and production deletion guarantees remain open; no production content acquisition or rights authorization is implied.
