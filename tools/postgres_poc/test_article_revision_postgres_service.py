@@ -764,6 +764,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         status: str = "ALLOWED",
         policy_version: str = "policy-v1",
         expires_at: datetime | None = None,
+        assessed_at: datetime | None = None,
     ) -> None:
         self.admin.execute(
             sql.SQL(
@@ -783,7 +784,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                 policy_version,
                 profile_reference,
                 status,
-                NOW - timedelta(minutes=5),
+                assessed_at if assessed_at is not None else NOW - timedelta(minutes=5),
                 NOW - timedelta(minutes=5),
                 expires_at,
             ),
@@ -1117,6 +1118,76 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             fingerprint=revision.retained_content_scope_fingerprint,
             operation="PERSISTENT_STORAGE",
             expires_at=NOW - timedelta(seconds=1),
+        )
+        self.service._content_rights = AllowContentRights()
+
+        with self.assertRaises(psycopg.Error):
+            self.service.execute(
+                PersistArticleRevisionCommand(make_metadata(), revision)
+            )
+
+        self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_retained_content_registration_rejects_expired_rights_profile(self) -> None:
+        body = b"Expired source-rights profile."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/expired-profile",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=(
+                "metadata-rights-1",
+                "persistent-storage-rights-1",
+            ),
+        )
+        self._insert_rights_profile(
+            retention_mode="LICENSED_PERSISTENT_STORAGE",
+            expires_at=NOW - timedelta(seconds=1),
+        )
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-1",
+            fingerprint=revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+        )
+        self.service._content_rights = AllowContentRights()
+
+        with self.assertRaises(psycopg.Error):
+            self.service.execute(
+                PersistArticleRevisionCommand(make_metadata(), revision)
+            )
+
+        self.assertEqual(self._counts(), (0, 0, 0))
+
+    def test_retained_content_registration_rejects_future_assessment_time(self) -> None:
+        body = b"Future persistent-storage assessment."
+        revision = replace(
+            make_revision(),
+            content_availability=ContentAvailability.AVAILABLE,
+            content_reference="content://synthetic/future-assessment",
+            content_hash=hashlib.sha256(body).hexdigest(),
+            content_normalization_version="content-normalization-v1",
+            rights_assessment_references=(
+                "metadata-rights-1",
+                "persistent-storage-rights-1",
+            ),
+        )
+        self._insert_rights_profile(retention_mode="LICENSED_PERSISTENT_STORAGE")
+        self._insert_rights_assessment(
+            reference="metadata-rights-1",
+            fingerprint=revision.metadata_scope_fingerprint,
+            operation="METADATA_ACCESS",
+        )
+        self._insert_rights_assessment(
+            reference="persistent-storage-rights-1",
+            fingerprint=revision.retained_content_scope_fingerprint,
+            operation="PERSISTENT_STORAGE",
+            assessed_at=datetime.now(UTC) + timedelta(days=1),
         )
         self.service._content_rights = AllowContentRights()
 
