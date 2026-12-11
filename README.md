@@ -4,7 +4,7 @@ GENI is an event-centric global economic news intelligence platform. It separate
 
 ## Repository status
 
-The repository contains architecture and governance documentation plus the initial executable Python foundation. The current code establishes pure domain lifecycle policies, a minimal CLI, and automated quality checks. It is **not** a production news-ingestion or publishing system.
+The repository contains architecture and governance documentation plus the initial executable Python foundation. The current code establishes pure domain lifecycle policies, a minimal CLI, and automated quality checks. A deterministic report-composition helper is also covered by synthetic-only tests in `tests/unit/fixture_report_slice.py`; it consumes supplied completed assessments and provenance references but is not an application service or production report generator. The repository is **not** a production news-ingestion, economic-analysis, or publishing system.
 
 The following capabilities remain disabled until their architecture, rights, privacy, security, and operational gates are satisfied:
 
