@@ -1,4 +1,4 @@
-# GENI- AUDIT-018 — Current-State Audit and Execution Plan
+# GENI-AUDIT-018 — Current-State Audit and Execution Plan
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
