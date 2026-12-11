@@ -1,5 +1,10 @@
-# GENI Current-State Audit and Execution Plan
+# GENI- AUDIT-018 — Current-State Audit and Execution Plan
 
+**Project:** Global Economic News Intelligence  
+**Document ID:** GENI-AUDIT-018  
+**Version:** 1.0  
+**Status:** Reference — current-state audit; no approval implied  
+**Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
