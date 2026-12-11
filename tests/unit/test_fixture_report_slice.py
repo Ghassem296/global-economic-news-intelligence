@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
+
 from fixture_report_slice import (
     AnalysisFixture,
     AssessmentType,
@@ -37,9 +39,8 @@ def _request() -> ReportRequest:
             schema_version="fixture-schema-1",
             methodology_version="fixture-method-1",
             confidence=None,
-            evidence_uses=(
-                EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),
-            ),
+            evidence_uses=(EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),),
+            article_revision_ids=("article-revision-1",),
         )
         for kind in AssessmentType
     )
@@ -59,54 +60,108 @@ def _request() -> ReportRequest:
     )
 
 
-def test_builds_report_with_separate_assessments_and_provenance() -> None:
+def test_builds_structured_report_with_exact_provenance_links() -> None:
     report = build_fixture_report(_request())
+    manifest = json.loads(report.content_manifest_json)
 
     assert report.generation_status == "GENERATED"
     assert report.content_format == "text/markdown"
     assert len(report.input_fingerprint) == 64
-    assert "IMPORTANCE_ASSESSMENT" in report.content
-    assert "ECONOMIC_RELEVANCE_ASSESSMENT" in report.content
-    assert "ECONOMIC_IMPACT_ASSESSMENT" in report.content
+    assert len(manifest["sections"]) == 3
+    assert {section["analysis_reference"]["analysis_type"] for section in manifest["sections"]} == {
+        "IMPORTANCE_ASSESSMENT",
+        "ECONOMIC_RELEVANCE_ASSESSMENT",
+        "ECONOMIC_IMPACT_ASSESSMENT",
+    }
+    assert all(
+        block["block_type"] == "ANALYTICAL_INTERPRETATION"
+        for section in manifest["sections"]
+        for block in section["blocks"]
+    )
+    assert len(manifest["report_analysis_links"]) == 3
+    assert len(manifest["report_evidence_links"]) == 3
+    assert manifest["report_article_links"] == [
+        {"article_revision_id": "article-revision-1", "reference_type": "INPUT"}
+    ]
     assert "synthetic://fixture/source-1" in report.content
     assert "fixture-rights:allow-test-only" in report.content
-    assert "article-revision-1" in report.content
     assert "not a publication decision" in report.content
 
 
-def test_rejects_missing_assessment_dimension() -> None:
+def test_does_not_require_all_assessment_types_or_merge_them() -> None:
     request = _request()
-    incomplete = replace(request, analyses=request.analyses[:-1])
+    only_impact = tuple(
+        item for item in request.analyses if item.analysis_type is AssessmentType.ECONOMIC_IMPACT
+    )
+    report = build_fixture_report(replace(request, analyses=only_impact))
+    manifest = json.loads(report.content_manifest_json)
 
-    with pytest.raises(ValueError, match="missing required assessment"):
-        build_fixture_report(incomplete)
+    assert len(manifest["sections"]) == 1
+    assert manifest["sections"][0]["analysis_reference"]["analysis_type"] == (
+        "ECONOMIC_IMPACT_ASSESSMENT"
+    )
 
 
 def test_rejects_unresolved_evidence_reference() -> None:
     request = _request()
-    first = request.analyses[0]
     broken = replace(
-        first,
+        request.analyses[0],
         evidence_uses=(EvidenceUse("missing-evidence", EvidenceUsage.CONTEXT),),
     )
-    updated = (broken, *request.analyses[1:])
 
     with pytest.raises(ValueError, match="missing evidence"):
-        build_fixture_report(replace(request, analyses=updated))
+        build_fixture_report(replace(request, analyses=(broken, *request.analyses[1:])))
 
 
-def test_fingerprint_is_stable_and_tracks_template_version() -> None:
+def test_rejects_article_revision_outside_report_provenance_manifest() -> None:
+    request = _request()
+    broken = replace(
+        request.analyses[0],
+        article_revision_ids=("unlisted-revision",),
+    )
+
+    with pytest.raises(ValueError, match="outside the report manifest"):
+        build_fixture_report(replace(request, analyses=(broken, *request.analyses[1:])))
+
+
+def test_rejects_analysis_outside_report_event_scope() -> None:
+    request = _request()
+    broken = replace(request.analyses[0], event_id="event-outside-scope")
+
+    with pytest.raises(ValueError, match="out-of-scope event"):
+        build_fixture_report(replace(request, analyses=(broken, *request.analyses[1:])))
+
+
+def test_rejects_duplicate_analysis_and_evidence_ids() -> None:
+    request = _request()
+    duplicated = replace(request, analyses=(request.analyses[0], request.analyses[0]))
+
+    with pytest.raises(ValueError, match="analysis IDs must be unique"):
+        build_fixture_report(duplicated)
+
+    duplicate_evidence = replace(request, evidence=(request.evidence[0], request.evidence[0]))
+    with pytest.raises(ValueError, match="evidence IDs must be unique"):
+        build_fixture_report(duplicate_evidence)
+
+
+def test_fingerprint_is_stable_and_tracks_template_and_lineage() -> None:
     request = _request()
     first = build_fixture_report(request)
     repeated = build_fixture_report(request)
     changed_template = build_fixture_report(
         replace(request, template_version="fixture-template-2")
     )
+    changed_revision = build_fixture_report(
+        replace(request, article_revision_ids=("article-revision-2",))
+    )
 
     assert first.input_fingerprint == repeated.input_fingerprint
     assert first.input_fingerprint != changed_template.input_fingerprint
+    assert first.input_fingerprint != changed_revision.input_fingerprint
 
 
-def test_rejects_naive_generation_timestamp() -> None:
+def test_rejects_naive_generation_timestamp_and_empty_analyses() -> None:
     with pytest.raises(ValueError, match="timezone-aware"):
         replace(_request(), generated_at=datetime(2026, 12, 11, 12, 0))
+    with pytest.raises(ValueError, match="at least one completed analysis"):
+        replace(_request(), analyses=())
