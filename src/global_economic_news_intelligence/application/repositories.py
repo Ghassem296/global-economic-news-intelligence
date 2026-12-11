@@ -110,15 +110,15 @@ class ArticleRevisionRepository(Protocol):
 
 
 EvidenceT = TypeVar("EvidenceT")
-EvidenceSubjectT = TypeVar("EvidenceSubjectT")
-EvidenceListQueryT = TypeVar("EvidenceListQueryT")
+EvidenceSubjectT = TypeVar("EvidenceSubjectT", contravariant=True)
+EvidenceListQueryT = TypeVar("EvidenceListQueryT", contravariant=True)
 AnalysisT = TypeVar("AnalysisT")
-AppendAnalysisT = TypeVar("AppendAnalysisT")
-AnalysisTypeT = TypeVar("AnalysisTypeT")
-AnalysisListQueryT = TypeVar("AnalysisListQueryT")
-ReportT = TypeVar("ReportT")
-ReportSubjectT = TypeVar("ReportSubjectT")
-AppendReportVersionT = TypeVar("AppendReportVersionT")
+AppendAnalysisT = TypeVar("AppendAnalysisT", contravariant=True)
+AnalysisTypeT = TypeVar("AnalysisTypeT", contravariant=True)
+AnalysisListQueryT = TypeVar("AnalysisListQueryT", contravariant=True)
+ReportT = TypeVar("ReportT", covariant=True)
+ReportSubjectT = TypeVar("ReportSubjectT", contravariant=True)
+AppendReportVersionT = TypeVar("AppendReportVersionT", contravariant=True)
 
 
 @runtime_checkable
