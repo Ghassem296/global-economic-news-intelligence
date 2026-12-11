@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.9  
+**Version:** 2.0  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
 **Current main at this audit refresh:** `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`  
-**Audit branch:** `audit/2026-12-current-state-and-next-steps`  
+**Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
 ---
@@ -24,13 +24,13 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-Executable code baseline: `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; audit documentation refresh starts from this exact main commit (2026-12-11).
+Executable code baseline: `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. The documentation-only exact-main snapshot is `9dc3471e395711b8014eb40f7a5cd520c7d5b603` (2026-12-11). Application CI, Documentation Validation, and the PostgreSQL disposable PoC were rerun successfully on the documentation snapshot; no executable source changed after the code baseline.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 48847170924 | Success | Ruff and strict mypy passed; 327 pytest tests passed, including static conformance checks for Evidence, Analysis and Report repository ports. |
-| PostgreSQL persistence PoC | 48847170869 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC passed 84 tests in 14.641 seconds; artifact `16556741610`, SHA-256 `38eacc5ca2781aef6a99a30f8e53720a075f4f9ccd5769ac4c775de99cfb384b`; isolated PoC evidence only. |
-| Documentation Validation | 48847170863 | Success | Validator tests and repository-wide document validation completed successfully. |
+| Application CI | 48847581546 | Success | Ruff and strict mypy passed; 327 pytest tests passed, including static conformance checks for Evidence, Analysis and Report repository ports. |
+| PostgreSQL persistence PoC | 48847581556 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC passed 84 tests; isolated PoC evidence only. |
+| Documentation Validation | 48847581465 | Success | Validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -139,3 +139,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v1.9):** Refreshes the exact-main audit to commit `35682f4ee4ae26fab22bd46039cce3ad2b8216d5` and records successful Application CI run `48847170924` (327 tests, Ruff and mypy), Documentation Validation run `48847170863`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48847170869` (84 tests in 14.641 seconds; artifact `16556741610`). Records the generic Evidence/Analysis/Report repository ports and their static protocol-conformance tests. No DTO schema, production adapter, ADR acceptance, or production capability is implied.
+
+
+**Revision Note (v2.0):** Refreshes the published audit snapshot to exact `main` commit `9dc3471e395711b8014eb40f7a5cd520c7d5b603`. Confirms successful push-triggered Application CI run `48847581546` (327 tests with Ruff and mypy), Documentation Validation run `48847581465`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48847581556` (84 tests). The executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the intervening changes are documentation-only. Evidence/Analysis/Report repository ports remain generic contracts without field-level DTO schemas or production adapters. All 20 ADRs remain Proposed; production rights, privacy, security, persistence, acquisition, analysis, publication and delivery gates remain open. No capability is enabled by this audit refresh.
