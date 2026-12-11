@@ -14,7 +14,6 @@ from tools.fixture_report_slice import (
     ReportRequest,
     build_fixture_report,
 )
-
 import pytest
 
 
