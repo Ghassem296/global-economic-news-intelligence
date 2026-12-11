@@ -150,8 +150,16 @@ def test_fingerprint_is_stable_and_tracks_template_and_lineage() -> None:
     changed_template = build_fixture_report(
         replace(request, template_version="fixture-template-2")
     )
+    changed_analyses = tuple(
+        replace(item, article_revision_ids=("article-revision-2",))
+        for item in request.analyses
+    )
     changed_revision = build_fixture_report(
-        replace(request, article_revision_ids=("article-revision-2",))
+        replace(
+            request,
+            article_revision_ids=("article-revision-2",),
+            analyses=changed_analyses,
+        )
     )
 
     assert first.input_fingerprint == repeated.input_fingerprint
