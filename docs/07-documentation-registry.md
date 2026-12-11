@@ -413,7 +413,7 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `3008ed07d177de27174bfe7f35c301ebbecad22e`
+**Baseline Commit Inspected:** `0cdad83535352ca9a59baf17eadb365afe5524e9`
 
 This repository-only snapshot reflects the published `main` branch at exact commit `3008ed07d177de27174bfe7f35c301ebbecad22e`, inspected on 2026-12-11; the local Working Tree and external infrastructure were not inspected. The latest exact executable code verification is pinned to commit `4f69609eb0473b6ffd0798599c1855de046c549a`: Application CI run `48843963484` passed 322 tests with Ruff and mypy; Documentation Validation run `48843963517` passed; PostgreSQL 18.7 / Python 3.15 disposable PoC run `48843963716` succeeded. The subsequent commits through `3008ed07d177de27174bfe7f35c301ebbecad22e` update controlled documentation only; final-main validation is triggered by this registry synchronization. The structured report composer remains test-support code for synthetic fixtures only, not a production report workflow. These are development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. Production source acquisition, production persistence adapters/migrations, production object-store deletion/recovery, provider-backed LLM execution, end-to-end source-to-report workflow, publication/delivery clients, approved workload profile, and open-source license remain absent. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` records detailed findings and the ordered execution plan; v1.7 is published on main.
 
