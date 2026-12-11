@@ -61,6 +61,7 @@ docs/
 |-- 15-first-slice-implementation-contracts.md
 |-- 16-implementation-readiness-and-release-gates.md
 |-- 17-executable-foundation-and-domain-lifecycle-contracts.md
+|-- 18-current-state-audit-and-execution-plan.md
 |
 |-- adr/
 |   |-- README.md
@@ -372,6 +373,21 @@ Records the first executable Python package baseline and the normative, tested l
 - Confirming that the first slice does not depend on LLM/provider execution or publication eligibility.
 
 **Authority:** Normative lifecycle contract for the initial executable foundation. It does not accept Proposed ADRs or authorize external operations.
+
+## 3.19 Current-State Audit and Execution Plan
+
+**File:** `18-current-state-audit-and-execution-plan.md`  
+**Document ID:** `GENI-AUDIT-018`
+
+Records a repository-only audit of the exact inspected `main` commit, the associated successful CI/PoC workflow evidence, remaining production blockers, and an ordered implementation plan. It distinguishes passing isolated proof-of-concept tests from production qualification and preserves all ADR, rights, privacy, security, and operational gates.
+
+**Consult this document when:**
+
+- Resuming implementation from the latest verified repository snapshot.
+- Checking exact-commit CI evidence and outstanding repository hygiene.
+- Prioritizing the first fixture-only vertical slice and production qualification work.
+
+**Authority:** Reference audit and execution coordination only. It does not approve ADRs, grant content rights, or authorize production capabilities.
 
 # 4. Architectural Decision Records
 
