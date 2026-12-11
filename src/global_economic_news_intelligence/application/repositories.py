@@ -13,7 +13,7 @@ from global_economic_news_intelligence.domain.article_revision_contracts import 
     PersistArticleRevision,
     SourceArticleIdentity,
 )
-from global_economic_news_intelligence.domain.contracts import UnitOfWork
+from global_economic_news_intelligence.domain.contracts import Page, UnitOfWork
 from global_economic_news_intelligence.domain.source_contracts import SourceRecord
 
 ArticleT = TypeVar("ArticleT")
@@ -142,7 +142,7 @@ class EvidenceRepository(Protocol[EvidenceT, EvidenceSubjectT, EvidenceListQuery
 
     def list_for_subject(
         self, subject: EvidenceSubjectT, query: EvidenceListQueryT
-    ) -> object:
+    ) -> Page[EvidenceT]:
         """Return a bounded, stable, access-controlled page for one subject."""
         ...
 
@@ -173,7 +173,7 @@ class AnalysisRepository(
         event_id: str,
         analysis_type: AnalysisTypeT,
         query: AnalysisListQueryT,
-    ) -> object:
+    ) -> Page[AnalysisT]:
         """Return a bounded page for exactly one event and analysis type."""
         ...
 
