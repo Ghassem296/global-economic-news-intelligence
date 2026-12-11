@@ -174,7 +174,6 @@ def test_rejects_naive_generation_timestamp_and_empty_analyses() -> None:
         replace(_request(), analyses=())
 
 
-
 def test_rejects_unlinked_evidence_and_duplicate_evidence_usage() -> None:
     request = _request()
     unlinked = EvidenceFixture(
@@ -187,15 +186,14 @@ def test_rejects_unlinked_evidence_and_duplicate_evidence_usage() -> None:
         build_fixture_report(replace(request, evidence=(*request.evidence, unlinked)))
 
     first = request.analyses[0]
-    duplicated = replace(
-        first,
-        evidence_uses=(
-            EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),
-            EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),
-        ),
-    )
     with pytest.raises(ValueError, match="duplicate evidence/usage pairs"):
-        replace(first, evidence_uses=duplicated.evidence_uses)
+        replace(
+            first,
+            evidence_uses=(
+                EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),
+                EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),
+            ),
+        )
 
 
 def test_confidence_accepts_finite_numeric_values_without_calibration_assumptions() -> None:
