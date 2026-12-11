@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
@@ -78,7 +79,7 @@ class AnalysisFixture:
     structured_output_json: str
     schema_version: str
     methodology_version: str
-    confidence: str | None
+    confidence: float | None
     evidence_uses: tuple[EvidenceUse, ...]
     article_revision_ids: tuple[str, ...]
 
@@ -90,13 +91,22 @@ class AnalysisFixture:
             _text(getattr(self, name), name)
         if not isinstance(self.analysis_type, AssessmentType):
             raise TypeError("analysis_type must be an AssessmentType value.")
-        if self.confidence is not None:
-            _text(self.confidence, "confidence")
+        if self.confidence is not None and (
+            isinstance(self.confidence, bool)
+            or not isinstance(self.confidence, (int, float))
+            or not math.isfinite(self.confidence)
+        ):
+            raise ValueError("confidence must be a finite number or None.")
         if not isinstance(self.evidence_uses, tuple) or not all(
             isinstance(item, EvidenceUse) for item in self.evidence_uses
         ):
             raise TypeError("evidence_uses must be a tuple of EvidenceUse values.")
         _unique(self.article_revision_ids, "analysis article_revision_ids")
+        evidence_keys = tuple(
+            (item.evidence_id, item.usage_type) for item in self.evidence_uses
+        )
+        if len(evidence_keys) != len(set(evidence_keys)):
+            raise ValueError("evidence_uses must not contain duplicate evidence/usage pairs.")
         parsed = json.loads(self.structured_output_json)
         if not isinstance(parsed, dict):
             raise ValueError("structured_output_json must encode a JSON object.")
@@ -220,6 +230,7 @@ def build_fixture_report(request: ReportRequest) -> ReportVersionFixture:
 
     sections: list[dict[str, object]] = []
     evidence_links: list[dict[str, str]] = []
+    used_evidence_ids: set[str] = set()
     analysis_links: list[dict[str, str]] = []
     for analysis in sorted(request.analyses, key=lambda value: value.analysis_id):
         if analysis.event_id not in request.event_ids:
@@ -242,6 +253,7 @@ def build_fixture_report(request: ReportRequest) -> ReportVersionFixture:
                     f"{use.evidence_id}."
                 )
             section_evidence.append(use.evidence_id)
+            used_evidence_ids.add(use.evidence_id)
             evidence_links.append(
                 {
                     "evidence_id": use.evidence_id,
@@ -276,6 +288,13 @@ def build_fixture_report(request: ReportRequest) -> ReportVersionFixture:
         )
         analysis_links.append(
             {"analysis_id": analysis.analysis_id, "section_reference": section_ref}
+        )
+
+    unlinked_evidence = set(evidence) - used_evidence_ids
+    if unlinked_evidence:
+        raise ValueError(
+            "report evidence must be linked to an analysis section: "
+            + ", ".join(sorted(unlinked_evidence))
         )
 
     manifest = {
