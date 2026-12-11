@@ -107,3 +107,97 @@ class ArticleRevisionRepository(Protocol):
         Implementations must not commit the supplied UnitOfWork themselves.
         """
         ...
+
+
+EvidenceT = TypeVar("EvidenceT")
+EvidenceSubjectT = TypeVar("EvidenceSubjectT")
+EvidenceListQueryT = TypeVar("EvidenceListQueryT")
+AnalysisT = TypeVar("AnalysisT")
+AppendAnalysisT = TypeVar("AppendAnalysisT")
+AnalysisTypeT = TypeVar("AnalysisTypeT")
+AnalysisListQueryT = TypeVar("AnalysisListQueryT")
+ReportT = TypeVar("ReportT")
+ReportSubjectT = TypeVar("ReportSubjectT")
+AppendReportVersionT = TypeVar("AppendReportVersionT")
+
+
+@runtime_checkable
+class EvidenceRepository(Protocol[EvidenceT, EvidenceSubjectT, EvidenceListQueryT]):
+    """Evidence aggregate port; child EvidenceLocation writes share the UnitOfWork.
+
+    The generic parameters deliberately keep the still-open Evidence, subject,
+    and query DTO schemas opaque. Implementations must not infer origin or
+    evidence-type vocabularies from this persistence boundary.
+    """
+
+    def get_by_id(self, evidence_id: str) -> EvidenceT | None:
+        """Return permitted evidence metadata and provenance references."""
+        ...
+
+    def append_evidence(
+        self, evidence: EvidenceT, uow: UnitOfWork
+    ) -> EvidenceT:
+        """Append evidence and its locations atomically; never commit the UoW."""
+        ...
+
+    def list_for_subject(
+        self, subject: EvidenceSubjectT, query: EvidenceListQueryT
+    ) -> object:
+        """Return a bounded, stable, access-controlled page for one subject."""
+        ...
+
+
+@runtime_checkable
+class AnalysisRepository(
+    Protocol[AnalysisT, AppendAnalysisT, AnalysisTypeT, AnalysisListQueryT]
+):
+    """Append-only Analysis aggregate port.
+
+    AnalysisInput and AnalysisEvidenceLink persistence belongs to this
+    aggregate boundary and the caller's UnitOfWork. Analysis methodology and
+    per-type structured-output schemas remain separate policy contracts.
+    """
+
+    def get_by_id(self, analysis_id: str) -> AnalysisT | None:
+        """Return one immutable analysis and its version metadata."""
+        ...
+
+    def append_analysis(
+        self, command: AppendAnalysisT, uow: UnitOfWork
+    ) -> AnalysisT:
+        """Append the analysis and exact input/evidence links atomically."""
+        ...
+
+    def list_for_event(
+        self,
+        event_id: str,
+        analysis_type: AnalysisTypeT,
+        query: AnalysisListQueryT,
+    ) -> object:
+        """Return a bounded page for exactly one event and analysis type."""
+        ...
+
+
+@runtime_checkable
+class ReportRepository(Protocol[ReportT, ReportSubjectT, AppendReportVersionT]):
+    """Immutable Report-version aggregate port.
+
+    The content manifest and all event/article/analysis/evidence links are
+    persisted atomically by this aggregate in the supplied UnitOfWork.
+    This port does not authorize publication or delivery.
+    """
+
+    def get_by_id(self, report_id: str) -> ReportT | None:
+        """Return the exact immutable report version."""
+        ...
+
+    def get_latest_for_subject(self, subject: ReportSubjectT) -> ReportT | None:
+        """Return the latest version for a subject without mutating history."""
+        ...
+
+    def append_report_version(
+        self, command: AppendReportVersionT, uow: UnitOfWork
+    ) -> ReportT:
+        """Append one report version and its complete provenance links atomically."""
+        ...
+
