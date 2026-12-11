@@ -4,9 +4,9 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.30
+**Version:** 1.31
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-11
 
 ---
 
@@ -339,7 +339,7 @@ Defines the proposed method-level repository contracts, field-level DTO schema t
 **File:** `16-implementation-readiness-and-release-gates.md`  
 **Document ID:** `GENI-READY-016`
 
-Records the implementation-readiness assessment, distinguishes foundational from capability-dependent ADRs, and defines evidence-based gates. The first deterministic fixture slice ends at the versioned Report: it excludes authoritative publication decisions and publication execution, provider-backed LLM calls, and cross-language analysis/translation. The latest verified PostgreSQL PoC run passed 77 methods on a development branch; the later port to main has no confirmed exact-main CI/PoC result. The readiness document records that distinction and preserves the production qualification and ADR approval gates.
+Records the implementation-readiness assessment, distinguishes foundational from capability-dependent ADRs, and defines evidence-based gates. The first deterministic fixture slice ends at the versioned Report: it excludes authoritative publication decisions and publication execution, provider-backed LLM calls, and cross-language analysis/translation. Exact-main verification on `db0772cd166600843b9494f38032dab52f6b876d` passed Application CI run `46867818109` (314 tests, Ruff and mypy), Documentation Validation run `46867818202` (23 validator tests and repository-wide checks), and PostgreSQL 18.7 disposable PoC run `46867818479` (84 tests in 14.950 seconds). The readiness document records these exact-main results while preserving the distinction between isolated PoC evidence and production qualification and ADR approval gates.
 
 **Consult this document when:**
 
