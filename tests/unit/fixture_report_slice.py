@@ -95,7 +95,13 @@ class AnalysisFixture:
         object.__setattr__(
             self,
             "structured_output_json",
-            json.dumps(parsed, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False),
+            json.dumps(
+                parsed,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ),
         )
 
 
