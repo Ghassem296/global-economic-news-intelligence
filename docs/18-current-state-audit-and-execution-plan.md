@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.5  
+**Version:** 1.6  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Current main at this audit refresh:** `a5cfe115b43ea2f3079dd43c8787977efded6f4b`  
+**Current main at this audit refresh:** `925809260d0a8b13269d9e9b32283cc997b6cf6c`  
 **Audit branch:** `audit/2026-12-current-state-and-next-steps`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -24,13 +24,13 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-Inspected commit: `a5cfe115b43ea2f3079dd43c8787977efded6f4b` (2026-12-11).
+Inspected commit: `925809260d0a8b13269d9e9b32283cc997b6cf6c` (2026-12-11).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 48839704109 | Success | Exact-main run completed successfully; Ruff, strict mypy, and tests passed. No test count is asserted here. |
-| PostgreSQL persistence PoC | 48839697389 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC completed successfully; no test count is asserted here. |
-| Documentation Validation | 48839701638 | Success | Validator tests and repository-wide document validation completed successfully. |
+| Application CI | 48842175407 | Success | Ruff and strict mypy passed; 319 pytest tests passed, including five fixture-report composition tests. |
+| PostgreSQL persistence PoC | 48842175587 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC completed successfully; no new test count is asserted here. |
+| Documentation Validation | 48842175545 | Success | Validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -39,7 +39,7 @@ The database log includes deliberate constraint violations, permission denials, 
 
 Maintenance PR #16 merged the official `actions/upload-artifact` v7.0.2 immutable commit SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, whose action metadata declares `runs.using: node24`. Post-merge exact-main verification on commit `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`: Application CI run `48829710925` passed 314 tests; Documentation Validation run `48829710956` passed 23 validator tests and repository-wide checks; PostgreSQL PoC run `48829710917` passed 84 tests in 11.773 seconds. The v7 action successfully uploaded artifact `16545997797` (SHA-256 `6c9670b7b4c9bfb0a6ccc2d8a836a0b1a9c6ae842370141ef2d629df866d7da0`); the post-merge run logs contain no Node.js 20 deprecation warning.
 
-The latest `main` tip is now `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`. Exact-commit Application CI run `48830658359`, Documentation Validation run `48830658535`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830658561` all completed successfully. The preceding explicitly counted PostgreSQL result remains 84 tests on parent commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`; no new count is claimed for the latest rerun. The latest commit is a readiness-documentation refresh and does not change implementation capabilities or approvals.
+The latest `main` tip is `925809260d0a8b13269d9e9b32283cc997b6cf6c`. Exact-commit Application CI run `48842175407` passed 319 tests with Ruff and mypy; Documentation Validation run `48842175545` and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48842175587` also succeeded. A five-test deterministic report-composition helper now runs only as synthetic test support; it does not complete the first vertical slice or enable production analysis, persistence, or publication.
 
 ## 3. Implemented foundation confirmed in repository
 
@@ -48,6 +48,7 @@ The latest `main` tip is now `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`. Exact-c
 - Pure domain lifecycle policies and dependency-boundary tests.
 - ArticleRevision payload/rights-scope fingerprints and a service-level application contract.
 - PostgreSQL-only disposable proof-of-concept adapters, migrations, and integration tests.
+- A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it preserves distinct assessment dimensions, exact article-revision references, evidence provenance, template version, and a stable input fingerprint.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
 - Automated application CI and documentation validation.
 
@@ -61,7 +62,7 @@ The repository README and readiness/ADR documents explicitly preserve these boun
 4. No production object-store deletion worker, shared-object reference-count enforcement, or derived-artifact invalidation.
 5. No production authoritative rights-evidence/assessment adapter or complete rights-revocation propagation.
 6. No provider-backed LLM execution or external source-content egress.
-7. No completed economic analysis workflow, report generator, publication client, or delivery client.
+7. No completed economic-analysis workflow or production report generator/persistence. The isolated fixture-only report composer is not an application service and does not infer economic conclusions. Publication and delivery clients remain absent.
 8. No complete synthetic/authorized-fixture end-to-end vertical slice.
 9. No approved workload profile and predeclared numeric capacity/availability/RPO/RTO thresholds.
 10. No accepted open-source software license; public repository visibility is not a license.
