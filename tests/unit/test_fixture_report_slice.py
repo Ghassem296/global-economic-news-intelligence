@@ -8,8 +8,8 @@ from datetime import UTC, datetime
 import pytest
 
 from tools.fixture_report_slice import (
-    AssessmentType,
     AnalysisFixture,
+    AssessmentType,
     EvidenceFixture,
     EvidenceUsage,
     EvidenceUse,
