@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Current main after audit and maintenance merges:** `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`  
+**Current main at this audit refresh:** `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`  
 **Audit branch:** `audit/2026-12-current-state-and-next-steps`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -38,6 +38,8 @@ The PostgreSQL run used the pinned PostgreSQL image digest:
 The database log includes deliberate constraint violations, permission denials, cancellation/lock-timeout cases, and invalid state transitions exercised by negative tests. These log entries are not, by themselves, evidence of a failed workflow; the workflow conclusion and test result were successful.
 
 Maintenance PR #16 merged the official `actions/upload-artifact` v7.0.2 immutable commit SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, whose action metadata declares `runs.using: node24`. Post-merge exact-main verification on commit `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`: Application CI run `48829710925` passed 314 tests; Documentation Validation run `48829710956` passed 23 validator tests and repository-wide checks; PostgreSQL PoC run `48829710917` passed 84 tests in 11.773 seconds. The v7 action successfully uploaded artifact `16545997797` (SHA-256 `6c9670b7b4c9bfb0a6ccc2d8a836a0b1a9c6ae842370141ef2d629df866d7da0`); the post-merge run logs contain no Node.js 20 deprecation warning.
+
+The latest `main` tip is now `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`. Exact-commit Application CI run `48830658359`, Documentation Validation run `48830658535`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830658561` all completed successfully. The preceding explicitly counted PostgreSQL result remains 84 tests on parent commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`; no new count is claimed for the latest rerun. The latest commit is a readiness-documentation refresh and does not change implementation capabilities or approvals.
 
 ## 3. Implemented foundation confirmed in repository
 
@@ -129,3 +131,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v1.3):** Refreshes the repository snapshot to post-maintenance main commit `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`, records PR #16 as merged, and records successful post-merge Application CI (314 tests), Documentation Validation (23 validator tests), and PostgreSQL 18.7 PoC (84 tests) with uploaded artifact `16545997797`. Confirms the v7.0.2 upload action runs on Node.js 24 with no Node.js 20 deprecation warning. No production capability or ADR status changes.
+
+
+**Revision Note (v1.4):** Refreshes the audit snapshot to exact current `main` commit `f02d871d113bedc5ac10d4e738fcc8b9d226e82a` and records successful exact-commit Application CI, Documentation Validation, and PostgreSQL disposable PoC workflow runs. Preserves the prior 84-test count as evidence for its original parent commit and makes no new test-count, production-qualification, ADR-acceptance, or capability-activation claim.
