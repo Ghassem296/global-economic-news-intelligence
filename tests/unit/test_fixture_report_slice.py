@@ -172,3 +172,38 @@ def test_rejects_naive_generation_timestamp_and_empty_analyses() -> None:
         replace(_request(), generated_at=datetime(2026, 12, 11, 12, 0))
     with pytest.raises(ValueError, match="at least one completed analysis"):
         replace(_request(), analyses=())
+
+
+
+def test_rejects_unlinked_evidence_and_duplicate_evidence_usage() -> None:
+    request = _request()
+    unlinked = EvidenceFixture(
+        evidence_id="evidence-unused",
+        source_reference="synthetic://fixture/unused",
+        origin="SYNTHETIC_FIXTURE",
+        rights_assessment_reference="fixture-rights:allow-test-only",
+    )
+    with pytest.raises(ValueError, match="must be linked to an analysis section"):
+        build_fixture_report(replace(request, evidence=(*request.evidence, unlinked)))
+
+    first = request.analyses[0]
+    duplicated = replace(
+        first,
+        evidence_uses=(
+            EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),
+            EvidenceUse("evidence-1", EvidenceUsage.PRIMARY_SUPPORT),
+        ),
+    )
+    with pytest.raises(ValueError, match="duplicate evidence/usage pairs"):
+        replace(first, evidence_uses=duplicated.evidence_uses)
+
+
+def test_confidence_accepts_finite_numeric_values_without_calibration_assumptions() -> None:
+    request = _request()
+    updated = replace(request.analyses[0], confidence=0.73)
+    assert updated.confidence == 0.73
+
+    with pytest.raises(ValueError, match="finite number or None"):
+        replace(request.analyses[0], confidence=float("nan"))
+    with pytest.raises(ValueError, match="finite number or None"):
+        replace(request.analyses[0], confidence=True)
