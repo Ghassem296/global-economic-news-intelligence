@@ -4,9 +4,9 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.30
+**Version:** 1.31
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-11
 
 ---
 
@@ -61,6 +61,7 @@ docs/
 |-- 15-first-slice-implementation-contracts.md
 |-- 16-implementation-readiness-and-release-gates.md
 |-- 17-executable-foundation-and-domain-lifecycle-contracts.md
+|-- 18-current-state-audit-and-execution-plan.md
 |
 |-- adr/
 |   |-- README.md
@@ -338,7 +339,7 @@ Defines the proposed method-level repository contracts, field-level DTO schema t
 **File:** `16-implementation-readiness-and-release-gates.md`  
 **Document ID:** `GENI-READY-016`
 
-Records the implementation-readiness assessment, distinguishes foundational from capability-dependent ADRs, and defines evidence-based gates. The first deterministic fixture slice ends at the versioned Report: it excludes authoritative publication decisions and publication execution, provider-backed LLM calls, and cross-language analysis/translation. The latest verified PostgreSQL PoC run passed 77 methods on a development branch; the later port to main has no confirmed exact-main CI/PoC result. The readiness document records that distinction and preserves the production qualification and ADR approval gates.
+Records the implementation-readiness assessment, distinguishes foundational from capability-dependent ADRs, and defines evidence-based gates. The first deterministic fixture slice ends at the versioned Report: it excludes authoritative publication decisions and publication execution, provider-backed LLM calls, and cross-language analysis/translation. Exact-main verification on `db0772cd166600843b9494f38032dab52f6b876d` passed Application CI run `46867818109` (314 tests, Ruff and mypy), Documentation Validation run `46867818202` (23 validator tests and repository-wide checks), and PostgreSQL 18.7 disposable PoC run `46867818479` (84 tests in 14.950 seconds). The readiness document records these exact-main results while preserving the distinction between isolated PoC evidence and production qualification and ADR approval gates.
 
 **Consult this document when:**
 
@@ -372,6 +373,21 @@ Records the first executable Python package baseline and the normative, tested l
 - Confirming that the first slice does not depend on LLM/provider execution or publication eligibility.
 
 **Authority:** Normative lifecycle contract for the initial executable foundation. It does not accept Proposed ADRs or authorize external operations.
+
+## 3.19 Current-State Audit and Execution Plan
+
+**File:** `18-current-state-audit-and-execution-plan.md`  
+**Document ID:** `GENI-AUDIT-018`
+
+Records a repository-only audit of the exact inspected `main` commit, the associated successful CI/PoC workflow evidence, remaining production blockers, and an ordered implementation plan. It distinguishes passing isolated proof-of-concept tests from production qualification and preserves all ADR, rights, privacy, security, and operational gates.
+
+**Consult this document when:**
+
+- Resuming implementation from the latest verified repository snapshot.
+- Checking exact-commit CI evidence and outstanding repository hygiene.
+- Prioritizing the first fixture-only vertical slice and production qualification work.
+
+**Authority:** Reference audit and execution coordination only. It does not approve ADRs, grant content rights, or authorize production capabilities.
 
 # 4. Architectural Decision Records
 
@@ -694,6 +710,6 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.30  
+**Version:** 1.31  
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-11

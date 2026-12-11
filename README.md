@@ -89,6 +89,7 @@ global-economic-news-intelligence/
 │   ├── 15-first-slice-implementation-contracts.md
 │   ├── 16-implementation-readiness-and-release-gates.md
 │   ├── 17-executable-foundation-and-domain-lifecycle-contracts.md
+│   ├── 18-current-state-audit-and-execution-plan.md
 │   ├── adr/
 │   │   ├── adr-template.md
 │   │   ├── evidence/

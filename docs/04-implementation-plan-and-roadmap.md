@@ -3,9 +3,9 @@
 
 **Document ID:** GENI-PLAN-004
 
-**Version:** 1.41
+**Version:** 1.42
 **Status:** Draft — Under Architecture Review
-**Last Updated:** 2026-11-27
+**Last Updated:** 2026-12-11
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner
 
@@ -232,6 +232,7 @@ global-economic-news-intelligence/
 │   ├── 15-first-slice-implementation-contracts.md
 │   ├── 16-implementation-readiness-and-release-gates.md
 │   ├── 17-executable-foundation-and-domain-lifecycle-contracts.md
+│   ├── 18-current-state-audit-and-execution-plan.md
 │   │
 │   ├── adr/
 │   │   ├── README.md
@@ -1859,7 +1860,7 @@ Exit criteria require executable tests and operational evidence, not document pr
 **End of Document**
 
 **Document ID:** GENI-PLAN-004
-**Version:** 1.41
+**Version:** 1.42
 **Status:** Draft — Under Architecture Review
 
 
@@ -1871,3 +1872,6 @@ Exit criteria require executable tests and operational evidence, not document pr
 **Revision Note (v1.40):** Corrects the Last Updated metadata to 2026-11-27 for the v1.39 foundation-status reconciliation. No additional scope, architecture decision, or readiness verdict changes.
 
 **Revision Note (v1.41):** Expands Stage 7 to use the gated GENI-IMPL-015 §10.17 application contract and GENI-DATA-003 ProcessingStep reconciliation mapping. Adds per-subject allocation, immutable report-impact discovery/history, case/analysis reconciliation, accountable review handoff, fenced recovery and explicit no-publication/no-delivery side-effect criteria. Merge/split remain disabled pending ADR-011/014/016 acceptance and verification gates.
+
+
+**Revision Note (v1.42):** Adds Document 18, GENI-AUDIT-018, to the controlled documentation tree and aligns the Last Updated date with the current repository audit. No roadmap stage, architecture approval, or production capability status changes.
