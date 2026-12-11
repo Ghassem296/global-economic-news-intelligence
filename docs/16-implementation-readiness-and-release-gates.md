@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.47  
+**Version:** 5.48  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-11  
-**Baseline:** Exact-main verification on 2026-12-11 commit `a5cfe115b43ea2f3079dd43c8787977efded6f4b`: Application CI run `48839704109`, Documentation Validation run `48839701638`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48839697389` all completed successfully on this exact commit. No test count is asserted for these reruns. The PostgreSQL PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Exact-main verification on 2026-12-11 commit `925809260d0a8b13269d9e9b32283cc997b6cf6c`: Application CI run `48842175407` passed 319 tests with Ruff and mypy; Documentation Validation run `48842175545` passed; PostgreSQL 18.7 / Python 3.15 disposable PoC run `48842175587` completed successfully. The PostgreSQL PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The latest inspected `main` commit is `a5cfe115b43ea2f3079dd43c8787977efded6f4b`. Exact-commit Application CI (`48839704109`), Documentation Validation (`48839701638`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48839697389`) all succeeded. No test count is inferred for these reruns. This documentation-only refresh does not change the readiness verdict or any capability gate.
+The latest inspected `main` commit is `925809260d0a8b13269d9e9b32283cc997b6cf6c`. Exact-commit Application CI (`48842175407`) passed 319 tests with Ruff and mypy; Documentation Validation (`48842175545`) and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48842175587`) also succeeded. A deterministic report composer is now covered only by synthetic fixture tests; this does not complete the first vertical slice or change production gates.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -60,7 +60,7 @@ The following remain absent or incomplete:
 - Document 15 v4.39 defines the first source/article-to-report DTO tranches, the versioned ArticleRevision metadata/retained-content rights-scope manifests, a gated Event Identity Operation application-contract tranche, and a gated shared-content-object/deletion-worker contract (typed prepare/apply/reconcile/finalize commands, repository ports, allocation validation, report-impact tracking, idempotency and recovery). GENI-DATA-003 v1.66 maps durable reconciliation work to typed ProcessingStep records and defines immutable StoredContentObject identity, ContentObjectReference, exact-version deletion work, and derived-artifact dependency edges, and GENI-ARCH-002 v1.60 aligns WorkflowOrchestrator ownership. These are proposed logical contracts only: GENI-ADR-011/014/016 remain Proposed; ProcessingStep attempts/leases and Event Identity repositories have no qualified durable adapters; merge/split execution remains disabled. Document 08 v1.10 defines deny-by-default role boundaries and a minimum operation-permission catalogue; final role-to-permission grants, policy administration, exact field bounds/canonicalization, and Project Owner approval remain incomplete.
 - Validated environment/log-level configuration, safe error-envelope primitives, and allowlisted structured JSON logging now exist. Non-finite numeric metadata is omitted and strict JSON serialization is enforced; centralized exception mapping, metrics, tracing, alerting, and operational telemetry remain incomplete.
 - Pure, fail-closed ArticleRevision rights-scope fingerprints now exist for metadata preservation and retained-content persistence, and the existing policy gate evaluates exact PERSISTENT_STORAGE assessments against both policy version and rights-profile reference. Production authoritative rights-evidence verification, production metadata-preservation policy binding, assessment freshness, limited-retention enforcement, temporary-content lifecycle, durable persistence, revocation propagation, deletion, and operation-specific external-processing enforcement remain unimplemented. The isolated PoC verifier now covers exact scope, active profile/version matching, metadata-preservation policy, persistent-storage assessment, expiry, and transaction-bound revocation serialization for the ArticleRevision write path only.
-- No source acquisition, production rights adapter, LLM execution adapter, economic analysis workflow, report generator, publication client, or delivery client.
+- No source acquisition, production rights adapter, LLM execution adapter, completed economic-analysis workflow, production report workflow/persistence, publication client, or delivery client. A deterministic report composer exists only as a test-support proof of concept under `tests/unit/fixture_report_slice.py`; it consumes supplied completed fixture assessments and does not infer, persist, or publish.
 - No production application integration or complete end-to-end vertical-slice tests. The isolated PostgreSQL PoC does contain ArticleRevisionService integration, concurrency, rollback, idempotency, and authorization-lock tests; these are experimental evidence only and do not qualify production adapters or crash recovery.
 - All 20 ADRs remain Proposed in the current registry snapshot.
 
@@ -277,7 +277,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.47  
+**Version:** 5.48  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-02
 
@@ -693,4 +693,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 **Revision Note (v5.46):** Refreshes the exact-main baseline to `f02d871d113bedc5ac10d4e738fcc8b9d226e82a` and records successful exact-commit Application CI, Documentation Validation, and PostgreSQL PoC runs. All Proposed ADRs and production gates remain unchanged.
 
-**Revision Note (v5.47):** Refreshes exact-main verification to commit `a5cfe115b43ea2f3079dd43c8787977efded6f4b`: Application CI run `48839704109`, Documentation Validation run `48839701638`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48839697389` all succeeded. No test count is inferred. The readiness verdict, Proposed ADR statuses, and production activation gates remain unchanged.
+**Revision Note (v5.47):** Refreshes exact-main verification to commit `a5cfe115b43ea2f3079dd43c8787977efded6f4b`; all three exact-commit workflows succeeded. No test count was inferred. The readiness verdict and production gates remained unchanged.
+
+**Revision Note (v5.48):** Records the isolated deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, five additional unit tests, and exact-main verification on `925809260d0a8b13269d9e9b32283cc997b6cf6c` (319 Application CI tests; Documentation Validation and PostgreSQL disposable PoC succeeded). The helper consumes synthetic fixture inputs only and does not implement economic analysis, persistence, publication, or delivery. No ADR is accepted and no production capability is enabled.
