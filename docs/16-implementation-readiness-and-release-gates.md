@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.45  
+**Version:** 5.46  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-11  
-**Baseline:** Exact-main verification on 2026-12-11 commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`: Application CI run `48830150303` passed 314 tests with Ruff and mypy; Documentation Validation run `48830150240` passed all 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830150259` passed 84 tests in 11.450 seconds. The PostgreSQL PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Exact-main verification on 2026-12-11 commit `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`: Application CI run `48830658359`, Documentation Validation run `48830658535`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830658561` all completed successfully on this exact commit. The previous 84-test PoC result on parent commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947` remains the latest explicitly counted result; no new test count is asserted here. The PostgreSQL PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -28,6 +28,8 @@ A published file, passing documentation check, or merged change is not by itself
 ## 2. Assessment result
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
+
+The latest inspected `main` commit is `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`. Exact-commit Application CI (`48830658359`), Documentation Validation (`48830658535`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48830658561`) all succeeded. The preceding 84-test count belongs to parent commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`; no test count is inferred for the newer rerun. This documentation-only commit does not change the readiness verdict or any capability gate.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -687,3 +689,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.45):** Refreshes the active readiness baseline and R1 persistence evidence to exact `main` commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`: Application CI run `48830150303` passed 314 tests, Documentation Validation run `48830150240` passed 23 validator tests, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830150259` passed 84 tests in 11.450 seconds (artifact `16546717466`, SHA-256 `f43a5dc0e564bab07b395e3f90a95bfbc7cf08fd850f7e9bd7e5697be2f81b68`). Corrects stale historical/current-main distinctions. The PoC remains non-production; ADR-005/016, production adapters, workload thresholds, rights/privacy/security and operational qualification gates remain open.
+
+
+**Revision Note (v5.46):** Refreshes the exact-main baseline to `f02d871d113bedc5ac10d4e738fcc8b9d226e82a` and records successful exact-commit Application CI run `48830658359`, Documentation Validation run `48830658535`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830658561`. The previously counted 84-test PoC result remains attributed to parent commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`; no count is inferred for the latest rerun. All Proposed ADRs and production gates remain unchanged.
