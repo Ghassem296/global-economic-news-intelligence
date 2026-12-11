@@ -110,9 +110,10 @@ class ArticleRevisionRepository(Protocol):
 
 
 EvidenceT = TypeVar("EvidenceT")
+AppendEvidenceT = TypeVar("AppendEvidenceT", contravariant=True)
 EvidenceSubjectT = TypeVar("EvidenceSubjectT", contravariant=True)
 EvidenceListQueryT = TypeVar("EvidenceListQueryT", contravariant=True)
-AnalysisT = TypeVar("AnalysisT")
+AnalysisT = TypeVar("AnalysisT", covariant=True)
 AppendAnalysisT = TypeVar("AppendAnalysisT", contravariant=True)
 AnalysisTypeT = TypeVar("AnalysisTypeT", contravariant=True)
 AnalysisListQueryT = TypeVar("AnalysisListQueryT", contravariant=True)
@@ -122,7 +123,9 @@ AppendReportVersionT = TypeVar("AppendReportVersionT", contravariant=True)
 
 
 @runtime_checkable
-class EvidenceRepository(Protocol[EvidenceT, EvidenceSubjectT, EvidenceListQueryT]):
+class EvidenceRepository(
+    Protocol[EvidenceT, AppendEvidenceT, EvidenceSubjectT, EvidenceListQueryT]
+):
     """Evidence aggregate port; child EvidenceLocation writes share the UnitOfWork.
 
     The generic parameters deliberately keep the still-open Evidence, subject,
@@ -135,7 +138,7 @@ class EvidenceRepository(Protocol[EvidenceT, EvidenceSubjectT, EvidenceListQuery
         ...
 
     def append_evidence(
-        self, evidence: EvidenceT, uow: UnitOfWork
+        self, evidence: AppendEvidenceT, uow: UnitOfWork
     ) -> EvidenceT:
         """Append evidence and its locations atomically; never commit the UoW."""
         ...

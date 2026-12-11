@@ -54,12 +54,19 @@ class FakeReportRepository:
 
 
 def test_evidence_repository_port_is_structurally_implementable() -> None:
-    assert isinstance(FakeEvidenceRepository(), EvidenceRepository)
+    repository: EvidenceRepository[dict[str, Any], object, object, object] = (
+        FakeEvidenceRepository()
+    )
+    assert isinstance(repository, EvidenceRepository)
 
 
 def test_analysis_repository_port_is_structurally_implementable() -> None:
-    assert isinstance(FakeAnalysisRepository(), AnalysisRepository)
+    repository: AnalysisRepository[dict[str, Any], object, object, object] = (
+        FakeAnalysisRepository()
+    )
+    assert isinstance(repository, AnalysisRepository)
 
 
 def test_report_repository_port_is_structurally_implementable() -> None:
-    assert isinstance(FakeReportRepository(), ReportRepository)
+    repository: ReportRepository[dict[str, Any], object, object] = FakeReportRepository()
+    assert isinstance(repository, ReportRepository)
