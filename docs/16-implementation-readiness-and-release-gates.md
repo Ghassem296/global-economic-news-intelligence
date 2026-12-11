@@ -277,9 +277,9 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.51  
+**Version:** 5.52  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-11
 
 **Revision Note (v5.14):** Records exact-main Python 3.15 verification on commit `2ac253d7f93a04d06ff9861d809d4cfdc6840070`: Application CI passed 303 tests with Ruff and mypy; Documentation Validation passed all 23 validator tests; PostgreSQL 18.7 / Psycopg 3.3.9 PoC passed 49 methods across 11 PoC migrations. Marks the synchronous PoC UnitOfWork tranche complete and explicitly distinguishes schema-level JSONB checks from missing application repositories and service-level PostgreSQL integration. The project remains not ready for production; rights-scope canonicalization, concrete adapters, accepted ADRs, and operational gates remain open.
 
