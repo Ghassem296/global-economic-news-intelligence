@@ -5,8 +5,6 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import UTC, datetime
 
-import pytest
-
 from tools.fixture_report_slice import (
     AnalysisFixture,
     AssessmentType,
@@ -16,6 +14,8 @@ from tools.fixture_report_slice import (
     ReportRequest,
     build_fixture_report,
 )
+
+import pytest
 
 
 def _request() -> ReportRequest:
