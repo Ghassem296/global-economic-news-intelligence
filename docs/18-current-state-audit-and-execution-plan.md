@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.4  
+**Version:** 1.5  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Current main at this audit refresh:** `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`  
+**Current main at this audit refresh:** `a5cfe115b43ea2f3079dd43c8787977efded6f4b`  
 **Audit branch:** `audit/2026-12-current-state-and-next-steps`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -24,13 +24,13 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-Inspected commit: `db0772cd166600843b9494f38032dab52f6b876d` (2026-12-02).
+Inspected commit: `a5cfe115b43ea2f3079dd43c8787977efded6f4b` (2026-12-11).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 46867818109 | Success | Python 3.15.2; lock check and locked install; Ruff; strict mypy; 314 pytest tests passed |
-| PostgreSQL persistence PoC | 46867818479 | Success | PostgreSQL 18.7; 84 tests passed in 14.950 seconds; disposable PoC environment |
-| Documentation Validation | 46867818202 | Success | 23 validator tests passed; repository-wide documentation/registry/ADR consistency checks passed |
+| Application CI | 48839704109 | Success | Exact-main run completed successfully; Ruff, strict mypy, and tests passed. No test count is asserted here. |
+| PostgreSQL persistence PoC | 48839697389 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC completed successfully; no test count is asserted here. |
+| Documentation Validation | 48839701638 | Success | Validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
