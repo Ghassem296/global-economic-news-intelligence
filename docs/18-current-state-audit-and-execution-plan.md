@@ -2,13 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected commit:** `db0772cd166600843b9494f38032dab52f6b876d`  
+**Current main after audit merge:** `0b2969bb1fa829792b6a5bdf3c02bf3566880f4c`  
+**Exact-main code verification commit:** `db0772cd166600843b9494f38032dab52f6b876d`  
 **Audit branch:** `audit/2026-12-current-state-and-next-steps`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -37,7 +38,7 @@ The PostgreSQL run used the pinned PostgreSQL image digest:
 
 The database log includes deliberate constraint violations, permission denials, cancellation/lock-timeout cases, and invalid state transitions exercised by negative tests. These log entries are not, by themselves, evidence of a failed workflow; the workflow conclusion and test result were successful.
 
-The workflow log also reports a GitHub Actions Node.js 20 deprecation warning for `actions/upload-artifact`. This is maintenance work: inspect the pinned action revision and upgrade to a verified Node.js 24-compatible SHA, then rerun the affected workflow.
+The inspected main-branch PostgreSQL PoC workflow used `actions/upload-artifact` v4 and emitted a Node.js 20 deprecation warning. The official `actions/upload-artifact` v7.0.2 release is verified to use `node24`; its immutable commit SHA is `cf430e030ddbb5b0abf93d22962f4752f3646cd9`. A maintenance PR now pins that exact SHA in the PostgreSQL PoC workflow. Its post-change workflow verification is pending.
 
 ## 3. Implemented foundation confirmed in repository
 
@@ -70,16 +71,16 @@ These absences must remain visible in CLI capability reporting, docs, and runtim
 
 - The ADR registry/readiness material identifies the relevant ADRs as Proposed; no CI result changes that status.
 - GENI-ADR-005 and GENI-ADR-016 remain Proposed. PostgreSQL is the Project Owner-selected target, but production qualification and formal ADR acceptance remain separate gates.
-- Open PR #13, “PoC: enforce content rights and retained-content lifecycle”, remains open. Its scope is explicitly PoC-only. Review its diff and branch ancestry against current `main` before deciding whether it is stale, partially superseded, or still contains unique work. Do not merge solely because its historical checks passed.
+- PR #13, “PoC: enforce content rights and retained-content lifecycle”, was closed as superseded after branch comparison. The content-rights adapter and migrations 012/013 had identical blob SHAs on main; the main retained-content adapter/migration and service tests contain later shared-content-object deletion guards and broader regression coverage. Its 31-ahead/63-behind branch was not merged to avoid reintroducing older code.
 - The documentation registry and readiness report should be refreshed to record the exact current-main verification above, with exact commit/run references and a clear separation between PoC evidence and production qualification.
 
 ## 6. Ordered execution plan
 
 ### Track A — Close repository hygiene gaps
 
-1. Reconcile open PR #13 against current `main`; identify unique commits and avoid duplicate or stale changes.
-2. Upgrade the deprecated Node.js 20-targeting upload-artifact action to a verified Node.js 24-compatible pinned SHA; update all affected workflows consistently and rerun them.
-3. Refresh the controlled readiness and registry snapshots with the exact current-main commit and workflow evidence. Keep lifecycle/approval statuses unchanged unless approval evidence exists.
+1. PR #13 has been reconciled and closed as superseded; no unique missing implementation was identified.
+2. Upgrade the PostgreSQL PoC artifact-upload action to the verified Node.js 24-compatible immutable v7.0.2 SHA and require a successful workflow rerun before merging the maintenance change.
+3. Keep the controlled readiness and registry snapshots synchronized with exact current-main commits and workflow evidence. Keep lifecycle/approval statuses unchanged unless approval evidence exists.
 4. Run the full documentation validator and application suite after any documentation/workflow change.
 
 ### Track B — Complete production persistence qualification evidence
@@ -120,3 +121,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 ---
 
 **Conclusion:** GENI has a healthy, green-tested development foundation and a meaningful PostgreSQL correctness PoC. The next safe milestone is repository/workflow hygiene followed by a fully evidenced, fixture-only first vertical slice. Production ingestion and publication remain explicitly out of scope until their independent gates are satisfied.
+
+
+**Revision Note (v1.1):** Updates the audit after merging PR #15, records PR #13's closure as superseded following exact blob/diff comparison with main, and records the verified Node.js 24 upload-artifact v7.0.2 SHA in the maintenance work. The workflow upgrade remains pending exact-commit CI verification; no production capability or ADR status changes.
