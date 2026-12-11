@@ -275,7 +275,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.44  
+**Version:** 5.45  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-02
 
@@ -686,4 +686,4 @@ If new evidence changes readiness, update this document and the affected source-
 **Revision Note (v5.44):** Refreshes the readiness baseline to exact `main` commit `db0772cd166600843b9494f38032dab52f6b876d` and records successful Application CI run `46867818109` (314 tests, Ruff and mypy), Documentation Validation run `46867818202` (23 validator tests and repository-wide checks), and PostgreSQL 18.7 / Python 3.15 disposable PoC run `46867818479` (84 tests in 14.950 seconds). Corrects prior pending/unavailable statements for the direct-main PoC tranche. The PostgreSQL adapters remain isolated PoC code; production qualification, workload approval, external deletion/recovery, formal ADR-005/016 acceptance, source rights, privacy, and all production activation gates remain open.
 
 
-**Revision Note (v5.45):** Refreshes the active readiness baseline and R1/R2 persistence evidence to exact `main` commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`: Application CI run `48830150303` passed 314 tests, Documentation Validation run `48830150240` passed 23 validator tests, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830150259` passed 84 tests in 11.450 seconds (artifact `16546717466`, SHA-256 `f43a5dc0e564bab07b395e3f90a95bfbc7cf08fd850f7e9bd7e5697be2f81b68`). Corrects stale historical/current-main distinctions. The PoC remains non-production; ADR-005/016, production adapters, workload thresholds, rights/privacy/security and operational qualification gates remain open.
+**Revision Note (v5.45):** Refreshes the active readiness baseline and R1 persistence evidence to exact `main` commit `c5deef08bd0e8cf68afe5fbcf2f425bcf3b6d947`: Application CI run `48830150303` passed 314 tests, Documentation Validation run `48830150240` passed 23 validator tests, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48830150259` passed 84 tests in 11.450 seconds (artifact `16546717466`, SHA-256 `f43a5dc0e564bab07b395e3f90a95bfbc7cf08fd850f7e9bd7e5697be2f81b68`). Corrects stale historical/current-main distinctions. The PoC remains non-production; ADR-005/016, production adapters, workload thresholds, rights/privacy/security and operational qualification gates remain open.
