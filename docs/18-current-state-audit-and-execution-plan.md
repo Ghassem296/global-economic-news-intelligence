@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.7  
+**Version:** 1.8  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Current main at this audit refresh:** `291361a39228c99a39ca17bd20ab955d5dbf82a2`  
+**Current main at this audit refresh:** `98819902176ef51bd880d5e41bb46bd36d3ae80b`  
 **Audit branch:** `audit/2026-12-current-state-and-next-steps`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -24,13 +24,13 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-Executable code baseline: `4f69609eb0473b6ffd0798599c1855de046c549a`; audit documentation refresh starts from main commit `291361a39228c99a39ca17bd20ab955d5dbf82a` (2026-12-11).
+Executable code baseline: `cb554bfc591cf565cf276879bdfa714767dcf206`; audit documentation refresh starts from main commit `98819902176ef51bd880d5e41bb46bd36d3ae80b` (2026-12-11).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 48843963484 | Success | Ruff and strict mypy passed; 322 pytest tests passed, including the expanded structured report-manifest and provenance-link tests. |
-| PostgreSQL persistence PoC | 48843963716 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC completed successfully; this is isolated PoC evidence only. |
-| Documentation Validation | 48843963517 | Success | Validator tests and repository-wide document validation completed successfully. |
+| Application CI | 48845078692 | Success | Ruff and strict mypy passed; 324 pytest tests passed, including 10 focused fixture-report composition tests. |
+| PostgreSQL persistence PoC | 48845078372 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC completed successfully; this is isolated PoC evidence only. |
+| Documentation Validation | 48845078397 | Success | Validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -39,7 +39,7 @@ The database log includes deliberate constraint violations, permission denials, 
 
 Maintenance PR #16 merged the official `actions/upload-artifact` v7.0.2 immutable commit SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, whose action metadata declares `runs.using: node24`. Post-merge exact-main verification on commit `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`: Application CI run `48829710925` passed 314 tests; Documentation Validation run `48829710956` passed 23 validator tests and repository-wide checks; PostgreSQL PoC run `48829710917` passed 84 tests in 11.773 seconds. The v7 action successfully uploaded artifact `16545997797` (SHA-256 `6c9670b7b4c9bfb0a6ccc2d8a836a0b1a9c6ae842370141ef2d629df866d7da0`); the post-merge run logs contain no Node.js 20 deprecation warning.
 
-The executable code baseline `4f69609eb0473b6ffd0798599c1855de046c549a` passed exact-commit Application CI run `48843963484` (322 tests, Ruff and mypy), Documentation Validation run `48843963517`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48843963716`. The synthetic report fixture composer now emits a structured content manifest, typed analytical sections, deterministic section references, and exact section-level Analysis/Evidence plus ArticleRevision lineage links. It validates event and article-revision scope closure and no longer imposes an unsupported requirement that every report contain all three assessment types. It remains test support only and does not complete the first vertical slice or enable production analysis, persistence, or publication.
+The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed exact-commit Application CI run `48845078692` (324 tests, Ruff and mypy), Documentation Validation run `48845078397`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48845078372`. The synthetic report fixture composer emits a structured content manifest, typed analytical sections, deterministic section references, and exact section-level Analysis/Evidence plus ArticleRevision lineage links. It validates event and article-revision scope closure, rejects duplicate evidence/usage links and unreferenced evidence, validates finite numeric confidence without asserting calibration, and does not require every report to contain all three assessment types. It remains test support only and does not complete the first vertical slice or enable production analysis, persistence, or publication.
 
 ## 3. Implemented foundation confirmed in repository
 
@@ -48,7 +48,7 @@ The executable code baseline `4f69609eb0473b6ffd0798599c1855de046c549a` passed e
 - Pure domain lifecycle policies and dependency-boundary tests.
 - ArticleRevision payload/rights-scope fingerprints and a service-level application contract.
 - PostgreSQL-only disposable proof-of-concept adapters, migrations, and integration tests.
-- A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, and fingerprints template plus exact input lineage.
+- A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
 - Automated application CI and documentation validation.
 
