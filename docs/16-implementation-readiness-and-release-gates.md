@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.50  
+**Version:** 5.51  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-11  
-**Baseline:** Exact-main verification on 2026-12-11 code commit `cb554bfc591cf565cf276879bdfa714767dcf206`: Application CI run `48845078692` passed 324 tests with Ruff and mypy; Documentation Validation run `48845078397` passed; PostgreSQL 18.7 / Python 3.15 disposable PoC run `48845078372` completed successfully. The PostgreSQL PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Exact-main verification on 2026-12-11 code commit `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`: Application CI run `48847170924` passed 327 tests with Ruff and mypy; Documentation Validation run `48847170863` passed; PostgreSQL 18.7 / Python 3.15 disposable PoC run `48847170869` passed 84 tests in 14.641 seconds and uploaded artifact `16556741610` (SHA-256 `38eacc5ca2781aef6a99a30f8e53720a075f4f9ccd5769ac4c775de99cfb384b`). The PostgreSQL PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The latest inspected executable code commit is `cb554bfc591cf565cf276879bdfa714767dcf206`. Exact-commit Application CI (`48845078692`) passed 324 tests with Ruff and mypy; Documentation Validation (`48845078397`) and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48845078372`) also succeeded. The fixture-only report composer emits a structured content manifest with typed sections and exact ReportEvent/Article/Analysis/Evidence lineage links, validates scope closure, preserves independent assessment types, rejects duplicate evidence/usage links and unreferenced evidence, and accepts only finite numeric confidence values without imposing calibration or range assumptions. This remains test support, not an application service or complete vertical slice.
+The latest inspected executable code commit is `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI (`48847170924`) passed 327 tests with Ruff and mypy; Documentation Validation (`48847170863`) and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48847170869`, 84 tests in 14.641 seconds) also succeeded. The fixture-only report composer emits a structured content manifest with typed sections and exact ReportEvent/Article/Analysis/Evidence lineage links, validates scope closure, preserves independent assessment types, rejects duplicate evidence/usage links and unreferenced evidence, and accepts only finite numeric confidence values without imposing calibration or range assumptions. This remains test support, not an application service or complete vertical slice.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -700,3 +700,5 @@ If new evidence changes readiness, update this document and the affected source-
 **Revision Note (v5.49):** Expands the synthetic report fixture composer with a structured, versioned content manifest, typed analytical sections, deterministic section references, exact report-level and section-level Event/ArticleRevision/Analysis/Evidence links, provenance closure checks, and 8 focused tests (322 total Application CI tests). Removes the unsupported requirement that every report must contain all three assessment types; the types remain distinct and only supplied assessments are included. Exact code-commit Application CI (`48843963484`), Documentation Validation (`48843963517`), and PostgreSQL disposable PoC (`48843963716`) succeeded on `4f69609eb0473b6ffd0798599c1855de046c549a`. This remains synthetic test support; no production workflow, ADR acceptance, rights authorization, or capability activation is implied.
 
 **Revision Note (v5.50):** Tightens the fixture composer to reject unreferenced evidence and duplicate evidence/usage links, and to validate confidence as a finite numeric value without inventing calibration or range semantics. The fixture suite now contains 10 tests; exact code commit `cb554bfc591cf565cf276879bdfa714767dcf206` passed 324 Application CI tests with Ruff and mypy, Documentation Validation, and PostgreSQL disposable PoC (runs `48845078692`, `48845078397`, `48845078372`). No production capability or ADR status changes.
+
+**Revision Note (v5.51):** Adds explicit generic command DTO typing to EvidenceRepository and static protocol-conformance assignments for the Evidence, Analysis and Report repository ports. Exact main commit `35682f4ee4ae26fab22bd46039cce3ad2b8216d5` passed 327 Application CI tests with Ruff/mypy, Documentation Validation, and PostgreSQL 18.7 / Python 3.15 PoC (84 tests; artifact `16556741610`, SHA-256 `38eacc5ca2781aef6a99a30f8e53720a075f4f9ccd5769ac4c775de99cfb384b`). These are technology-neutral ports and static contract tests only; no Analysis/Report DTO schema or production adapter is inferred, and no production capability or ADR status changes.

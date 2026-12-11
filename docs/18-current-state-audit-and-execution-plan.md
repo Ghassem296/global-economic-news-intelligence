@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.8  
+**Version:** 1.9  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Current main at this audit refresh:** `98819902176ef51bd880d5e41bb46bd36d3ae80b`  
+**Current main at this audit refresh:** `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`  
 **Audit branch:** `audit/2026-12-current-state-and-next-steps`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -24,13 +24,13 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-Executable code baseline: `cb554bfc591cf565cf276879bdfa714767dcf206`; audit documentation refresh starts from main commit `98819902176ef51bd880d5e41bb46bd36d3ae80b` (2026-12-11).
+Executable code baseline: `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; audit documentation refresh starts from this exact main commit (2026-12-11).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 48845078692 | Success | Ruff and strict mypy passed; 324 pytest tests passed, including 10 focused fixture-report composition tests. |
-| PostgreSQL persistence PoC | 48845078372 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC completed successfully; this is isolated PoC evidence only. |
-| Documentation Validation | 48845078397 | Success | Validator tests and repository-wide document validation completed successfully. |
+| Application CI | 48847170924 | Success | Ruff and strict mypy passed; 327 pytest tests passed, including static conformance checks for Evidence, Analysis and Report repository ports. |
+| PostgreSQL persistence PoC | 48847170869 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness and recovery PoC passed 84 tests in 14.641 seconds; artifact `16556741610`, SHA-256 `38eacc5ca2781aef6a99a30f8e53720a075f4f9ccd5769ac4c775de99cfb384b`; isolated PoC evidence only. |
+| Documentation Validation | 48847170863 | Success | Validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -48,6 +48,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 - Pure domain lifecycle policies and dependency-boundary tests.
 - ArticleRevision payload/rights-scope fingerprints and a service-level application contract.
 - PostgreSQL-only disposable proof-of-concept adapters, migrations, and integration tests.
+- Technology-neutral EvidenceRepository, AnalysisRepository and ReportRepository ports with statically checked structural conformance tests; these define no unresolved DTO schemas or production adapters.
 - A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
 - Automated application CI and documentation validation.
@@ -135,3 +136,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v1.4):** Refreshes the audit snapshot to exact current `main` commit `f02d871d113bedc5ac10d4e738fcc8b9d226e82a` and records successful exact-commit Application CI, Documentation Validation, and PostgreSQL disposable PoC workflow runs. Preserves the prior 84-test count as evidence for its original parent commit and makes no new test-count, production-qualification, ADR-acceptance, or capability-activation claim.
+
+
+**Revision Note (v1.9):** Refreshes the exact-main audit to commit `35682f4ee4ae26fab22bd46039cce3ad2b8216d5` and records successful Application CI run `48847170924` (327 tests, Ruff and mypy), Documentation Validation run `48847170863`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48847170869` (84 tests in 14.641 seconds; artifact `16556741610`). Records the generic Evidence/Analysis/Report repository ports and their static protocol-conformance tests. No DTO schema, production adapter, ADR acceptance, or production capability is implied.
