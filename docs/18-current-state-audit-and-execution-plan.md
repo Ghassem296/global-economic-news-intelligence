@@ -2,14 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 1.2  
+**Version:** 1.3  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Current main after audit merge:** `0b2969bb1fa829792b6a5bdf3c02bf3566880f4c`  
-**Exact-main code verification commit:** `db0772cd166600843b9494f38032dab52f6b876d`  
+**Current main after audit and maintenance merges:** `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`  
 **Audit branch:** `audit/2026-12-current-state-and-next-steps`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -38,7 +37,7 @@ The PostgreSQL run used the pinned PostgreSQL image digest:
 
 The database log includes deliberate constraint violations, permission denials, cancellation/lock-timeout cases, and invalid state transitions exercised by negative tests. These log entries are not, by themselves, evidence of a failed workflow; the workflow conclusion and test result were successful.
 
-The inspected main-branch PostgreSQL PoC workflow used `actions/upload-artifact` v4 and emitted a Node.js 20 deprecation warning. Maintenance PR #16 pins the official `actions/upload-artifact` v7.0.2 immutable commit SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, whose action metadata declares `runs.using: node24`. Exact-head Application CI run `48829296252` passed 314 tests, Documentation Validation run `48829296251` passed 23 validator tests and repository-wide checks, and PostgreSQL PoC run `48829296277` passed 84 tests in 13.698 seconds. The v7 action successfully uploaded artifact `16545103827` (SHA-256 `3adf91fa427d12b21ef69a5f0ac327ed3104610a37cb7a3b12985044f89dccf4`); the run logs contain no Node.js 20 deprecation warning. The fix is verified on PR head `20720ebad63a5959dc999b1e4780b0ee4baefc09` and awaits merge; main retains v4 until then.
+Maintenance PR #16 merged the official `actions/upload-artifact` v7.0.2 immutable commit SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, whose action metadata declares `runs.using: node24`. Post-merge exact-main verification on commit `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`: Application CI run `48829710925` passed 314 tests; Documentation Validation run `48829710956` passed 23 validator tests and repository-wide checks; PostgreSQL PoC run `48829710917` passed 84 tests in 11.773 seconds. The v7 action successfully uploaded artifact `16545997797` (SHA-256 `6c9670b7b4c9bfb0a6ccc2d8a836a0b1a9c6ae842370141ef2d629df866d7da0`); the post-merge run logs contain no Node.js 20 deprecation warning.
 
 ## 3. Implemented foundation confirmed in repository
 
@@ -79,7 +78,7 @@ These absences must remain visible in CLI capability reporting, docs, and runtim
 ### Track A — Close repository hygiene gaps
 
 1. PR #13 has been reconciled and closed as superseded; no unique missing implementation was identified.
-2. Upgrade the PostgreSQL PoC artifact-upload action to the verified Node.js 24-compatible immutable v7.0.2 SHA; exact-head Application CI, Documentation Validation, and PostgreSQL PoC all passed on PR #16, including successful evidence artifact upload. Merge the maintenance change after GitHub confirms the required checks.
+2. Upgrade the PostgreSQL PoC artifact-upload action to the verified Node.js 24-compatible immutable v7.0.2 SHA; PR #16 is merged and all three post-merge main workflows passed, including successful evidence artifact upload.
 3. Keep the controlled readiness and registry snapshots synchronized with exact current-main commits and workflow evidence. Keep lifecycle/approval statuses unchanged unless approval evidence exists.
 4. Run the full documentation validator and application suite after any documentation/workflow change.
 
@@ -127,3 +126,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v1.2):** Records successful exact-head verification of PR #16's Node.js 24 artifact-upload upgrade: 314 Application CI tests, 23 documentation validator tests, and 84 PostgreSQL 18.7 PoC tests passed; the machine-readable evidence artifact uploaded successfully. The change remains on the maintenance branch until merge. No production capability or ADR status changes.
+
+
+**Revision Note (v1.3):** Refreshes the repository snapshot to post-maintenance main commit `18e12d8f8bd5fc5fc14c179fda3ff483bb94b8b9`, records PR #16 as merged, and records successful post-merge Application CI (314 tests), Documentation Validation (23 validator tests), and PostgreSQL 18.7 PoC (84 tests) with uploaded artifact `16545997797`. Confirms the v7.0.2 upload action runs on Node.js 24 with no Node.js 20 deprecation warning. No production capability or ADR status changes.
