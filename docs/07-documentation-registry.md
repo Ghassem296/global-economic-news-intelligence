@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 15.5
+**Version:** 15.6
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-11  
@@ -169,7 +169,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.10 | Draft — Under Architecture Review | Published | Project Owner | 2026-12-02 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.39 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-12-02 | Pending Project Owner approval |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.46 | Proposed — Readiness assessment; not an architectural approval | Published on readiness branch; snapshot references main | Project Owner | 2026-12-11 | No architectural approval implied |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.47 | Proposed — Readiness assessment; not an architectural approval | Published on readiness branch; snapshot references main | Project Owner | 2026-12-11 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.7 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published | Project Owner | 2026-11-29 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -179,10 +179,10 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 15.5 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-12-11 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 15.6 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-12-11 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.31 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.53 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-02 | Pending documentation review |
-| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 1.4 | Reference — current-state audit; no approval implied | Published | Project Owner | 2026-12-11 | No approval implied |
+| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 1.5 | Reference — current-state audit; no approval implied | Published | Project Owner | 2026-12-11 | No approval implied |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
 | N/A | Repository README / Project Entry Point | `README.md` | N/A | Entry-point document | Published | Not stated in file metadata | Not stated | Not applicable |
 
@@ -413,9 +413,9 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-11  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`
+**Baseline Commit Inspected:** `a5cfe115b43ea2f3079dd43c8787977efded6f4b`
 
-This repository-only snapshot reflects the published `main` branch at exact commit `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`, inspected on 2026-12-11; the local Working Tree and external infrastructure were not inspected. Exact-main post-merge GitHub Actions verification: Application CI run `48829710925` passed Ruff, mypy, locked dependency checks, and 314 tests on Python 3.15.2; PostgreSQL persistence PoC run `48829710917` passed 84 tests in 11.773 seconds against PostgreSQL 18.7 in a disposable environment; Documentation Validation run `48829710956` passed 23 validator tests and repository-wide checks. The PostgreSQL image was pinned by digest `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`. The PostgreSQL workflow uploaded artifact `16545997797` with SHA-256 `6c9670b7b4c9bfb0a6ccc2d8a836a0b1a9c6ae842370141ef2d629df866d7da0`. These are exact-main development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. The application suite and PoC logs include expected negative-path database constraint/authorization/locking failures exercised by tests; all three workflows concluded successfully. PR #13 was closed as superseded after comparison confirmed that main already contains the rights verifier and migrations 012/013, plus later shared-object lifecycle logic and expanded tests. PR #16 merged the verified Node.js 24 `actions/upload-artifact` v7.0.2 commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9`; the post-merge workflow logs contain no Node.js 20 deprecation warning. The repository still has no production source acquisition, production persistence adapters/migrations, production object-store deletion/recovery system, provider-backed LLM execution, end-to-end report workflow, publication/delivery clients, approved workload profile, or open-source license. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` records the detailed findings and ordered execution plan; v1.4 is published on main.
+This repository-only snapshot reflects the published `main` branch at exact commit `a5cfe115b43ea2f3079dd43c8787977efded6f4b`, inspected on 2026-12-11; the local Working Tree and external infrastructure were not inspected. Exact-main GitHub Actions verification: Application CI run `48839704109` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC run `48839697389` succeeded; Documentation Validation run `48839701638` succeeded. No test counts are inferred for these reruns. These are exact-main development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. The repository still has no production source acquisition, production persistence adapters/migrations, production object-store deletion/recovery system, provider-backed LLM execution, end-to-end report workflow, publication/delivery clients, approved workload profile, or open-source license. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` records the detailed findings and ordered execution plan; v1.5 is published on main.
 
 All twenty individual ADRs remain Proposed; none is recorded as Accepted. Publication, passing CI, and PoC evidence do not constitute formal architecture approval, legal permission, production readiness, or operational acceptance.
 
@@ -1022,3 +1022,5 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v15.5):** Synchronizes the controlled inventory with GENI-READY-016 v5.46 and GENI-AUDIT-018 v1.4 after the exact-main documentation/evidence refresh on `f02d871d113bedc5ac10d4e738fcc8b9d226e82a`. No lifecycle approval, ADR acceptance, production qualification, or capability activation is implied.
+
+**Revision Note (v15.6):** Synchronizes the controlled inventory with GENI-READY-016 v5.47 and GENI-AUDIT-018 v1.5 and refreshes the repository snapshot to exact `main` commit `a5cfe115b43ea2f3079dd43c8787977efded6f4b`. The three exact-commit workflows succeeded; no test count is inferred. No ADR acceptance, production qualification, or capability activation is implied.
