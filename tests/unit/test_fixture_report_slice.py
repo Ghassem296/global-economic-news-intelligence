@@ -6,7 +6,6 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
-
 from tools.fixture_report_slice import (
     AnalysisFixture,
     AssessmentType,
