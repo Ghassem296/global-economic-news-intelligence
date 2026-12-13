@@ -3,7 +3,7 @@
 
 **Document ID:** GENI-PLAN-004
 
-**Version:** 1.46
+**Version:** 1.47
 **Status:** Draft — Under Architecture Review
 **Last Updated:** 2026-12-13
 **Project:** Global Economic News Intelligence  
@@ -233,6 +233,7 @@ global-economic-news-intelligence/
 │   ├── 16-implementation-readiness-and-release-gates.md
 │   ├── 17-executable-foundation-and-domain-lifecycle-contracts.md
 │   ├── 18-current-state-audit-and-execution-plan.md
+│   ├── 19-gate-a-owner-decision-packet.md
 │   │
 │   ├── adr/
 │   │   ├── README.md
@@ -1887,3 +1888,6 @@ Exit criteria require executable tests and operational evidence, not document pr
 
 
 **Revision Note (v1.46):** Records application-level decision services with authorization preflight/transaction-bound recheck and atomic idempotency for EventMatch decisions, ArticleEventLink activation/deactivation, and pairwise duplicate decisions. Integration coverage verifies authorization revocation, exact idempotent replay, key-reuse conflicts, and stale decision/version rejection. Application CI passed 328 tests, Documentation Validation passed 23 tests, and PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests in 15.533 seconds on code snapshot `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` (runs `49107076619`, `49107076544`, `49107076522`; artifact `16673471749`, SHA-256 `f589da9204b0d30f57759e5e6bd9df8455310f5b62dec32c9e9c06a64a54ca92`). Candidate evaluation and source-rights verification remain incomplete at the application layer; the PoC still uses synthetic inputs and does not qualify production operation.
+
+
+**Revision Note (v1.47):** Adds GENI-GATE-019 to the proposed documentation project-structure inventory. The packet is a draft owner decision aid only; this roadmap change does not approve its recommendations or authorize implementation beyond existing gates.
