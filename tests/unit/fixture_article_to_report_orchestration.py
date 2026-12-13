@@ -16,6 +16,7 @@ from fixture_report_slice import (
     ReportVersionFixture,
     build_fixture_report,
 )
+
 from global_economic_news_intelligence.application.article_revision_commands import (
     PersistArticleRevisionCommand,
 )
