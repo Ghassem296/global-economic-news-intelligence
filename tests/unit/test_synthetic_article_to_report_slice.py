@@ -32,6 +32,7 @@ from test_article_revision_service import (
 from global_economic_news_intelligence.application.article_revision_commands import (
     PersistArticleRevisionCommand,
 )
+from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 from global_economic_news_intelligence.domain.article_revision_contracts import (
     SourceArticleIdentity,
 )
@@ -288,6 +289,48 @@ def test_synthetic_article_to_report_rolls_back_every_write_on_child_failure(sta
     assert articles.items == {}
     assert revisions.current == {}
     assert idempotency.entries == {}
+    assert store.evidence == {}
+    assert store.analyses == {}
+    assert store.reports == {}
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [FixtureAuthorizationDecision.DENY, FixtureAuthorizationDecision.REQUIRES_REVIEW],
+)
+def test_synthetic_authorization_denial_and_review_required_fail_closed(decision) -> None:
+    authorization = FixtureAuthorizationAdapter(decision)
+    service, dependencies = build_service(authorization=authorization)
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic authorization gate"),
+            source_id="fixture-source-auth",
+            source_article_identity=SourceArticleIdentity(
+                "fixture:auth:article-1", "fixture-source-identity-v1"
+            ),
+            original_url="https://fixture.invalid/auth/1",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+
+    with pytest.raises(GeniError) as exc:
+        orchestrator.execute(
+            command,
+            evidence=evidence,
+            analyses=analyses,
+            report_request_factory=request,
+        )
+
+    assert exc.value.code is ErrorCode.AUTHORIZATION_DENIED
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert factory.items == []
     assert store.evidence == {}
     assert store.analyses == {}
     assert store.reports == {}
