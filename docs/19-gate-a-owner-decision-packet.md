@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GATE-019  
-**Version:** 1.1  
-**Status:** Draft — For Project Owner Decision; no implementation authority  
+**Version:** 1.2  
+**Status:** Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only  
 **Owner:** Project Owner  
 **Prepared:** 2026-12-13  
-**Repository baseline:** `main` at `7e9014fddadfd6d9d5b3b7d902d3d50e7398483d`  
+**Repository baseline:** `main` at `a071fda684cbed16398dea4ca93ad38b4de03057`  
 **Governing implementation contract:** GENI-IMPL-015 v4.43  
 **Related governance:** GENI-SEC-008 v1.10; GENI-ADR-002, 005, 008, 011, 013, 016, 019 and 020 (all remain independently governed)
 
@@ -18,7 +18,7 @@ This packet converts the remaining Gate A blockers into a small, reviewable set 
 
 The Project Owner previously approved GENI-IMPL-015 for bounded synthetic first-slice implementation only. This packet seeks separate, explicit decisions on the seven detailed boundaries below; the prior approval must not be read as approval of D1–D7 or of any production capability. The packet proposes how to finish the minimum field-level contracts needed for an application-level, synthetic ArticleRevision-to-Report vertical slice without silently deciding unrelated production policies.
 
-No item in this packet changes an ADR from Proposed. No implementation may rely on a recommendation below until the Project Owner records the required decision and the governing ADR, rights, privacy, security, and release gates are independently satisfied.
+No item in this packet changes an ADR from Proposed. The Project Owner's explicit instruction in this conversation on 2026-12-13 to approve all contracts is recorded below as acceptance of D1–D7 exactly within the bounded synthetic scope recommended here. This approval authorizes implementation of the synthetic fixture tranche only; governing ADR, rights, privacy, security, and release gates remain independently binding.
 
 ## 2. Verified baseline
 
@@ -154,15 +154,15 @@ Each requires its own owner decision, qualified review where applicable, impleme
 
 | Decision | Owner response | Date | Evidence/reference |
 |---|---|---|---|
-| D1 — Minimum vertical-slice boundary | Pending | — | — |
-| D2 — Fixture-only identity semantics | Pending | — | — |
-| D3 — Query-minimizing first slice | Pending | — | — |
-| D4 — Fixture authorization boundary | Pending | — | — |
-| D5 — Synthetic-only content/privacy boundary | Pending | — | — |
-| D6 — Deterministic analysis/internal report fixtures | Pending | — | — |
-| D7 — Defer production representation/infrastructure | Pending | — | — |
+| D1 — Minimum vertical-slice boundary | **Accepted** — §3.1 only; §3.2 exclusions remain disabled | 2026-12-13 | Project Owner instruction in ChatGPT conversation: “قرداد ها را همه را تایید کن و لوامه بده” |
+| D2 — Fixture-only identity semantics | **Accepted** — deterministic opaque IDs and fixture-scoped identity only | 2026-12-13 | Same explicit Project Owner instruction; bounded to recommendation above |
+| D3 — Query-minimizing first slice | **Accepted** — exact-ID reads; defer unused list/search DTOs | 2026-12-13 | Same explicit Project Owner instruction; bounded to recommendation above |
+| D4 — Fixture authorization boundary | **Accepted** — test-only ALLOW/DENY/REQUIRES_REVIEW adapter; no production grants | 2026-12-13 | Same explicit Project Owner instruction; bounded to recommendation above |
+| D5 — Synthetic-only content/privacy boundary | **Accepted** — synthetic text/evidence only; no real source or personal data | 2026-12-13 | Same explicit Project Owner instruction; bounded to recommendation above |
+| D6 — Deterministic analysis/internal report fixtures | **Accepted** — deterministic fixture analysis and internal-only report; no publication | 2026-12-13 | Same explicit Project Owner instruction; bounded to recommendation above |
+| D7 — Defer production representation/infrastructure | **Accepted** — logical fixture DTOs only; production technology decisions deferred | 2026-12-13 | Same explicit Project Owner instruction; bounded to recommendation above |
 
-**No approval is implied by publication of this packet.**
+**Approval boundary:** D1–D7 are accepted only for the synthetic fixture tranche described in §3.1. This is not acceptance of any of the twenty Proposed ADRs, source-content licenses, personal-data processing, provider egress, production identity/grants, production infrastructure, economic assessment methodology, human review, publication, delivery, or deployment.
 
 ---
 
@@ -170,3 +170,6 @@ Each requires its own owner decision, qualified review where applicable, impleme
 
 
 **Revision Note (v1.1):** Refreshes the inspected repository baseline to `d78b7dd17633aa4b4286b58fe76aecaa5fec2990`, records the completed CI runs on that exact commit, and clarifies that the prior bounded-synthetic approval for GENI-IMPL-015 does not approve the separate D1–D7 recommendations. All seven decision records remain Pending; no new implementation, ADR, rights, privacy, security, production, or publication authority is granted.
+
+
+**Revision Note (v1.2):** Records the Project Owner's explicit instruction dated 2026-12-13 to approve all contracts as acceptance of D1–D7 within the exact bounded synthetic recommendations in this packet. Corrects the inspected repository baseline to `a071fda684cbed16398dea4ca93ad38b4de03057`. Production, legal, privacy, security, ADR, and publication decisions remain outside this approval. This decision record authorizes only the synthetic fixture implementation tranche.
