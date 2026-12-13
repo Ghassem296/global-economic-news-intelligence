@@ -32,6 +32,7 @@ from test_article_revision_service import (
     FakeArticleRevisionRepository,
     FakeContentRights,
     FakeIdempotency,
+    FakeUnitOfWork,
     FakeUnitOfWorkFactory,
     build_service,
     make_metadata,
@@ -516,6 +517,59 @@ def test_synthetic_orchestration_rolls_back_unclosed_evidence_provenance() -> No
     assert len(factory.items) == 1
     assert factory.items[0].rolled_back
     assert not factory.items[0].committed
+    articles = dependencies["articles"]
+    revisions = dependencies["revisions"]
+    idempotency = dependencies["idempotency"]
+    assert isinstance(articles, FakeArticleRepository)
+    assert isinstance(revisions, FakeArticleRevisionRepository)
+    assert isinstance(idempotency, FakeIdempotency)
+    assert articles.items == {}
+    assert revisions.current == {}
+    assert idempotency.entries == {}
+    assert store.evidence == {}
+    assert store.analyses == {}
+    assert store.reports == {}
+
+
+def test_synthetic_article_to_report_rolls_back_all_writes_when_commit_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_commit(_self: FakeUnitOfWork):
+        raise RuntimeError("injected commit failure")
+
+    monkeypatch.setattr(FakeUnitOfWork, "commit", fail_commit)
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic commit-failure rollback input"),
+            source_id="fixture-source-commit-failure",
+            source_article_identity=SourceArticleIdentity(
+                "fixture:commit-failure:article-1", "fixture-source-identity-v1"
+            ),
+            original_url="https://fixture.invalid/commit-failure/1",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="injected commit failure"):
+        orchestrator.execute(
+            command,
+            evidence=evidence,
+            analyses=analyses,
+            report_request_factory=request,
+        )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 1
+    assert not factory.items[0].committed
+    assert factory.items[0].rolled_back
     articles = dependencies["articles"]
     revisions = dependencies["revisions"]
     idempotency = dependencies["idempotency"]
