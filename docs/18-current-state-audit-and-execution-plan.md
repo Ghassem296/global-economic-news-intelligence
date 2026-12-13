@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.7  
+**Version:** 2.8  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main commit:** `048dbe800fc41d4ec86c642b0c6c02ff77788ec9`  
+**Audited exact-main commit:** `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,19 +18,19 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The current `main` commit `048dbe800fc41d4ec86c642b0c6c02ff77788ec9` has successful exact-commit Application CI (`49106496503`), Documentation Validation (`49106496517`), and PostgreSQL persistence PoC (`49106496487`). Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 validator tests; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests with no failures or errors. The PoC persists ArticleRevision, fixture-only Evidence/Analysis/Report aggregates, EventMatch candidate/decision history and gated Article/Event link lifecycle, and pairwise duplicate candidate/decision history. New failure-injection tests prove caller-owned UnitOfWork rollback removes partial EventMatch and duplicate writes after database constraint violations. All candidate scores and decisions are synthetic supplied fixtures; no matching algorithm, clustering, production adapter, or application-level orchestration is implied.
+The current `main` commit `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` has successful exact-commit Application CI (`49107076619`), Documentation Validation (`49107076544`), and PostgreSQL persistence PoC (`49107076522`). Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 validator tests; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests with no failures or errors. The PoC persists ArticleRevision, fixture-only Evidence/Analysis/Report aggregates, EventMatch candidate/decision history and gated Article/Event link lifecycle, and pairwise duplicate candidate/decision history. Application-level EventMatchDecisionService and DuplicateDecisionService add authorization preflight, transaction-bound rechecks, and same-transaction idempotency for decision/link writes. Integration tests verify authorization revocation, exact replay, key-reuse conflict, stale decision/version rejection, and append-only history. Candidate scores and decisions remain synthetic; case/candidate creation and evaluation still lack rights-aware application services. No matching algorithm, clustering, production adapter, or complete application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main code/test snapshot is `048dbe800fc41d4ec86c642b0c6c02ff77788ec9` (2026-12-13). It includes PoC-only EventMatch/duplicate-decision, Evidence/Analysis/Report repositories and lifecycle integration coverage, plus database-failure rollback tests for EventMatch and duplicate writes; no production adapters were added. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49106496503`), Documentation Validation (`49106496517`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49106496487`).
+Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main code/test snapshot is `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` (2026-12-13). It includes PoC-only EventMatch/duplicate-decision, Evidence/Analysis/Report repositories and lifecycle integration coverage, plus application-level authorized/idempotent decision services; no production adapters were added. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49107076619`), Documentation Validation (`49107076544`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49107076522`).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 49106496503 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 49106496487 | Success | 88 tests passed; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16672718109`, SHA-256 `0caff3d6776bccb720793312c191af98c9f378ce202486d91eb0ef4fe29752c7`. |
-| Documentation Validation | 49106496517 | Success | 23 validator tests and repository-wide document validation completed successfully. |
+| Application CI | 49107076619 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 49107076522 | Success | 88 tests passed in 15.533 seconds; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16673471749`, SHA-256 `f589da9204b0d30f57759e5e6bd9df8455310f5b62dec32c9e9c06a64a54ca92`. |
+| Documentation Validation | 49107076544 | Success | 23 validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -97,7 +97,7 @@ These absences must remain visible in CLI capability reporting, docs, and runtim
 
 ### Track C — Build the first safe vertical slice
 
-1. GENI-IMPL-015 v4.42 is approved for the bounded synthetic first-slice scope. Complete the remaining field-level DTO/query schemas and authorization grants/policy-administration contracts before their corresponding operations are implemented.
+1. GENI-IMPL-015 v4.43 is approved for the bounded synthetic first-slice scope. Complete the remaining field-level DTO/query schemas and authorization grants/policy-administration contracts before their corresponding operations are implemented.
 2. Implement only against synthetic or explicitly authorized fixtures.
 3. Promote the bounded PoC proof into application-level orchestration only after remaining DTO/query schemas, authorization grants/policy-administration, and approved matching/duplicate evaluation policy are completed. Preserve transaction, idempotency, provenance, uncertainty, and fail-closed rights boundaries; keep the PoC adapters out of the production package.
 4. Add integration tests for duplicate identity races, append-only revision behavior, event/evidence/report aggregate atomicity, authorization/rights revocation races, rollback, and recovery.
@@ -163,3 +163,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.7):** Refreshes exact-main verification to `048dbe800fc41d4ec86c642b0c6c02ff77788ec9`. Records successful Application CI (`49106496503`, 328 tests), Documentation Validation (`49106496517`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49106496487`, 88 tests; artifact `16672718109`). Adds failure-injection evidence that EventMatch and duplicate candidate/decision writes roll back atomically within caller-owned UnitOfWork transactions. All evaluation inputs remain synthetic; no production adapter, matching algorithm, application-level orchestration, ADR acceptance, or production capability activation is implied.
+
+
+**Revision Note (v2.8):** Refreshes exact-main verification to `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`. Records successful Application CI (`49107076619`, 328 tests), Documentation Validation (`49107076544`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49107076522`, 88 tests in 15.533 seconds; artifact `16673471749`, SHA-256 `f589da9204b0d30f57759e5e6bd9df8455310f5b62dec32c9e9c06a64a54ca92`). Adds application-level authorized/idempotent decision services for EventMatch decisions, ArticleEventLink activation/deactivation, and duplicate decisions. The PoC verifies authorization revocation, exact replay, idempotency key conflict, stale version/predecessor rejection, and append-only records. Candidate creation/evaluation remains PoC-only and synthetic; no production adapter, matching algorithm, rights-aware evaluation service, complete application orchestration, ADR acceptance, or production capability activation is implied.

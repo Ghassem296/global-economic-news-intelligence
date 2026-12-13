@@ -3,7 +3,7 @@
 
 **Document ID:** GENI-PLAN-004
 
-**Version:** 1.45
+**Version:** 1.46
 **Status:** Draft — Under Architecture Review
 **Last Updated:** 2026-12-13
 **Project:** Global Economic News Intelligence  
@@ -653,7 +653,7 @@ Implement the narrow workflow defined by Document 16 §9:
 - Create an immutable Report version with its complete provenance links.
 - Stop after creating the immutable Report version. Do not create an authoritative PublicationDecision or evaluate publication eligibility.
 
-The current exact-main evidence is a bounded synthetic persistence milestone: ArticleRevisionService persists Article/ArticleRevision; PoC-only repositories persist EventMatch cases/candidate evaluations/linear decisions and gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate/linear DuplicateDecision history, Evidence/locations, Analysis/inputs/evidence links, and Report plus event/article/analysis/evidence/provenance links. Candidate scores and decisions are explicit synthetic fixtures; no matching algorithm or duplicate classifier is implemented. The report composer remains test support, Event records are pre-seeded fixture data, and aggregate operations use separate UnitOfWork transactions rather than one end-to-end application transaction. Application-level orchestration, production adapters, and production qualification remain open. The slice remains a persistence proof, not a production news-acquisition or intelligence-quality claim.
+The current exact-main evidence is a bounded synthetic persistence milestone: ArticleRevisionService persists Article/ArticleRevision; PoC-only repositories persist EventMatch cases/candidate evaluations/linear decisions and gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate/linear DuplicateDecision history, Evidence/locations, Analysis/inputs/evidence links, and Report plus event/article/analysis/evidence/provenance links. Application-level EventMatchDecisionService and DuplicateDecisionService now wrap decision/link writes with authorization preflight, transaction-bound rechecks, and same-transaction idempotency. Candidate scores and decisions are explicit synthetic fixtures; no matching algorithm or duplicate classifier is implemented. EventMatch case creation/candidate evaluation and DuplicateCandidate evaluation still lack rights-aware application services. The report composer remains test support, Event records are pre-seeded fixture data, and aggregate operations use separate UnitOfWork transactions rather than one end-to-end application transaction. Full application orchestration, production adapters, and production qualification remain open. The slice remains a persistence proof, not a production news-acquisition or intelligence-quality claim.
 
 ### Provider-independent LLM boundary tasks
 
@@ -1860,7 +1860,7 @@ Exit criteria require executable tests and operational evidence, not document pr
 **End of Document**
 
 **Document ID:** GENI-PLAN-004
-**Version:** 1.45
+**Version:** 1.46
 **Status:** Draft — Under Architecture Review
 
 
@@ -1884,3 +1884,6 @@ Exit criteria require executable tests and operational evidence, not document pr
 
 
 **Revision Note (v1.45):** Extends the synthetic PostgreSQL PoC with EventMatch case/candidate/decision persistence, expected-version-gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate and linear DuplicateDecision history, and append-only database guards. The new integration test verifies stale decision/version rejection and immutable decision/evaluation records. Application CI passed 328 tests, Documentation Validation passed 23 tests, and PostgreSQL 18.7 / Python 3.15 PoC passed 87 tests in 19.413 seconds on code snapshot `8768855b5f130b392fbd60dc5e65caabe298383c` (runs `49105833571`, `49105833634`, `49105833619`; artifact `16672369178`, SHA-256 `110776488bbc644970e0396c04f211bf807f55df144707e30405213e489b03c1`). This is still PoC-only and uses explicit synthetic candidate scores/decisions; it does not implement automatic matching, duplicate clustering, application orchestration, or production qualification.
+
+
+**Revision Note (v1.46):** Records application-level decision services with authorization preflight/transaction-bound recheck and atomic idempotency for EventMatch decisions, ArticleEventLink activation/deactivation, and pairwise duplicate decisions. Integration coverage verifies authorization revocation, exact idempotent replay, key-reuse conflicts, and stale decision/version rejection. Application CI passed 328 tests, Documentation Validation passed 23 tests, and PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests in 15.533 seconds on code snapshot `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` (runs `49107076619`, `49107076544`, `49107076522`; artifact `16673471749`, SHA-256 `f589da9204b0d30f57759e5e6bd9df8455310f5b62dec32c9e9c06a64a54ca92`). Candidate evaluation and source-rights verification remain incomplete at the application layer; the PoC still uses synthetic inputs and does not qualify production operation.

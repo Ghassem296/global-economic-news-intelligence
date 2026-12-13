@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.42  
+**Version:** 4.43  
 **Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13
@@ -1478,7 +1478,7 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 ---
 
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.42  
+**Version:** 4.43  
 **Status:** Proposed — Pending Project Owner Approval  
 **Last Updated:** 2026-11-28
 
@@ -1618,3 +1618,6 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 
 
 **Revision Note (v4.42):** Adds PoC-only PostgreSQL persistence for EventMatchCase, candidate evaluations, immutable EventMatchDecision supersession, gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate records, and linear DuplicateDecision history. Activation requires the current effective MATCH decision and expected case version; deactivation requires the effective non-MATCH successor; stale case versions and stale decision predecessors are rejected. Candidate evaluations and decisions, ArticleEventLinks, duplicate candidates, and duplicate decisions are append-only in the disposable PoC. The integration suite verifies event-link lifecycle, pairwise duplicate decision history, stale-write rejection, and append-only database guards. No matching algorithm, automatic duplicate classifier, transitive grouping, Event creation, production adapter, source ingestion, or production capability is enabled; all values are synthetic fixture inputs.
+
+
+**Revision Note (v4.43):** Adds application-layer `EventMatchDecisionService` and `DuplicateDecisionService` for decision writes and ArticleEventLink activation/deactivation. These services perform authorization preflight and transaction-bound rechecks, claim and complete generic idempotency records in the same UnitOfWork as the decision mutation, replay identical completed requests, and reject same-key/different-payload reuse. The PostgreSQL PoC integration test verifies authorization revocation between checks, exact replay, key-reuse conflict, stale decision predecessor rejection, stale case-version rejection, and append-only decision/link history. EventMatch case creation/candidate evaluation and DuplicateCandidate evaluation remain PoC repository operations without production rights-aware application services; no matching algorithm, automatic duplicate classifier, transitive grouping, production source acquisition, or production adapter is enabled.
