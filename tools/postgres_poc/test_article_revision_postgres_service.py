@@ -15,12 +15,6 @@ from time import monotonic, sleep
 from typing import Any
 
 import psycopg
-from evidence_analysis_report_postgres_adapters import (
-    EvidenceAppendFixture,
-    PostgreSQLAnalysisRepository,
-    PostgreSQLEvidenceRepository,
-    PostgreSQLReportRepository,
-)
 from article_revision_postgres_adapters import (
     PostgreSQLArticleRepository,
     PostgreSQLArticleRevisionRepository,
@@ -29,6 +23,12 @@ from article_revision_postgres_adapters import (
     UUIDArticleIdGenerator,
 )
 from content_rights_postgres_adapter import PostgreSQLContentRightsVerifier
+from evidence_analysis_report_postgres_adapters import (
+    EvidenceAppendFixture,
+    PostgreSQLAnalysisRepository,
+    PostgreSQLEvidenceRepository,
+    PostgreSQLReportRepository,
+)
 from postgres_poc_uow import PostgreSQLUnitOfWorkFactory
 from psycopg import sql
 
