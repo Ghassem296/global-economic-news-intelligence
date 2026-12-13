@@ -576,6 +576,157 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             raise
         self.assertEqual(counts, (1, 1, 3, 6, 3, 1, 1, 1, 3, 3, 1))
 
+    def test_event_match_and_duplicate_writes_rollback_on_constraint_failure(self) -> None:
+        article_a = self.service.execute(
+            PersistArticleRevisionCommand(
+                make_metadata(key="atomic-decision-article-a"),
+                make_revision("Synthetic article A for decision rollback"),
+            )
+        )
+        article_b = self.service.execute(
+            PersistArticleRevisionCommand(
+                make_metadata(key="atomic-decision-article-b"),
+                replace(
+                    make_revision("Synthetic article B for decision rollback"),
+                    source_article_identity=SourceArticleIdentity(
+                        "publisher:article-124",
+                        "identity-v1",
+                        "https://example.test/articles/124",
+                    ),
+                    original_url="https://example.test/articles/124",
+                    external_id="article-124",
+                ),
+            )
+        )
+        event_id = str(uuid.uuid4())
+        event_uow = self.factory.begin()
+        try:
+            event_uow.connection.execute(
+                "INSERT INTO events (event_id) VALUES (%s)",
+                (uuid.UUID(event_id),),
+            )
+            event_uow.commit()
+        except BaseException:
+            event_uow.rollback()
+            raise
+
+        event_repository = PostgreSQLEventMatchRepository()
+        match_uow = self.factory.begin()
+        try:
+            case_id = event_repository.create_case(
+                CreateEventMatchCase(
+                    article_revision_id=article_a.revision_id,
+                    development_key="synthetic-atomic-decision-case",
+                    scope_description="Synthetic decision rollback fixture",
+                    metadata={"fixture_only": True},
+                ),
+                match_uow,
+            )
+            event_repository.evaluate_candidate(
+                EvaluateEventMatchCandidate(
+                    case_id=case_id,
+                    candidate_event_id=event_id,
+                    matching_method="fixture-policy",
+                    matching_policy_version="fixture-match-v1",
+                    candidate_input_fingerprint="d" * 64,
+                    lexical_similarity=Decimal("0.80"),
+                    semantic_similarity=Decimal("0.75"),
+                    entity_overlap_score=Decimal("0.70"),
+                    temporal_compatibility_score=Decimal("0.90"),
+                    geographic_compatibility_score=None,
+                    overall_score=Decimal("0.79"),
+                    evaluation_reason="Synthetic candidate evaluation.",
+                ),
+                match_uow,
+            )
+            with self.assertRaises(psycopg.errors.ForeignKeyViolation):
+                event_repository.append_decision(
+                    AppendEventMatchDecision(
+                        case_id=case_id,
+                        outcome=EventMatchOutcome.MATCH,
+                        selected_candidate_id=str(uuid.uuid4()),
+                        proposed_event_reference=None,
+                        decision_method="fixture-review",
+                        decision_confidence=Decimal("0.80"),
+                        decision_rationale="Synthetic invalid selected-candidate reference.",
+                        matching_policy_version="fixture-match-v1",
+                    ),
+                    match_uow,
+                )
+        finally:
+            match_uow.rollback()
+
+        verification_uow = self.factory.begin()
+        try:
+            counts = verification_uow.connection.execute(
+                """
+                SELECT
+                    (SELECT count(*) FROM decision_cases),
+                    (SELECT count(*) FROM event_match_candidate_evaluations),
+                    (SELECT count(*) FROM decision_records),
+                    (SELECT count(*) FROM event_match_decisions)
+                """
+            ).fetchone()
+            self.assertEqual(counts, (0, 0, 0, 0))
+        finally:
+            verification_uow.rollback()
+
+        duplicate_repository = PostgreSQLDuplicateRepository()
+        duplicate_uow = self.factory.begin()
+        try:
+            duplicate_candidate_id = duplicate_repository.append_candidate(
+                AppendDuplicateCandidate(
+                    article_id_a=article_a.article_id,
+                    article_revision_id_a=article_a.revision_id,
+                    article_id_b=article_b.article_id,
+                    article_revision_id_b=article_b.revision_id,
+                    similarity_score=Decimal("0.82"),
+                    matching_method="fixture-pairwise",
+                    matching_policy_version="fixture-duplicate-v1",
+                    input_fingerprint="e" * 64,
+                    evaluated_at=NOW,
+                    actor_reference="fixture:reviewer",
+                    authorization_reference="fixture:authorization",
+                    metadata={"fixture_only": True},
+                ),
+                duplicate_uow,
+            )
+            duplicate_repository.append_decision(
+                AppendDuplicateDecision(
+                    duplicate_candidate_id=duplicate_candidate_id,
+                    outcome=DuplicateDecisionOutcome.REVIEW_REQUIRED,
+                    decision_reason="Synthetic pair requires review.",
+                    decision_method="fixture-review",
+                    decision_policy_version="fixture-duplicate-v1",
+                    decision_confidence=None,
+                    actor_reference="fixture:reviewer",
+                    authorization_reference="fixture:authorization",
+                    decided_at=NOW,
+                ),
+                duplicate_uow,
+            )
+            with self.assertRaises(psycopg.errors.ForeignKeyViolation):
+                duplicate_uow.connection.execute(
+                    "INSERT INTO duplicate_candidate_states (candidate_id) VALUES (%s)",
+                    (uuid.uuid4(),),
+                )
+        finally:
+            duplicate_uow.rollback()
+
+        verification_uow = self.factory.begin()
+        try:
+            counts = verification_uow.connection.execute(
+                """
+                SELECT
+                    (SELECT count(*) FROM duplicate_candidates),
+                    (SELECT count(*) FROM duplicate_candidate_states),
+                    (SELECT count(*) FROM duplicate_decisions)
+                """
+            ).fetchone()
+            self.assertEqual(counts, (0, 0, 0))
+        finally:
+            verification_uow.rollback()
+
     def test_event_match_and_duplicate_decisions_preserve_linear_history(self) -> None:
         article_a = self.service.execute(
             PersistArticleRevisionCommand(
