@@ -39,10 +39,10 @@ from test_article_revision_service import (
 from global_economic_news_intelligence.application.article_revision_commands import (
     PersistArticleRevisionCommand,
 )
-from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 from global_economic_news_intelligence.domain.article_revision_contracts import (
     SourceArticleIdentity,
 )
+from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 
 
 def test_synthetic_article_revision_flows_into_evidence_analysis_and_report() -> None:
