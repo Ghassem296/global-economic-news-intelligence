@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import sys
 import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +25,18 @@ from article_revision_postgres_adapters import (
 from content_rights_postgres_adapter import PostgreSQLContentRightsVerifier
 from postgres_poc_uow import PostgreSQLUnitOfWorkFactory
 from psycopg import sql
+
+# Reuse the synthetic report composer only inside this isolated PoC test process.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "unit"))
+from fixture_report_slice import (  # noqa: E402
+    AnalysisFixture,
+    AssessmentType,
+    EvidenceFixture,
+    EvidenceUsage,
+    EvidenceUse,
+    ReportRequest,
+    build_fixture_report,
+)
 from retained_content_lifecycle_postgres_adapter import (
     PostgreSQLRetainedContentLifecycleRepository,
 )
@@ -275,6 +289,93 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         revision = self.revisions.get_by_id(first.revision_id)
         self.assertIsNotNone(revision)
         self.assertEqual(revision.payload, make_revision())
+
+    def test_postgres_article_revision_composes_synthetic_report(self) -> None:
+        persisted = self.service.execute(
+            PersistArticleRevisionCommand(
+                make_metadata(key="postgres-report-slice"),
+                make_revision("Synthetic central-bank policy announcement"),
+            )
+        )
+        evidence = (
+            EvidenceFixture(
+                evidence_id="fixture-evidence-postgres-1",
+                source_reference="synthetic://fixture/postgres-report-slice",
+                origin="SYNTHETIC_FIXTURE",
+                rights_assessment_reference="fixture-rights:allow-test-only",
+            ),
+        )
+        analyses = tuple(
+            AnalysisFixture(
+                analysis_id=f"fixture-analysis-{kind.value.lower()}",
+                event_id="fixture-event-postgres-1",
+                analysis_type=kind,
+                version="fixture-analysis-version-1",
+                content=(
+                    f"Supplied synthetic assessment for {kind.value}; "
+                    "no real-world conclusion is asserted."
+                ),
+                structured_output_json=json.dumps(
+                    {
+                        "fixture_only": True,
+                        "uncertainty": "not_established",
+                        "assessment_type": kind.value,
+                    },
+                    sort_keys=True,
+                ),
+                schema_version="fixture-analysis-schema-v1",
+                methodology_version="fixture-methodology-v1",
+                confidence=None,
+                evidence_uses=(
+                    EvidenceUse(
+                        "fixture-evidence-postgres-1",
+                        EvidenceUsage.CONTEXT,
+                    ),
+                ),
+                article_revision_ids=(persisted.revision_id,),
+            )
+            for kind in AssessmentType
+        )
+        report = build_fixture_report(
+            ReportRequest(
+                report_id="fixture-report-postgres-1",
+                version="fixture-report-version-1",
+                report_type="SYNTHETIC_EVENT_REPORT",
+                report_scope="event:fixture-event-postgres-1",
+                title="Synthetic PostgreSQL-backed event report",
+                language="en",
+                template_version="fixture-report-template-v1",
+                generated_at=NOW,
+                event_ids=("fixture-event-postgres-1",),
+                article_revision_ids=(persisted.revision_id,),
+                analyses=analyses,
+                evidence=evidence,
+            )
+        )
+        manifest = json.loads(report.content_manifest_json)
+
+        self.assertTrue(persisted.created)
+        self.assertEqual(self._counts(), (1, 1, 1))
+        self.assertEqual(report.article_revision_ids, (persisted.revision_id,))
+        self.assertEqual(
+            manifest["report_article_links"],
+            [
+                {
+                    "article_revision_id": persisted.revision_id,
+                    "reference_type": "INPUT",
+                }
+            ],
+        )
+        self.assertEqual(len(manifest["report_analysis_links"]), len(AssessmentType))
+        self.assertEqual(len(manifest["report_evidence_links"]), len(AssessmentType))
+        self.assertTrue(
+            all(
+                persisted.revision_id in block["article_revision_references"]
+                for section in manifest["sections"]
+                for block in section["blocks"]
+            )
+        )
+        self.assertTrue(manifest["publication_boundary"].startswith("Fixture report only;"))
 
     def test_existing_article_append_advances_aggregate_and_revision_numbers(self) -> None:
         first = self.service.execute(
