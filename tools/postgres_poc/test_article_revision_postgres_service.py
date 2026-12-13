@@ -476,6 +476,35 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         )
         self.assertTrue(manifest["publication_boundary"].startswith("Fixture report only;"))
 
+        immutable_mutations = (
+            (
+                "UPDATE evidence_records SET evidence_text = %s WHERE evidence_id = %s",
+                ("tampered fixture evidence", evidence_input.evidence_id),
+            ),
+            (
+                "UPDATE analyses SET content = %s WHERE analysis_id = %s",
+                ("tampered fixture analysis", stored_analyses[0].analysis_id),
+            ),
+            (
+                "UPDATE reports SET title = %s WHERE report_id = %s",
+                ("tampered fixture report", report.report_id),
+            ),
+            (
+                "DELETE FROM reports WHERE report_id = %s",
+                (report.report_id,),
+            ),
+        )
+        for statement, parameters in immutable_mutations:
+            immutable_uow = self.factory.begin()
+            try:
+                with self.assertRaises(psycopg.errors.ObjectNotInPrerequisiteState):
+                    immutable_uow.connection.execute(statement, parameters)
+            finally:
+                immutable_uow.rollback()
+        self.assertEqual(evidence_repository.get_by_id(evidence_input.evidence_id), stored_evidence)
+        self.assertEqual(analysis_repository.get_by_id(stored_analyses[0].analysis_id), stored_analyses[0])
+        self.assertEqual(report_repository.get_by_id(report.report_id), stored_report)
+
         bad_analysis = replace(
             analyses[0],
             analysis_id=str(uuid.uuid4()),
