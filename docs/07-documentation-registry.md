@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.33
+**Version:** 16.34
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
@@ -179,11 +179,11 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.33 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.34 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.32 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.53 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-02 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.24 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
-| GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.1 | Draft — For Project Owner Decision; no implementation authority | Published on main | Project Owner | 2026-12-13 | Pending explicit D1–D7 decisions |
+| GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.2 | Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only | Published on main | Project Owner | 2026-12-13 | Project Owner instruction recorded in §8; production gates remain open |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
 | N/A | Repository README / Project Entry Point | `README.md` | N/A | Entry-point document | Published | Not stated in file metadata | Not stated | Not applicable |
 
@@ -1123,3 +1123,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.33):** Registers GENI-GATE-019 v1.1 and refreshes the inspected documentation baseline to `dab089e11f31a54dbe9b8ceba9111cef8f23f7da`. The packet now distinguishes the previously approved bounded-synthetic implementation scope from its still-pending D1–D7 recommendations and records the three successful CI runs on code/documentation baseline `d78b7dd17633aa4b4286b58fe76aecaa5fec2990`. No D1–D7 decision, ADR, rights, privacy, security, production, or publication gate is approved by this registry update.
+
+
+**Revision Note (v16.34):** Registers GENI-GATE-019 v1.2 as an owner decision record with D1–D7 accepted solely for the bounded synthetic fixture tranche. Refreshes the registry snapshot to `e889860dc25d0cd9d281c2d997dc9fe9594a241e`. The twenty ADRs and all independent production, rights, privacy, security, economic-methodology, review, and publication gates remain unchanged.
