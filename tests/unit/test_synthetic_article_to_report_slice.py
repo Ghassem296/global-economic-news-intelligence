@@ -343,3 +343,48 @@ def test_synthetic_authorization_denial_and_review_required_fail_closed(decision
     assert store.evidence == {}
     assert store.analyses == {}
     assert store.reports == {}
+
+
+def test_synthetic_orchestration_replay_returns_existing_report_without_duplicates() -> None:
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic idempotent orchestration input"),
+            source_id="fixture-source-replay",
+            source_article_identity=SourceArticleIdentity(
+                "fixture:replay:article-1", "fixture-source-identity-v1"
+            ),
+            original_url="https://fixture.invalid/replay/1",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+
+    first = orchestrator.execute(
+        command,
+        evidence=evidence,
+        analyses=analyses,
+        report_request_factory=request,
+    )
+    replay = orchestrator.execute(
+        command,
+        evidence=evidence,
+        analyses=analyses,
+        report_request_factory=request,
+    )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 2
+    assert factory.items[0].committed
+    assert factory.items[1].rolled_back
+    assert not factory.items[1].committed
+    assert replay == first
+    assert len(store.evidence) == len(evidence)
+    assert len(store.analyses) == len(analyses)
+    assert len(store.reports) == 1
