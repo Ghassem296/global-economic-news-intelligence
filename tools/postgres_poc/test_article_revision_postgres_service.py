@@ -59,15 +59,15 @@ from global_economic_news_intelligence.application.article_revision_commands imp
 from global_economic_news_intelligence.application.article_revision_service import (
     ArticleRevisionService,
 )
-from global_economic_news_intelligence.domain.contracts import (
-    CommandMetadata,
-    PageRequest,
-    UnitOfWork,
-)
 from global_economic_news_intelligence.domain.article_revision_contracts import (
     ContentAvailability,
     PersistArticleRevision,
     SourceArticleIdentity,
+)
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata,
+    PageRequest,
+    UnitOfWork,
 )
 from global_economic_news_intelligence.domain.duplicate_contracts import (
     AppendDuplicateCandidate,
