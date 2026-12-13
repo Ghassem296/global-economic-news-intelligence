@@ -11,6 +11,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from datetime import datetime
+from collections.abc import Callable
 from typing import Any, Protocol
 from uuid import UUID, uuid4
 
@@ -18,7 +19,7 @@ from psycopg.types.json import Jsonb
 
 from global_economic_news_intelligence.domain.contracts import Page, PageRequest, UnitOfWork
 
-from postgres_poc_uow import PostgreSQLUnitOfWork
+from postgres_poc_uow import PostgreSQLUnitOfWork, PostgreSQLUnitOfWorkFactory
 
 
 def _connection(uow: UnitOfWork) -> Any:
@@ -27,12 +28,15 @@ def _connection(uow: UnitOfWork) -> Any:
     return uow.connection
 
 
-def _plain(value: object) -> object:
-    if isinstance(value, dict):
-        return {key: _plain(item) for key, item in value.items()}
-    if isinstance(value, (tuple, list)):
-        return [_plain(item) for item in value]
-    return value
+def _read[T](factory: PostgreSQLUnitOfWorkFactory, action: Callable[[UnitOfWork], T]) -> T:
+    uow = factory.begin()
+    try:
+        result = action(uow)
+    except BaseException:
+        uow.rollback()
+        raise
+    uow.rollback()
+    return result
 
 
 def _limit(query: object) -> int:
@@ -143,6 +147,9 @@ class ReportPayload(Protocol):
 class PostgreSQLEvidenceRepository:
     """Fixture-only Evidence aggregate adapter; locations share the parent UoW."""
 
+    def __init__(self, factory: PostgreSQLUnitOfWorkFactory) -> None:
+        self._factory = factory
+
     def append_evidence(
         self, evidence: EvidenceAppendFixture, uow: UnitOfWork
     ) -> EvidenceRecordFixture:
@@ -184,7 +191,7 @@ class PostgreSQLEvidenceRepository:
         )
 
     def get_by_id(self, evidence_id: str) -> EvidenceRecordFixture | None:
-        raise RuntimeError("PoC reads require an explicit UnitOfWork; use get_by_id_in_uow.")
+        return _read(self._factory, lambda uow: self.get_by_id_in_uow(evidence_id, uow))
 
     def get_by_id_in_uow(
         self, evidence_id: str, uow: UnitOfWork
@@ -218,27 +225,32 @@ class PostgreSQLEvidenceRepository:
         )
 
     def list_for_subject(
-        self, subject: object, query: PageRequest, uow: UnitOfWork
+        self, subject: object, query: PageRequest
     ) -> Page[EvidenceRecordFixture]:
-        connection = _connection(uow)
-        rows = connection.execute(
+        def read(uow: UnitOfWork) -> Page[EvidenceRecordFixture]:
+            connection = _connection(uow)
+            rows = connection.execute(
             """
             SELECT evidence_id FROM evidence_records
             WHERE evidence_id = %s
             ORDER BY evidence_id LIMIT %s
             """,
-            (str(subject), _limit(query)),
-        ).fetchall()
-        items = tuple(
-            item
-            for row in rows
-            if (item := self.get_by_id_in_uow(row[0], uow)) is not None
-        )
-        return Page(items=items)
+                (str(subject), _limit(query)),
+            ).fetchall()
+            items = tuple(
+                item
+                for row in rows
+                if (item := self.get_by_id_in_uow(row[0], uow)) is not None
+            )
+            return Page(items=items)
+        return _read(self._factory, read)
 
 
 class PostgreSQLAnalysisRepository:
     """Fixture-only Analysis aggregate adapter with exact Article/Evidence inputs."""
+
+    def __init__(self, factory: PostgreSQLUnitOfWorkFactory) -> None:
+        self._factory = factory
 
     @staticmethod
     def _fingerprint(command: AnalysisPayload) -> str:
@@ -350,7 +362,7 @@ class PostgreSQLAnalysisRepository:
         )
 
     def get_by_id(self, analysis_id: str) -> AnalysisRecordFixture | None:
-        raise RuntimeError("PoC reads require an explicit UnitOfWork; use get_by_id_in_uow.")
+        return _read(self._factory, lambda uow: self.get_by_id_in_uow(analysis_id, uow))
 
     def get_by_id_in_uow(
         self, analysis_id: str, uow: UnitOfWork
@@ -396,27 +408,32 @@ class PostgreSQLAnalysisRepository:
         )
 
     def list_for_event(
-        self, event_id: str, analysis_type: str, query: PageRequest, uow: UnitOfWork
+        self, event_id: str, analysis_type: str, query: PageRequest
     ) -> Page[AnalysisRecordFixture]:
-        connection = _connection(uow)
-        rows = connection.execute(
+        def read(uow: UnitOfWork) -> Page[AnalysisRecordFixture]:
+            connection = _connection(uow)
+            rows = connection.execute(
             """
             SELECT analysis_id FROM analyses
             WHERE event_id = %s AND analysis_type = %s
             ORDER BY created_at, analysis_id LIMIT %s
             """,
-            (UUID(event_id), analysis_type, _limit(query)),
-        ).fetchall()
-        items = tuple(
-            item
-            for row in rows
-            if (item := self.get_by_id_in_uow(str(row[0]), uow)) is not None
-        )
-        return Page(items=items)
+                (UUID(event_id), analysis_type, _limit(query)),
+            ).fetchall()
+            items = tuple(
+                item
+                for row in rows
+                if (item := self.get_by_id_in_uow(str(row[0]), uow)) is not None
+            )
+            return Page(items=items)
+        return _read(self._factory, read)
 
 
 class PostgreSQLReportRepository:
     """Fixture-only immutable Report-version adapter with provenance child rows."""
+
+    def __init__(self, factory: PostgreSQLUnitOfWorkFactory) -> None:
+        self._factory = factory
 
     def append_report_version(
         self, command: ReportPayload, uow: UnitOfWork
@@ -528,7 +545,7 @@ class PostgreSQLReportRepository:
         )
 
     def get_by_id(self, report_id: str) -> ReportRecordFixture | None:
-        raise RuntimeError("PoC reads require an explicit UnitOfWork; use get_by_id_in_uow.")
+        return _read(self._factory, lambda uow: self.get_by_id_in_uow(report_id, uow))
 
     def get_by_id_in_uow(
         self, report_id: str, uow: UnitOfWork
@@ -570,16 +587,16 @@ class PostgreSQLReportRepository:
             evidence_ids=tuple(sorted(set(values("report_evidence_links", "evidence_id")))),
         )
 
-    def get_latest_for_subject(
-        self, subject: str, uow: UnitOfWork
-    ) -> ReportRecordFixture | None:
-        connection = _connection(uow)
-        row = connection.execute(
+    def get_latest_for_subject(self, subject: object) -> ReportRecordFixture | None:
+        def read(uow: UnitOfWork) -> ReportRecordFixture | None:
+            connection = _connection(uow)
+            row = connection.execute(
             """
             SELECT report_id FROM reports
             WHERE report_scope = %s
             ORDER BY generated_at DESC, report_id DESC LIMIT 1
             """,
-            (subject,),
-        ).fetchone()
-        return self.get_by_id_in_uow(str(row[0]), uow) if row is not None else None
+                (str(subject),),
+            ).fetchone()
+            return self.get_by_id_in_uow(str(row[0]), uow) if row is not None else None
+        return _read(self._factory, read)
