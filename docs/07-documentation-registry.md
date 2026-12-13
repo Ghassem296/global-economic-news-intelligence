@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.30
+**Version:** 16.31
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
@@ -159,7 +159,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-ARCH-001 | Product and System Architecture | `docs/01-product-and-system-architecture.md` | 1.25 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-24 | No approval recorded |
 | GENI-ARCH-002 | Component Architecture and Interface Contracts | `docs/02-component-architecture-and-interfaces.md` | 1.60 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-27 | No approval recorded |
 | GENI-DATA-003 | Data Model and Storage Design | `docs/03-data-model-and-storage-design.md` | 1.67 | Draft — Under Architecture Review | Published | Project Owner | 2026-12-02 | No approval recorded |
-| GENI-PLAN-004 | Implementation Plan and Development Roadmap | `docs/04-implementation-plan-and-roadmap.md` | 1.46 | Draft — Under Architecture Review | Published on main | Project Owner | 2026-12-13 | Roadmap remains draft; bounded first-slice scope approved separately |
+| GENI-PLAN-004 | Implementation Plan and Development Roadmap | `docs/04-implementation-plan-and-roadmap.md` | 1.47 | Draft — Under Architecture Review | Published on main | Project Owner | 2026-12-13 | Roadmap remains draft; bounded first-slice scope approved separately |
 | GENI-GOV-005 | Architecture Decision Records Governance | `docs/05-architecture-decision-records.md` | 1.8 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-SEC-008 | Security Architecture and Threat Model | `docs/08-security-architecture-and-threat-model.md` | 1.10 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-27 | No approval recorded |
 | GENI-API-009 | API and Integration Contracts | `docs/09-api-and-integration-contracts.md` | 1.3 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
@@ -179,7 +179,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.30 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.31 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.32 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.53 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-02 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.24 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
@@ -414,7 +414,7 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `dd6cc25b3759fa08d942f277f69eaff1d101619d`
+**Baseline Commit Inspected:** `b939c17830e8054cba13fa41dada177a57956820`
 
 This repository-only snapshot reflects audited `main` code commit `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`. Application CI run `49110763966` passed 356 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation run `49110763947` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49110763950` passed 88 tests in 19.716 seconds (artifact `16674752028`, SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). The domain now includes descriptive economic observation calculations with finite Decimal values, explicit unavailable/conflicting states, and evidence lineage. These are arithmetic primitives only, not event-importance, relevance, impact, causality, or forecast assessments. No production source acquisition, production adapter, full orchestration, publication, or delivery is implemented. These are development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` v2.11, readiness report `docs/16-implementation-readiness-and-release-gates.md` v5.63, and executable foundation `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` v3.8 record current scope and gates.
 
@@ -1114,3 +1114,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.30):** Refreshes the inspected repository baseline to `dd6cc25b3759fa08d942f277f69eaff1d101619d` after synchronizing the root README repository tree with the newly registered GENI-GATE-019 document. The document remains a draft decision aid; no approval or capability status changes.
+
+
+**Revision Note (v16.31):** Synchronizes GENI-PLAN-004 to v1.47 and records the exact inspected baseline `b939c17830e8054cba13fa41dada177a57956820` after adding GENI-GATE-019 to the roadmap's documentation tree. The decision packet remains Draft; no ADR, rights, privacy, production or publication gate is changed.
