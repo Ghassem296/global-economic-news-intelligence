@@ -34,7 +34,7 @@ The repository pins uv 0.13.9 in `pyproject.toml` and commits `uv.lock`. Use `uv
 ```powershell
 uv run --locked geni version
 uv run --locked geni readiness
-uv run --locked geni calculate-metrics --input observations.json
+uv run --locked geni calculate-metrics --input examples/economic-metrics-input.json
 uv run --locked --no-sync ruff check .
 uv run --locked --no-sync mypy
 uv run --locked --no-sync pytest

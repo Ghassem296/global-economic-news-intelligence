@@ -1,0 +1,33 @@
+{
+  "schema_version": "geni-economic-metrics-input-v1",
+  "current": {
+    "series_reference": "series:synthetic-gdp-index",
+    "period_reference": "2026-Q4",
+    "observed_at": "2026-12-10T12:00:00Z",
+    "value": "105.25",
+    "unit": "index-points",
+    "source_reference": "source:synthetic-fixture",
+    "evidence_reference": "evidence:synthetic-current",
+    "status": "OBSERVED"
+  },
+  "previous": {
+    "series_reference": "series:synthetic-gdp-index",
+    "period_reference": "2026-Q3",
+    "observed_at": "2026-09-30T12:00:00Z",
+    "value": "100.00",
+    "unit": "index-points",
+    "source_reference": "source:synthetic-fixture",
+    "evidence_reference": "evidence:synthetic-previous",
+    "status": "OBSERVED"
+  },
+  "consensus": {
+    "series_reference": "series:synthetic-gdp-index",
+    "period_reference": "2026-Q4",
+    "observed_at": "2026-12-10T12:00:00Z",
+    "value": "104.50",
+    "unit": "index-points",
+    "source_reference": "source:synthetic-fixture",
+    "evidence_reference": "evidence:synthetic-consensus",
+    "status": "OBSERVED"
+  }
+}
