@@ -15,6 +15,12 @@ from time import monotonic, sleep
 from typing import Any
 
 import psycopg
+from evidence_analysis_report_postgres_adapters import (
+    EvidenceAppendFixture,
+    PostgreSQLAnalysisRepository,
+    PostgreSQLEvidenceRepository,
+    PostgreSQLReportRepository,
+)
 from article_revision_postgres_adapters import (
     PostgreSQLArticleRepository,
     PostgreSQLArticleRevisionRepository,
@@ -53,7 +59,11 @@ from global_economic_news_intelligence.domain.article_revision_contracts import 
     PersistArticleRevision,
     SourceArticleIdentity,
 )
-from global_economic_news_intelligence.domain.contracts import CommandMetadata, UnitOfWork
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata,
+    PageRequest,
+    UnitOfWork,
+)
 from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 
 DATABASE_URL = os.environ.get("GENI_POC_DATABASE_URL", "")
@@ -291,25 +301,51 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         self.assertIsNotNone(revision)
         self.assertEqual(revision.payload, make_revision())
 
-    def test_postgres_article_revision_composes_synthetic_report(self) -> None:
+    def test_postgres_article_revision_composes_and_persists_synthetic_report(self) -> None:
         persisted = self.service.execute(
             PersistArticleRevisionCommand(
                 make_metadata(key="postgres-report-slice"),
                 make_revision("Synthetic central-bank policy announcement"),
             )
         )
-        evidence = (
-            EvidenceFixture(
-                evidence_id="fixture-evidence-postgres-1",
-                source_reference="synthetic://fixture/postgres-report-slice",
-                origin="SYNTHETIC_FIXTURE",
-                rights_assessment_reference="fixture-rights:allow-test-only",
-            ),
+        event_id = str(uuid.uuid4())
+        self.admin.execute(
+            "INSERT INTO events (event_id) VALUES (%s)",
+            (UUID(event_id),),
         )
+        self.admin.commit()
+
+        evidence_input = EvidenceAppendFixture(
+            evidence_id="fixture-evidence-postgres-1",
+            origin_type="SYNTHETIC_FIXTURE",
+            source_reference="synthetic://fixture/postgres-report-slice",
+            evidence_text="Synthetic evidence fixture; no real source content.",
+            rights_assessment_references=("fixture-rights:allow-test-only",),
+            observed_at=NOW,
+            location_uri="synthetic://fixture/postgres-report-slice/location-1",
+        )
+        evidence_fixture = EvidenceFixture(
+            evidence_id=evidence_input.evidence_id,
+            source_reference=evidence_input.source_reference,
+            origin=evidence_input.origin_type,
+            rights_assessment_reference=evidence_input.rights_assessment_references[0],
+        )
+        evidence_repository = PostgreSQLEvidenceRepository(self.factory)
+        analysis_repository = PostgreSQLAnalysisRepository(self.factory)
+        report_repository = PostgreSQLReportRepository(self.factory)
+
+        evidence_uow = self.factory.begin()
+        try:
+            stored_evidence = evidence_repository.append_evidence(evidence_input, evidence_uow)
+            evidence_uow.commit()
+        except BaseException:
+            evidence_uow.rollback()
+            raise
+
         analyses = tuple(
             AnalysisFixture(
-                analysis_id=f"fixture-analysis-{kind.value.lower()}",
-                event_id="fixture-event-postgres-1",
+                analysis_id=str(uuid.uuid4()),
+                event_id=event_id,
                 analysis_type=kind,
                 version="fixture-analysis-version-1",
                 content=(
@@ -329,7 +365,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
                 confidence=None,
                 evidence_uses=(
                     EvidenceUse(
-                        "fixture-evidence-postgres-1",
+                        evidence_input.evidence_id,
                         EvidenceUsage.CONTEXT,
                     ),
                 ),
@@ -337,27 +373,83 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             )
             for kind in AssessmentType
         )
+        analysis_uow = self.factory.begin()
+        try:
+            stored_analyses = tuple(
+                analysis_repository.append_analysis(item, analysis_uow)
+                for item in analyses
+            )
+            analysis_uow.commit()
+        except BaseException:
+            analysis_uow.rollback()
+            raise
+
         report = build_fixture_report(
             ReportRequest(
-                report_id="fixture-report-postgres-1",
+                report_id=str(uuid.uuid4()),
                 version="fixture-report-version-1",
                 report_type="SYNTHETIC_EVENT_REPORT",
-                report_scope="event:fixture-event-postgres-1",
+                report_scope=f"event:{event_id}",
                 title="Synthetic PostgreSQL-backed event report",
                 language="en",
                 template_version="fixture-report-template-v1",
                 generated_at=NOW,
-                event_ids=("fixture-event-postgres-1",),
+                event_ids=(event_id,),
                 article_revision_ids=(persisted.revision_id,),
                 analyses=analyses,
-                evidence=evidence,
+                evidence=(evidence_fixture,),
             )
         )
         manifest = json.loads(report.content_manifest_json)
+        report_uow = self.factory.begin()
+        try:
+            stored_report = report_repository.append_report_version(report, report_uow)
+            report_uow.commit()
+        except BaseException:
+            report_uow.rollback()
+            raise
 
         self.assertTrue(persisted.created)
         self.assertEqual(self._counts(), (1, 1, 1))
-        self.assertEqual(report.article_revision_ids, (persisted.revision_id,))
+        self.assertEqual(stored_evidence.evidence_id, evidence_input.evidence_id)
+        self.assertEqual(len(stored_evidence.locations), 1)
+        self.assertEqual(
+            evidence_repository.get_by_id(evidence_input.evidence_id),
+            stored_evidence,
+        )
+        self.assertEqual(len(stored_analyses), len(AssessmentType))
+        for stored in stored_analyses:
+            reloaded = analysis_repository.get_by_id(stored.analysis_id)
+            self.assertEqual(reloaded, stored)
+            self.assertEqual(stored.article_revision_ids, (persisted.revision_id,))
+            self.assertEqual(stored.evidence_ids, (evidence_input.evidence_id,))
+        self.assertEqual(
+            analysis_repository.list_for_event(
+                event_id,
+                analyses[0].analysis_type,
+                PageRequest(limit=10),
+            ).items,
+            (stored_analyses[0],),
+        )
+        self.assertEqual(
+            evidence_repository.list_for_subject(
+                evidence_input.evidence_id,
+                PageRequest(limit=10),
+            ).items,
+            (stored_evidence,),
+        )
+
+        reloaded_report = report_repository.get_by_id(report.report_id)
+        latest_report = report_repository.get_latest_for_subject(report.report_scope)
+        self.assertEqual(reloaded_report, stored_report)
+        self.assertEqual(latest_report, stored_report)
+        self.assertEqual(stored_report.article_revision_ids, (persisted.revision_id,))
+        self.assertEqual(stored_report.event_ids, (event_id,))
+        self.assertEqual(
+            set(stored_report.analysis_ids),
+            {item.analysis_id for item in analyses},
+        )
+        self.assertEqual(stored_report.evidence_ids, (evidence_input.evidence_id,))
         self.assertEqual(
             manifest["report_article_links"],
             [
@@ -377,6 +469,24 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             )
         )
         self.assertTrue(manifest["publication_boundary"].startswith("Fixture report only;"))
+
+        counts = self.admin.execute(
+            """
+            SELECT
+                (SELECT count(*) FROM evidence_records),
+                (SELECT count(*) FROM evidence_locations),
+                (SELECT count(*) FROM analyses),
+                (SELECT count(*) FROM analysis_inputs),
+                (SELECT count(*) FROM analysis_evidence_links),
+                (SELECT count(*) FROM reports),
+                (SELECT count(*) FROM report_event_links),
+                (SELECT count(*) FROM report_article_links),
+                (SELECT count(*) FROM report_analysis_links),
+                (SELECT count(*) FROM report_evidence_links),
+                (SELECT count(*) FROM report_provenance_links)
+            """
+        ).fetchone()
+        self.assertEqual(counts, (1, 1, 3, 6, 3, 1, 1, 1, 3, 3, 1))
 
     def test_existing_article_append_advances_aggregate_and_revision_numbers(self) -> None:
         first = self.service.execute(
