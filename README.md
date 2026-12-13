@@ -4,7 +4,7 @@ GENI is an event-centric global economic news intelligence platform. It separate
 
 ## Repository status
 
-The repository contains architecture and governance documentation plus an executable Python foundation. The code includes pure domain lifecycle policies, an ArticleRevision application service, authorized/idempotent candidate-evaluation services, and descriptive economic-observation arithmetic for absolute change, percentage change, and actual-versus-consensus surprise. These metrics use finite Decimal inputs, explicit unavailable/conflicting states, and evidence-reference lineage; they do not assign event importance, economic relevance, economic impact, causality, or forecasts. A deterministic report-composition helper is covered by synthetic-only tests in `tests/unit/fixture_report_slice.py`; it consumes supplied completed assessments and provenance references but is not an application service or production report generator. The repository is **not** a production news-ingestion, end-to-end economic-analysis, or publishing system.
+The repository contains architecture and governance documentation plus an executable Python foundation. The code includes pure domain lifecycle policies, an ArticleRevision application service, authorized/idempotent candidate-evaluation services, and descriptive economic-observation arithmetic for absolute change, percentage change, and actual-versus-consensus surprise. These metrics use finite Decimal inputs, explicit unavailable/conflicting states, and evidence-reference lineage; they do not assign event importance, economic relevance, economic impact, causality, or forecasts. The CLI exposes `geni calculate-metrics --input observations.json`, a local-only, versioned JSON interface for caller-supplied observations. It preserves exact decimal strings and evidence references, rejects unknown fields and unsupported schema versions, and performs no source acquisition, evidence verification, persistence, assessment, or publication. A deterministic report-composition helper remains synthetic-only test support, not an application service or production report generator. The repository is **not** a production news-ingestion, end-to-end economic-analysis, or publishing system.
 
 The following capabilities remain disabled until their architecture, rights, privacy, security, and operational gates are satisfied:
 
@@ -34,12 +34,13 @@ The repository pins uv 0.13.9 in `pyproject.toml` and commits `uv.lock`. Use `uv
 ```powershell
 uv run --locked geni version
 uv run --locked geni readiness
+uv run --locked geni calculate-metrics --input observations.json
 uv run --locked --no-sync ruff check .
 uv run --locked --no-sync mypy
 uv run --locked --no-sync pytest
 ```
 
-Ruff checks `src`, `tests`, `scripts` and `tools` (including import order); mypy strict mode checks the application package.
+Metric input is a UTF-8 JSON object with schema version `geni-economic-metrics-input-v1`, required `current` and `previous` observations, and optional `consensus` observation. Each observation requires `series_reference`, `period_reference`, timezone-aware ISO-8601 `observed_at`, `value` as a decimal string or null, `unit`, `source_reference`, `evidence_reference`, and a supported `status`. Decimal strings avoid binary floating-point loss. The command writes JSON to stdout and errors to stderr with exit code 2. Evidence references are carried through, not independently verified.\n\nRuff checks `src`, `tests`, `scripts` and `tools` (including import order); mypy strict mode checks the application package.
 
 Or run the CLI without installing the console script:
 
@@ -54,7 +55,7 @@ uv run --locked python -m global_economic_news_intelligence version
 - Repositories own persistence; domain policies do not import database or ORM types.
 - LLM output is untrusted input and cannot directly perform material domain transitions.
 - External side effects require durable intent, idempotency, and reconciliation.
-- Rights and privacy authorization are separate, operation-specific controls.
+- Rights and privacy authorization are separate, operation-specific controls.\n- The metric CLI is a local calculation utility, not a source-acquisition or evidence-verification capability.
 
 ## Persistence status
 

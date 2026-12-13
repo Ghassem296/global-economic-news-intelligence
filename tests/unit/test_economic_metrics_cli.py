@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+import pytest
+
+from global_economic_news_intelligence.application.economic_metrics_cli import (
+    calculate_metrics_document,
+    calculate_metrics_json,
+)
+
+
+def observation(
+    *,
+    period: str,
+    value: str | None,
+    evidence: str,
+    status: str = "OBSERVED",
+) -> dict[str, object]:
+    return {
+        "series_reference": "series:gdp",
+        "period_reference": period,
+        "observed_at": "2026-12-01T10:00:00Z",
+        "value": value,
+        "unit": "index-points",
+        "source_reference": "source:fixture",
+        "evidence_reference": evidence,
+        "status": status,
+    }
+
+
+def document() -> dict[str, object]:
+    return {
+        "schema_version": "geni-economic-metrics-input-v1",
+        "current": observation(
+            period="2026-Q4", value="105.25", evidence="evidence:current"
+        ),
+        "previous": observation(
+            period="2026-Q3", value="100", evidence="evidence:previous"
+        ),
+        "consensus": observation(
+            period="2026-Q4", value="104.5", evidence="evidence:consensus"
+        ),
+    }
+
+
+def test_calculate_metrics_document_returns_all_three_metrics_and_lineage() -> None:
+    result = calculate_metrics_document(document())
+    assert result["scope"] == "descriptive_arithmetic_only"
+    metrics = result["metrics"]
+    assert isinstance(metrics, list)
+    assert [item["kind"] for item in metrics] == [
+        "ABSOLUTE_CHANGE",
+        "PERCENT_CHANGE",
+        "CONSENSUS_SURPRISE",
+    ]
+    assert [item["value"] for item in metrics] == ["5.25", "5.25", "0.75"]
+    assert metrics[0]["input_evidence_references"] == [
+        "evidence:current",
+        "evidence:previous",
+    ]
+
+
+def test_calculate_metrics_document_omits_consensus_metric_when_not_supplied() -> None:
+    payload = document()
+    payload["consensus"] = None
+    result = calculate_metrics_document(payload)
+    assert len(result["metrics"]) == 2
+
+
+def test_calculate_metrics_document_preserves_unavailable_inputs() -> None:
+    payload = document()
+    payload["current"] = observation(
+        period="2026-Q4",
+        value=None,
+        evidence="evidence:missing",
+        status="UNAVAILABLE",
+    )
+    result = calculate_metrics_document(payload)
+    metric = result["metrics"][0]
+    assert metric["status"] == "NOT_CALCULABLE"
+    assert metric["value"] is None
+    assert metric["unavailable_reason"] == "INPUT_NOT_OBSERVED"
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda payload: payload.update(extra="not-allowed"),
+        lambda payload: payload.update(schema_version="future-version"),
+        lambda payload: payload.update(current={"value": "1"}),
+    ],
+)
+def test_calculate_metrics_document_rejects_unknown_or_incomplete_shapes(
+    mutation,
+) -> None:
+    payload = document()
+    mutation(payload)
+    with pytest.raises(ValueError):
+        calculate_metrics_document(payload)
+
+
+def test_calculate_metrics_document_rejects_numeric_json_values() -> None:
+    payload = document()
+    current = payload["current"]
+    assert isinstance(current, dict)
+    current["value"] = 105.25
+    with pytest.raises(ValueError, match="decimal string or null"):
+        calculate_metrics_document(payload)
+
+
+def test_calculate_metrics_json_rejects_invalid_json() -> None:
+    with pytest.raises(ValueError, match="not valid JSON"):
+        calculate_metrics_json("{")
