@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-FOUNDATION-017  
-**Version:** 3.9  
+**Version:** 3.10  
 **Status:** Proposed — Executable baseline; architecture approval remains governed by ADRs  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13
@@ -340,3 +340,6 @@ These calculations describe supplied values only. They do not infer event import
 
 
 **Revision Note (v3.9):** Expands economic-metrics CLI regression coverage across every non-observed observation status, proving that unavailable/conflicting/not-established/not-applicable observations carry null values and remain non-calculable, while observed observations reject null values. This is a validation/test hardening only; no schema vocabulary, assessment methodology, source acquisition, persistence adapter, or production capability is added.
+
+
+**Revision Note (v3.10):** Hardens `DuplicateDecisionService` so any actor and authorization references repeated in the immutable decision payload must exactly match the authenticated `CommandMetadata` before authorization evaluation, idempotency claim, or repository write. Adds mismatch-denial and matching-provenance service tests and aligns the PostgreSQL decision fixture with its authorized command context. Application CI passes 395 tests; the PostgreSQL disposable PoC passes 88 tests. This is provenance-integrity hardening only; no matching policy, ADR approval, production authorization system, or production capability is implied.
