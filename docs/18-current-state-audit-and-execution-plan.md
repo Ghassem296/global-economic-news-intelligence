@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.10  
+**Version:** 2.11  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main commit:** `e02e2971d8bf1e735f22e335d768b38749d96537`  
+**Audited exact-main code commit:** `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,7 +18,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The audited `main` snapshot `e02e2971d8bf1e735f22e335d768b38749d96537` has successful exact-commit Application CI (`49109231286`), Documentation Validation (`49109231263`), and PostgreSQL persistence PoC (`49109231384`). Application CI passed 332 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed 23 validator tests and repository-wide checks; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests in 18.275 seconds and uploaded artifact `16674146857` (SHA-256 `da15c6878f9d14d5741680bbd959398d5f28de2903eb11156429e6ea80fc2965`). The latest application change adds authorized, idempotent application services for EventMatch case creation/candidate evaluation and pairwise duplicate-candidate evaluation; tests verify transaction-bound authorization, idempotent replay, pair-scoped authorization references, and actor/authorization metadata parity. Candidate scoring remains policy-defined/fixture-only; no matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
+The audited `main` code snapshot `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa` has successful exact-commit Application CI (`49110763966`), Documentation Validation (`49110763947`), and PostgreSQL persistence PoC (`49110763950`). Application CI passed 356 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed 23 validator tests and repository-wide checks; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests in 19.716 seconds and uploaded artifact `16674752028` (SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). The application still includes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate services. A new pure domain module calculates absolute period change, percentage change, and actual-versus-consensus surprise from explicitly supplied Decimal observations; unavailable/conflicting inputs remain non-calculable and every result preserves exact evidence references. These calculations are descriptive arithmetic only, not event-importance, relevance, impact, causality, or forecast assessments. No matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -49,6 +49,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 - ArticleRevision payload/rights-scope fingerprints and a service-level application contract.
 - PostgreSQL-only disposable proof-of-concept adapters, migrations, and integration tests.
 - Technology-neutral EvidenceRepository, AnalysisRepository and ReportRepository ports with statically checked structural conformance tests; these define no unresolved DTO schemas or production adapters.
+- A pure `domain/economic_metrics.py` module that computes descriptive absolute changes, percentage changes, and actual-versus-consensus surprises from explicit, finite Decimal observations. It preserves observation availability/conflict states and evidence lineage; it does not infer economic significance, impact, causality, or forecast probability, and does not resolve GENI-ADR-019.
 - A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
 - A synthetic integration test connects ArticleRevisionService to PoC-only EventMatch, duplicate, Evidence, Analysis, and Report repositories. It persists event candidate evaluations and linear decisions, activates ArticleEventLink only from an effective MATCH decision, deactivates it only through a successor non-MATCH decision, persists pairwise duplicate decisions with linear supersession, and persists Evidence/Analysis/Report aggregates with provenance links. Stale versions/predecessors are rejected and append-only records are protected by database triggers. Candidate scores and decisions are supplied synthetic fixtures; the event is pre-seeded and report composition remains test support. This is a bounded persistence proof, not a production application workflow.
@@ -172,3 +173,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.10):** Records exact-main application services for authorized/idempotent EventMatch case creation and candidate evaluation and pairwise duplicate-candidate evaluation. Exact-commit Application CI `49109231286` passed 332 tests with Ruff and strict mypy; Documentation Validation `49109231263` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `49109231384` passed 88 tests in 18.275 seconds and uploaded artifact `16674146857` (SHA-256 `da15c6878f9d14d5741680bbd959398d5f28de2903eb11156429e6ea80fc2965`). Audited snapshot: `e02e2971d8bf1e735f22e335d768b38749d96537`. These additions do not implement event matching, duplicate clustering, production source acquisition, or production qualification.
+
+
+**Revision Note (v2.11):** Refreshes exact-main verification to code snapshot `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`: Application CI `49110763966` passed 356 tests, Documentation Validation `49110763947` passed 23 validator tests, and PostgreSQL 18.7 / Python 3.15 disposable PoC `49110763950` passed 88 tests in 19.716 seconds (artifact `16674752028`, SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). Records descriptive economic observation arithmetic with explicit unavailable/conflicting states and evidence lineage. No analytical methodology, source rights, production adapter, ADR acceptance, or production qualification is implied.
