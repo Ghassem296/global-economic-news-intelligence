@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.1  
+**Version:** 2.2  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Current main at this audit refresh:** `7b0cf92cdbdf1d260aa171809a57c2750bc41034`  
+**Audited exact-main commit:** `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -24,7 +24,7 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-Executable code baseline: `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. The current exact-main snapshot is `7b0cf92cdbdf1d260aa171809a57c2750bc41034` (2026-12-11); this commit updates readiness-document metadata only and does not change executable source. All three push-triggered workflows were rerun successfully on this exact commit: Application CI (`48848655827`), Documentation Validation (`48848655670`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`48848655700`).
+Executable code baseline: `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. The audited exact-main commit is `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf` (2026-12-13), the documentation-only publication that followed source snapshot `7b0cf92cdbdf1d260aa171809a57c2750bc41034`; executable source remains unchanged at `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. All three push-triggered workflows completed successfully on the audited commit: Application CI (`49100428265`), Documentation Validation (`49100428244`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49100428229`).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
@@ -75,7 +75,7 @@ These absences must remain visible in CLI capability reporting, docs, and runtim
 - The ADR registry/readiness material identifies the relevant ADRs as Proposed; no CI result changes that status.
 - GENI-ADR-005 and GENI-ADR-016 remain Proposed. PostgreSQL is the Project Owner-selected target, but production qualification and formal ADR acceptance remain separate gates.
 - PR #13, “PoC: enforce content rights and retained-content lifecycle”, was closed as superseded after branch comparison. The content-rights adapter and migrations 012/013 had identical blob SHAs on main; the main retained-content adapter/migration and service tests contain later shared-content-object deletion guards and broader regression coverage. Its 31-ahead/63-behind branch was not merged to avoid reintroducing older code.
-- The documentation registry and readiness report should be refreshed to record the exact current-main verification above, with exact commit/run references and a clear separation between PoC evidence and production qualification.
+- The documentation registry and readiness report now record the exact-main verification above, with exact commit/run references and a clear separation between PoC evidence and production qualification.
 
 ## 6. Ordered execution plan
 
@@ -144,4 +144,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 **Revision Note (v2.0):** Refreshes the published audit snapshot to exact `main` commit `9dc3471e395711b8014eb40f7a5cd520c7d5b603`. Confirms successful push-triggered Application CI run `48847581546` (327 tests with Ruff and mypy), Documentation Validation run `48847581465`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48847581556` (84 tests). The executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the intervening changes are documentation-only. Evidence/Analysis/Report repository ports remain generic contracts without field-level DTO schemas or production adapters. All 20 ADRs remain Proposed; production rights, privacy, security, persistence, acquisition, analysis, publication and delivery gates remain open. No capability is enabled by this audit refresh.
 
 
-**Revision Note (v2.1):** Refreshes the exact-main snapshot to `7b0cf92cdbdf1d260aa171809a57c2750bc41034` and records successful push-triggered Application CI (`48848655827`), Documentation Validation (`48848655670`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48848655700`). The commit changes readiness-document metadata only; the executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. No test count is inferred from the rerun. No ADR acceptance, production qualification, rights authorization, or capability activation is implied.
+**Revision Note (v2.1):** Refreshes the source snapshot to `7b0cf92cdbdf1d260aa171809a57c2750bc41034` and records successful push-triggered Application CI (`48848655827`), Documentation Validation (`48848655670`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48848655700`). The executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. No test count is inferred; no ADR acceptance, production qualification, rights authorization, or capability activation is implied.
+
+**Revision Note (v2.2):** Records the post-merge exact-main audit commit `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf` and successful push-triggered Application CI (`49100428265`), Documentation Validation (`49100428244`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49100428229`). The commit is documentation-only; executable source remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. No test count is inferred from these reruns. No ADR acceptance, production qualification, rights authorization, or capability activation is implied.
