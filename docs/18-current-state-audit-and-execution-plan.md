@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.12  
+**Version:** 2.13  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main code commit:** `cbbe860ff6aea13d36aa068b5966a036258629e4`  
+**Audited exact-main code commit:** `4604e3ae6c5ab90a0df1dbbe8336c13ee1ea2af0`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,7 +18,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The audited `main` code snapshot `cbbe860ff6aea13d36aa068b5966a036258629e4` has successful exact-commit Application CI (`49114579246`), Documentation Validation (`49114579250`), and PostgreSQL persistence PoC (`49114579273`). Application CI passed 365 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed 23 validator tests and repository-wide checks; the isolated PostgreSQL 18.7 / Python 3.15 PoC completed successfully and uploaded artifact `16676397458` (SHA-256 `dceaaf943f7428cacf29b843286f9b54c47ddc51dad0c7ae695efb59a340c0e2`). The application still includes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate services. A new pure domain module calculates absolute period change, percentage change, and actual-versus-consensus surprise from explicitly supplied Decimal observations; unavailable/conflicting inputs remain non-calculable and every result preserves exact evidence references. These calculations are descriptive arithmetic only, not event-importance, relevance, impact, causality, or forecast assessments. A local-only, versioned JSON CLI now exposes these calculations for caller-supplied observations while preserving Decimal scale and evidence references; it does not acquire sources, verify evidence, persist data, or publish reports. No matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
+The audited `main` code snapshot `4604e3ae6c5ab90a0df1dbbe8336c13ee1ea2af0` has successful exact-commit Application CI (`49115270471`), Documentation Validation (`49115270472`), and PostgreSQL persistence PoC (`49115270527`). Application CI passed 371 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed repository-wide validation; the isolated PostgreSQL 18.7 / Python 3.15 PoC completed successfully and uploaded artifact `16676542463` (SHA-256 `5115740d9926405768d7bb804217488b8d17b8d4070cae41bfb8f52da3ce4bcc`). The local descriptive-metrics JSON boundary now rejects duplicate object keys and non-standard JSON numeric constants, explicitly tests timezone-aware observations and cross-period consensus rejection, and publishes versioned JSON Schemas for both input and output. These schemas define the caller-supplied calculation interchange only; they do not enable source ingestion, evidence verification, economic assessment, persistence, or publication. The application still includes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate services. A new pure domain module calculates absolute period change, percentage change, and actual-versus-consensus surprise from explicitly supplied Decimal observations; unavailable/conflicting inputs remain non-calculable and every result preserves exact evidence references. These calculations are descriptive arithmetic only, not event-importance, relevance, impact, causality, or forecast assessments. A local-only, versioned JSON CLI now exposes these calculations for caller-supplied observations while preserving Decimal scale and evidence references; it does not acquire sources, verify evidence, persist data, or publish reports. No matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -179,3 +179,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.12):** Refreshes the exact-main audit to `cbbe860ff6aea13d36aa068b5966a036258629e4`. Adds the local-only geni calculate-metrics command and a synthetic JSON example. Exact-commit Application CI run `49114579246` passed 365 tests with Ruff and strict mypy; Documentation Validation run `49114579250` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49114579273` succeeded and uploaded artifact `16676397458` (SHA-256 `dceaaf943f7428cacf29b843286f9b54c47ddc51dad0c7ae695efb59a340c0e2`). The CLI accepts caller-supplied observations only, preserves decimal strings and evidence references, and performs no source acquisition, evidence verification, persistence, economic assessment, or publication. No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
+
+
+**Revision Note (v2.13):** Exact-main audit refreshed to `4604e3ae6c5ab90a0df1dbbe8336c13ee1ea2af0`. The strict local economic-metrics JSON boundary now rejects duplicate object keys and non-standard numeric constants; tests cover timezone awareness and period compatibility; versioned JSON Schemas document the input and output interchange. Exact-commit Application CI run `49115270471` passed 371 tests with Ruff and strict mypy; Documentation Validation run `49115270472` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49115270527` succeeded and uploaded artifact `16676542463` (SHA-256 `5115740d9926405768d7bb804217488b8d17b8d4070cae41bfb8f52da3ce4bcc`). No source rights, production capability, ADR acceptance, or publication authority is implied.
