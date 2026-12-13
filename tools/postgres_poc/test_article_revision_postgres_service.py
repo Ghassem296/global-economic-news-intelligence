@@ -309,11 +309,16 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             )
         )
         event_id = str(uuid.uuid4())
-        self.admin.execute(
-            "INSERT INTO events (event_id) VALUES (%s)",
-            (uuid.UUID(event_id),),
-        )
-        self.admin.commit()
+        event_uow = self.factory.begin()
+        try:
+            event_uow.connection.execute(
+                "INSERT INTO events (event_id) VALUES (%s)",
+                (uuid.UUID(event_id),),
+            )
+            event_uow.commit()
+        except BaseException:
+            event_uow.rollback()
+            raise
 
         evidence_input = EvidenceAppendFixture(
             evidence_id="fixture-evidence-postgres-1",
