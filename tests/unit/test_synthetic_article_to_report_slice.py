@@ -8,10 +8,11 @@ database persistence, publication, or delivery.
 from __future__ import annotations
 
 import json
+import pytest
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from fixture_report_slice import (
+from fixture_article_to_report_orchestration import (\n    FixtureArticleToReportOrchestrator,\n    FixtureReportStore,\n)\nfrom fixture_report_slice import (
     AnalysisFixture,
     AssessmentType,
     EvidenceFixture,
@@ -156,3 +157,137 @@ def test_synthetic_article_revision_flows_into_evidence_analysis_and_report() ->
     # A verified replay performs the transaction-bound rights check but opens no writes.
     assert not unit_of_work_factory.items[1].committed
     assert unit_of_work_factory.items[1].rolled_back
+
+
+def _atomic_fixture_inputs(revision_id: str):
+    evidence = (
+        EvidenceFixture(
+            evidence_id="fixture-evidence-atomic",
+            source_reference="synthetic://fixture/atomic",
+            origin="SYNTHETIC_FIXTURE",
+            rights_assessment_reference="fixture-rights:atomic-test-only",
+        ),
+    )
+    analyses = tuple(
+        AnalysisFixture(
+            analysis_id=f"fixture-analysis-atomic-{kind.value.lower()}",
+            event_id="fixture-event-atomic",
+            analysis_type=kind,
+            version="fixture-analysis-version-atomic-1",
+            content=f"Supplied synthetic assessment for {kind.value}.",
+            structured_output_json=json.dumps(
+                {"fixture_only": True, "assessment_type": kind.value},
+                sort_keys=True,
+            ),
+            schema_version="fixture-analysis-schema-v1",
+            methodology_version="fixture-methodology-v1",
+            confidence=None,
+            evidence_uses=(EvidenceUse("fixture-evidence-atomic", EvidenceUsage.CONTEXT),),
+            article_revision_ids=(revision_id,),
+        )
+        for kind in AssessmentType
+    )
+
+    def request(revision: str) -> ReportRequest:
+        return ReportRequest(
+            report_id="fixture-report-atomic",
+            version="fixture-report-version-1",
+            report_type="SYNTHETIC_EVENT_REPORT",
+            report_scope="event:fixture-event-atomic",
+            title="Synthetic atomic fixture report",
+            language="en",
+            template_version="fixture-report-template-v1",
+            generated_at=datetime(2026, 12, 13, 9, 0, tzinfo=UTC),
+            event_ids=("fixture-event-atomic",),
+            article_revision_ids=(revision,),
+            analyses=analyses,
+            evidence=evidence,
+        )
+    return evidence, analyses, request
+
+
+def test_synthetic_article_to_report_commits_all_fixture_writes_in_one_uow() -> None:
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+
+    result = orchestrator.execute(
+        PersistArticleRevisionCommand(
+            metadata=make_metadata(),
+            revision=replace(
+                make_revision("Synthetic atomic orchestration input"),
+                source_id="fixture-source-atomic",
+                source_article_identity=SourceArticleIdentity(
+                    "fixture:atomic:article-1", "fixture-source-identity-v1"
+                ),
+                original_url="https://fixture.invalid/atomic/1",
+                rights_assessment_references=("fixture-rights:metadata-only-allow",),
+            ),
+        ),
+        evidence=evidence,
+        analyses=analyses,
+        report_request_factory=request,
+    )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 1
+    assert factory.items[0].committed
+    assert not factory.items[0].rolled_back
+    assert result.revision_id == "revision-1"
+    assert result.report.generation_status == "GENERATED"
+    assert set(store.evidence) == {item.evidence_id for item in evidence}
+    assert set(store.analyses) == {item.analysis_id for item in analyses}
+    assert set(store.reports) == {"fixture-report-atomic"}
+
+
+@pytest.mark.parametrize("stage", ["evidence", "analysis", "report"])
+def test_synthetic_article_to_report_rolls_back_every_write_on_child_failure(stage: str) -> None:
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic rollback orchestration input"),
+            source_id="fixture-source-rollback",
+            source_article_identity=SourceArticleIdentity(
+                "fixture:rollback:article-1", "fixture-source-identity-v1"
+            ),
+            original_url="https://fixture.invalid/rollback/1",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="injected failure"):
+        orchestrator.execute(
+            command,
+            evidence=evidence,
+            analyses=analyses,
+            report_request_factory=request,
+            fail_after=stage,
+        )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 1
+    assert not factory.items[0].committed
+    assert factory.items[0].rolled_back
+    articles = dependencies["articles"]
+    revisions = dependencies["revisions"]
+    idempotency = dependencies["idempotency"]
+    assert isinstance(articles, FakeArticleRepository)
+    assert isinstance(revisions, FakeArticleRevisionRepository)
+    assert isinstance(idempotency, FakeIdempotency)
+    assert articles.items == {}
+    assert revisions.current == {}
+    assert idempotency.entries == {}
+    assert store.evidence == {}
+    assert store.analyses == {}
+    assert store.reports == {}
