@@ -847,6 +847,29 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             decision_rationale="Synthetic reviewer selected candidate A.",
             matching_policy_version="fixture-match-v1",
         )
+        class RevokingAuthorizationVerifier:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def is_authorized(self, metadata, *, action, resource_reference, uow):
+                self.calls += 1
+                return self.calls == 1
+
+        revoking_authorization = RevokingAuthorizationVerifier()
+        revoking_service = EventMatchDecisionService(
+            repository=event_repository,
+            idempotency=operation_idempotency,
+            unit_of_work_factory=self.factory,
+            authorization=revoking_authorization,
+        )
+        with self.assertRaises(GeniError) as revoked:
+            revoking_service.append_decision(
+                make_metadata(key="event-match-authorization-revoked"),
+                match_command,
+            )
+        self.assertEqual(revoked.exception.code, ErrorCode.AUTHORIZATION_DENIED)
+        self.assertEqual(revoking_authorization.calls, 2)
+
         match_metadata = make_metadata(key="event-match-decision-match")
         match_decision_id = event_decision_service.append_decision(match_metadata, match_command)
         self.assertEqual(
