@@ -586,7 +586,16 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         article_b = self.service.execute(
             PersistArticleRevisionCommand(
                 make_metadata(key="event-match-article-b"),
-                make_revision("Synthetic article B"),
+                replace(
+                    make_revision("Synthetic article B"),
+                    source_article_identity=SourceArticleIdentity(
+                        "publisher:article-124",
+                        "identity-v1",
+                        "https://example.test/articles/124",
+                    ),
+                    original_url="https://example.test/articles/124",
+                    external_id="article-124",
+                ),
             )
         )
         event_a = str(uuid.uuid4())
