@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.11  
+**Version:** 2.12  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main code commit:** `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`  
+**Audited exact-main code commit:** `cbbe860ff6aea13d36aa068b5966a036258629e4`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,7 +18,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The audited `main` code snapshot `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa` has successful exact-commit Application CI (`49110763966`), Documentation Validation (`49110763947`), and PostgreSQL persistence PoC (`49110763950`). Application CI passed 356 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed 23 validator tests and repository-wide checks; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests in 19.716 seconds and uploaded artifact `16674752028` (SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). The application still includes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate services. A new pure domain module calculates absolute period change, percentage change, and actual-versus-consensus surprise from explicitly supplied Decimal observations; unavailable/conflicting inputs remain non-calculable and every result preserves exact evidence references. These calculations are descriptive arithmetic only, not event-importance, relevance, impact, causality, or forecast assessments. No matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
+The audited `main` code snapshot `cbbe860ff6aea13d36aa068b5966a036258629e4` has successful exact-commit Application CI (`49114579246`), Documentation Validation (`49114579250`), and PostgreSQL persistence PoC (`49114579273`). Application CI passed 365 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed 23 validator tests and repository-wide checks; the isolated PostgreSQL 18.7 / Python 3.15 PoC completed successfully and uploaded artifact `16676397458` (SHA-256 `dceaaf943f7428cacf29b843286f9b54c47ddc51dad0c7ae695efb59a340c0e2`). The application still includes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate services. A new pure domain module calculates absolute period change, percentage change, and actual-versus-consensus surprise from explicitly supplied Decimal observations; unavailable/conflicting inputs remain non-calculable and every result preserves exact evidence references. These calculations are descriptive arithmetic only, not event-importance, relevance, impact, causality, or forecast assessments. A local-only, versioned JSON CLI now exposes these calculations for caller-supplied observations while preserving Decimal scale and evidence references; it does not acquire sources, verify evidence, persist data, or publish reports. No matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -44,7 +44,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 ## 3. Implemented foundation confirmed in repository
 
 - Installable Python package, Python 3.15-only policy, pinned uv/setuptools and committed lockfile.
-- CLI, validated configuration, safe error primitives, allowlisted structured logging.
+- CLI with version/readiness and local descriptive-metrics commands, validated configuration, safe error primitives, allowlisted structured logging.
 - Pure domain lifecycle policies and dependency-boundary tests.
 - ArticleRevision payload/rights-scope fingerprints and a service-level application contract.
 - PostgreSQL-only disposable proof-of-concept adapters, migrations, and integration tests.
@@ -176,3 +176,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.11):** Refreshes exact-main verification to code snapshot `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`: Application CI `49110763966` passed 356 tests, Documentation Validation `49110763947` passed 23 validator tests, and PostgreSQL 18.7 / Python 3.15 disposable PoC `49110763950` passed 88 tests in 19.716 seconds (artifact `16674752028`, SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). Records descriptive economic observation arithmetic with explicit unavailable/conflicting states and evidence lineage. No analytical methodology, source rights, production adapter, ADR acceptance, or production qualification is implied.
+
+
+**Revision Note (v2.12):** Refreshes the exact-main audit to `cbbe860ff6aea13d36aa068b5966a036258629e4`. Adds the local-only geni calculate-metrics command and a synthetic JSON example. Exact-commit Application CI run `49114579246` passed 365 tests with Ruff and strict mypy; Documentation Validation run `49114579250` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49114579273` succeeded and uploaded artifact `16676397458` (SHA-256 `dceaaf943f7428cacf29b843286f9b54c47ddc51dad0c7ae695efb59a340c0e2`). The CLI accepts caller-supplied observations only, preserves decimal strings and evidence references, and performs no source acquisition, evidence verification, persistence, economic assessment, or publication. No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
