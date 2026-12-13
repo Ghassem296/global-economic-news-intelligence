@@ -123,6 +123,9 @@ class FixtureArticleToReportOrchestrator:
                 uow.rollback()
                 return FixtureOrchestrationResult(persisted.article_id, persisted.revision_id, existing)
 
+            if fail_after == "article":
+                raise RuntimeError("injected failure after ArticleRevision writes")
+
             for item in evidence:
                 if item.evidence_id in self._report_store.evidence:
                     raise ValueError(f"duplicate fixture evidence: {item.evidence_id}")
