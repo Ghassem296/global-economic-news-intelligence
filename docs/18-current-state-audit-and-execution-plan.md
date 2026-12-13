@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.6  
+**Version:** 2.7  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main commit:** `8768855b5f130b392fbd60dc5e65caabe298383c`  
+**Audited exact-main commit:** `048dbe800fc41d4ec86c642b0c6c02ff77788ec9`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,19 +18,19 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The current `main` commit `8768855b5f130b392fbd60dc5e65caabe298383c` has successful exact-commit Application CI (`49105833571`), Documentation Validation (`49105833634`), and PostgreSQL persistence PoC (`49105833619`). Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 validator tests; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 87 tests with no failures or errors. The PoC persists ArticleRevision, fixture-only Evidence/Analysis/Report aggregates, EventMatch candidate/decision history and gated Article/Event link lifecycle, and pairwise duplicate candidate/decision history. All candidate scores and decisions are synthetic supplied fixtures; no matching algorithm, clustering, production adapter, or application-level orchestration is implied.
+The current `main` commit `048dbe800fc41d4ec86c642b0c6c02ff77788ec9` has successful exact-commit Application CI (`49106496503`), Documentation Validation (`49106496517`), and PostgreSQL persistence PoC (`49106496487`). Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 validator tests; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests with no failures or errors. The PoC persists ArticleRevision, fixture-only Evidence/Analysis/Report aggregates, EventMatch candidate/decision history and gated Article/Event link lifecycle, and pairwise duplicate candidate/decision history. New failure-injection tests prove caller-owned UnitOfWork rollback removes partial EventMatch and duplicate writes after database constraint violations. All candidate scores and decisions are synthetic supplied fixtures; no matching algorithm, clustering, production adapter, or application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main code/test snapshot is `8768855b5f130b392fbd60dc5e65caabe298383c` (2026-12-13). It includes PoC-only EventMatch/duplicate-decision, Evidence/Analysis/Report repositories and lifecycle integration coverage; no production adapters were added. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49105833571`), Documentation Validation (`49105833634`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49105833619`).
+Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main code/test snapshot is `048dbe800fc41d4ec86c642b0c6c02ff77788ec9` (2026-12-13). It includes PoC-only EventMatch/duplicate-decision, Evidence/Analysis/Report repositories and lifecycle integration coverage, plus database-failure rollback tests for EventMatch and duplicate writes; no production adapters were added. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49106496503`), Documentation Validation (`49106496517`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49106496487`).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 49105833571 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 49105833619 | Success | 87 tests passed; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16672369178`, SHA-256 `110776488bbc644970e0396c04f211bf807f55df144707e30405213e489b03c1`. |
-| Documentation Validation | 49105833634 | Success | 23 validator tests and repository-wide document validation completed successfully. |
+| Application CI | 49106496503 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 49106496487 | Success | 88 tests passed; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16672718109`, SHA-256 `0caff3d6776bccb720793312c191af98c9f378ce202486d91eb0ef4fe29752c7`. |
+| Documentation Validation | 49106496517 | Success | 23 validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -160,3 +160,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.6):** Corrects the active exact-main verification table and executive finding to the verified `8768855b5f130b392fbd60dc5e65caabe298383c` snapshot. Records successful Application CI (`49105833571`, 328 tests), Documentation Validation (`49105833634`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49105833619`, 87 tests; artifact `16672369178`). Clarifies the bounded EventMatch and pairwise duplicate persistence proof and preserves the synthetic-fixture-only boundary. No matching algorithm, application-level orchestration, production qualification, ADR acceptance, or production capability activation is implied.
+
+
+**Revision Note (v2.7):** Refreshes exact-main verification to `048dbe800fc41d4ec86c642b0c6c02ff77788ec9`. Records successful Application CI (`49106496503`, 328 tests), Documentation Validation (`49106496517`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49106496487`, 88 tests; artifact `16672718109`). Adds failure-injection evidence that EventMatch and duplicate candidate/decision writes roll back atomically within caller-owned UnitOfWork transactions. All evaluation inputs remain synthetic; no production adapter, matching algorithm, application-level orchestration, ADR acceptance, or production capability activation is implied.
