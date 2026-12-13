@@ -1127,3 +1127,43 @@ def test_original_commit_error_is_not_masked_by_rollback_failure() -> None:
             PersistArticleRevisionCommand(make_metadata(), make_revision())
         )
 
+
+
+
+def test_execute_in_uow_leaves_commit_and_rollback_ownership_to_caller() -> None:
+    service, deps = build_service()
+    command = PersistArticleRevisionCommand(make_metadata(), make_revision())
+    uow = FakeUnitOfWork()
+
+    result, replayed = service.execute_in_uow(command, uow)
+
+    assert result.created
+    assert not replayed
+    assert not uow.committed
+    assert not uow.rolled_back
+    authorization = deps["authorization"]
+    rights = deps["rights"]
+    assert isinstance(authorization, FakeAuthorization)
+    assert isinstance(rights, FakeContentRights)
+    assert authorization.calls[-1][3] is uow
+    assert rights.metadata_calls[-1][2] is uow
+
+    uow.commit()
+    assert uow.committed
+
+
+def test_execute_in_uow_replay_does_not_close_caller_transaction() -> None:
+    service, _ = build_service()
+    command = PersistArticleRevisionCommand(make_metadata(), make_revision())
+    first_uow = FakeUnitOfWork()
+    first, replayed = service.execute_in_uow(command, first_uow)
+    assert not replayed
+    first_uow.commit()
+
+    replay_uow = FakeUnitOfWork()
+    replay, replayed = service.execute_in_uow(command, replay_uow)
+
+    assert replay == first
+    assert replayed
+    assert not replay_uow.committed
+    assert not replay_uow.rolled_back
