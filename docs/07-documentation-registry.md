@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.31
+**Version:** 16.32
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
@@ -179,7 +179,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.31 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.32 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.32 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.53 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-02 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.24 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
@@ -414,7 +414,7 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `b939c17830e8054cba13fa41dada177a57956820`
+**Baseline Commit Inspected:** `40e64e9216f2b73a6aef0684e7d48f2bf63b4b71`
 
 This repository-only snapshot reflects audited `main` code commit `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`. Application CI run `49110763966` passed 356 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation run `49110763947` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49110763950` passed 88 tests in 19.716 seconds (artifact `16674752028`, SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). The domain now includes descriptive economic observation calculations with finite Decimal values, explicit unavailable/conflicting states, and evidence lineage. These are arithmetic primitives only, not event-importance, relevance, impact, causality, or forecast assessments. No production source acquisition, production adapter, full orchestration, publication, or delivery is implemented. These are development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` v2.11, readiness report `docs/16-implementation-readiness-and-release-gates.md` v5.63, and executable foundation `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` v3.8 record current scope and gates.
 
@@ -1117,3 +1117,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.31):** Synchronizes GENI-PLAN-004 to v1.47 and records the exact inspected baseline `b939c17830e8054cba13fa41dada177a57956820` after adding GENI-GATE-019 to the roadmap's documentation tree. The decision packet remains Draft; no ADR, rights, privacy, production or publication gate is changed.
+
+
+**Revision Note (v16.32):** Records the corrected GENI-PLAN-004 v1.47 footer and updates the inspected baseline to `40e64e9216f2b73a6aef0684e7d48f2bf63b4b71`. The Gate A decision packet remains a draft; no ADR, rights, privacy, production or publication gate is changed.
