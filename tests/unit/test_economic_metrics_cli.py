@@ -137,7 +137,7 @@ def test_calculate_metrics_document_rejects_naive_timestamps() -> None:
     current = payload["current"]
     assert isinstance(current, dict)
     current["observed_at"] = "2026-12-01T10:00:00"
-    with pytest.raises(ValueError, match="timezone-aware"):
+    with pytest.raises(ValueError, match="RFC-3339"):
         calculate_metrics_document(payload)
 
 
