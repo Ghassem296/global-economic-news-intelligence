@@ -16,6 +16,11 @@ from fixture_report_slice import (
     ReportVersionFixture,
     build_fixture_report,
 )
+from fixture_report_ports import (
+    AnalysisAppendDTO,
+    EvidenceAppendDTO,
+    ReportAppendDTO,
+)
 
 from global_economic_news_intelligence.application.article_revision_commands import (
     PersistArticleRevisionCommand,
@@ -69,6 +74,39 @@ class FixtureReportStore:
         self.evidence: dict[str, EvidenceFixture] = {}
         self.analyses: dict[str, AnalysisFixture] = {}
         self.reports: dict[str, ReportVersionFixture] = {}
+
+    def append_evidence(
+        self, command: EvidenceAppendDTO, *, uow: UnitOfWork
+    ) -> EvidenceFixture:
+        if not isinstance(uow, FixtureAtomicUnitOfWork):
+            raise TypeError("fixture evidence append requires the shared fixture UnitOfWork")
+        item = command.evidence
+        if item.evidence_id in self.evidence:
+            raise ValueError(f"duplicate fixture evidence: {item.evidence_id}")
+        self.evidence[item.evidence_id] = item
+        return item
+
+    def append_analysis(
+        self, command: AnalysisAppendDTO, *, uow: UnitOfWork
+    ) -> AnalysisFixture:
+        if not isinstance(uow, FixtureAtomicUnitOfWork):
+            raise TypeError("fixture analysis append requires the shared fixture UnitOfWork")
+        item = command.analysis
+        if item.analysis_id in self.analyses:
+            raise ValueError(f"duplicate fixture analysis: {item.analysis_id}")
+        self.analyses[item.analysis_id] = item
+        return item
+
+    def append_report(
+        self, command: ReportAppendDTO, *, uow: UnitOfWork
+    ) -> ReportVersionFixture:
+        if not isinstance(uow, FixtureAtomicUnitOfWork):
+            raise TypeError("fixture report append requires the shared fixture UnitOfWork")
+        item = command.report
+        if item.report_id in self.reports:
+            raise ValueError(f"duplicate fixture report: {item.report_id}")
+        self.reports[item.report_id] = item
+        return item
 
 
 class FixtureAtomicUnitOfWork:
@@ -191,16 +229,12 @@ class FixtureArticleToReportOrchestrator:
                 raise RuntimeError("injected failure after ArticleRevision writes")
 
             for item in evidence:
-                if item.evidence_id in self._report_store.evidence:
-                    raise ValueError(f"duplicate fixture evidence: {item.evidence_id}")
-                self._report_store.evidence[item.evidence_id] = item
+                self._report_store.append_evidence(EvidenceAppendDTO(item), uow=uow)
             if fail_after == "evidence":
                 raise RuntimeError("injected failure after evidence writes")
 
             for item in analyses:
-                if item.analysis_id in self._report_store.analyses:
-                    raise ValueError(f"duplicate fixture analysis: {item.analysis_id}")
-                self._report_store.analyses[item.analysis_id] = item
+                self._report_store.append_analysis(AnalysisAppendDTO(item), uow=uow)
             if fail_after == "analysis":
                 raise RuntimeError("injected failure after analysis writes")
 
@@ -210,7 +244,7 @@ class FixtureArticleToReportOrchestrator:
             if request.evidence != evidence or request.analyses != analyses:
                 raise ValueError("report inputs must equal the child fixture writes")
             report = build_fixture_report(request)
-            self._report_store.reports[report.report_id] = report
+            self._report_store.append_report(ReportAppendDTO(report), uow=uow)
             if fail_after == "report":
                 raise RuntimeError("injected failure after report write")
 
