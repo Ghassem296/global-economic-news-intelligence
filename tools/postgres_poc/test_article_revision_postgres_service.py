@@ -2038,3 +2038,103 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         ).fetchone()
         self.assertEqual(statuses, ("REVOKED", "REVOKED"))
         self.assertEqual(self._counts(), (1, 1, 1))
+
+
+    def test_fixture_aggregate_writes_rollback_as_one_unit(self) -> None:
+        """Evidence, Analysis, and Report writes share one caller-owned PoC UoW."""
+        persisted = self.service.execute(
+            PersistArticleRevisionCommand(
+                make_metadata(key="atomic-fixture-aggregate-slice"),
+                make_revision("Synthetic policy event for aggregate atomicity"),
+            )
+        )
+        event_id = str(uuid.uuid4())
+        event_uow = self.factory.begin()
+        try:
+            event_uow.connection.execute(
+                "INSERT INTO events (event_id) VALUES (%s)",
+                (uuid.UUID(event_id),),
+            )
+            event_uow.commit()
+        except BaseException:
+            event_uow.rollback()
+            raise
+
+        evidence_input = EvidenceAppendFixture(
+            evidence_id="fixture-evidence-atomicity",
+            origin_type="SYNTHETIC_FIXTURE",
+            source_reference="synthetic://fixture/aggregate-atomicity",
+            evidence_text="Synthetic evidence only; no external source content.",
+            rights_assessment_references=("fixture-rights:atomicity-test-only",),
+            observed_at=NOW,
+            location_uri="synthetic://fixture/aggregate-atomicity/location-1",
+        )
+        evidence_fixture = EvidenceFixture(
+            evidence_id=evidence_input.evidence_id,
+            source_reference=evidence_input.source_reference,
+            origin=evidence_input.origin_type,
+            rights_assessment_reference=evidence_input.rights_assessment_references[0],
+        )
+        analyses = tuple(
+            AnalysisFixture(
+                analysis_id=f"fixture-analysis-atomic-{kind.value.lower()}",
+                event_id=event_id,
+                analysis_type=kind,
+                version="fixture-analysis-version-1",
+                content=f"Synthetic supplied assessment for {kind.value}; no conclusion asserted.",
+                structured_output_json=json.dumps(
+                    {"fixture_only": True, "uncertainty": "not_established"},
+                    sort_keys=True,
+                ),
+                schema_version="fixture-analysis-schema-v1",
+                methodology_version="fixture-methodology-v1",
+                confidence=None,
+                evidence_uses=(
+                    EvidenceUse(evidence_input.evidence_id, EvidenceUsage.CONTEXT),
+                ),
+                article_revision_ids=(persisted.revision_id,),
+            )
+            for kind in AssessmentType
+        )
+        report = build_fixture_report(
+            ReportRequest(
+                report_id=str(uuid.uuid4()),
+                version="fixture-report-version-atomic",
+                report_type="SYNTHETIC_EVENT_REPORT",
+                report_scope=f"event:{event_id}",
+                title="Synthetic aggregate atomicity test",
+                language="en",
+                template_version="fixture-report-template-v1",
+                generated_at=NOW,
+                event_ids=(event_id,),
+                article_revision_ids=(persisted.revision_id,),
+                analyses=analyses,
+                evidence=(evidence_fixture,),
+            )
+        )
+
+        evidence_repository = PostgreSQLEvidenceRepository(self.factory)
+        analysis_repository = PostgreSQLAnalysisRepository(self.factory)
+        report_repository = PostgreSQLReportRepository(self.factory)
+        bad_manifest = json.loads(report.content_manifest_json)
+        bad_manifest["report_analysis_links"][0]["analysis_id"] = str(uuid.uuid4())
+        invalid_report = replace(
+            report,
+            report_id=str(uuid.uuid4()),
+            content_manifest_json=json.dumps(bad_manifest, sort_keys=True),
+        )
+
+        aggregate_uow = self.factory.begin()
+        try:
+            evidence_repository.append_evidence(evidence_input, aggregate_uow)
+            for analysis in analyses:
+                analysis_repository.append_analysis(analysis, aggregate_uow)
+            with self.assertRaises(psycopg.errors.ForeignKeyViolation):
+                report_repository.append_report_version(invalid_report, aggregate_uow)
+        finally:
+            aggregate_uow.rollback()
+
+        self.assertIsNone(evidence_repository.get_by_id(evidence_input.evidence_id))
+        for analysis in analyses:
+            self.assertIsNone(analysis_repository.get_by_id(analysis.analysis_id))
+        self.assertIsNone(report_repository.get_by_id(invalid_report.report_id))
