@@ -18,6 +18,8 @@ from global_economic_news_intelligence.domain.content_rights_contracts import (
     RightsOperation,
     decide_content_persistence,
     is_rights_assessment_effective,
+    is_retention_due,
+    retention_deadline,
 )
 
 NOW = datetime(2026, 11, 26, 12, 0, tzinfo=UTC)
@@ -370,4 +372,43 @@ def test_assessment_rejects_untyped_operation_and_status() -> None:
             rights_profile_reference="profile-1",
             assessed_at=NOW,
             effective_from=NOW,
+        )
+
+
+
+def test_limited_retention_deadline_is_exact_and_exclusive() -> None:
+    retained_at = NOW
+    deadline = retention_deadline(policy(), retained_at=retained_at)
+    assert deadline == retained_at + timedelta(days=1)
+    assert not is_retention_due(
+        policy(), retained_at=retained_at, at=deadline - timedelta(microseconds=1)
+    )
+    assert is_retention_due(policy(), retained_at=retained_at, at=deadline)
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        ContentRetentionMode.NO_PERSISTENT_CONTENT,
+        ContentRetentionMode.TEMPORARY_PROCESSING_ONLY,
+        ContentRetentionMode.LICENSED_PERSISTENT_STORAGE,
+        ContentRetentionMode.UNRESTRICTED_BY_DOCUMENTED_POLICY,
+    ],
+)
+def test_non_limited_retention_modes_have_no_bounded_deadline(
+    mode: ContentRetentionMode,
+) -> None:
+    assert retention_deadline(policy(mode), retained_at=NOW) is None
+    assert not is_retention_due(policy(mode), retained_at=NOW, at=NOW)
+
+
+def test_retention_deadline_rejects_naive_timestamp() -> None:
+    with pytest.raises(ValueError, match="timezone-aware"):
+        retention_deadline(policy(), retained_at=datetime(2026, 11, 26, 12, 0))
+
+
+def test_retention_due_rejects_naive_current_time() -> None:
+    with pytest.raises(ValueError, match="timezone-aware"):
+        is_retention_due(
+            policy(), retained_at=NOW, at=datetime(2026, 11, 27, 12, 0)
         )
