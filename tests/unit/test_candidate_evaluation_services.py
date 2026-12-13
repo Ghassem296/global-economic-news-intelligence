@@ -22,6 +22,7 @@ from global_economic_news_intelligence.domain.event_match_contracts import (
 )
 from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 
+
 class FakeOperationIdempotency:
     def __init__(self) -> None:
         self.entries: dict[tuple[str, str], tuple[str, str | None]] = {}
