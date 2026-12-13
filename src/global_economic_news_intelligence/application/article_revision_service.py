@@ -204,9 +204,14 @@ class ArticleRevisionService:
 
     def execute(self, command: PersistArticleRevisionCommand) -> PersistArticleRevisionResult:
         """Run the command in a service-owned transaction."""
+        if not isinstance(command, PersistArticleRevisionCommand):
+            raise TypeError("command must be a PersistArticleRevisionCommand.")
+        metadata = command.metadata
+        self._require_authorization(metadata, self._resource_reference(command))
+        self._require_content_rights(command.revision, metadata)
         uow = self._uow_factory.begin()
         try:
-            result, replayed = self.execute_in_uow(command, uow)
+            result, replayed = self.execute_in_uow(command, uow, preflight=False)
             if replayed:
                 uow.rollback()
             else:
@@ -218,7 +223,7 @@ class ArticleRevisionService:
             raise
 
     def execute_in_uow(
-        self, command: PersistArticleRevisionCommand, uow: UnitOfWork
+        self, command: PersistArticleRevisionCommand, uow: UnitOfWork, *, preflight: bool = True
     ) -> tuple[PersistArticleRevisionResult, bool]:
         """Participate in a caller-owned transaction without committing or rolling it back.
 
@@ -229,8 +234,9 @@ class ArticleRevisionService:
         metadata = command.metadata
         revision = command.revision
         resource_reference = self._resource_reference(command)
-        self._require_authorization(metadata, resource_reference)
-        self._require_content_rights(revision, metadata)
+        if preflight:
+            self._require_authorization(metadata, resource_reference)
+            self._require_content_rights(revision, metadata)
         request_fingerprint = self._request_fingerprint(command)
         # Revalidate in the caller's transaction; policy and rights versions must
         # remain stable through the caller's eventual commit or rollback.
