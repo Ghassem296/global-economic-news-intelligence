@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.21  
+**Version:** 2.22  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `92bc721ccded26b188b6feeee9f1486c6a22f105`
+**Inspected exact-main repository commit:** `c72501bc8c562061232674af4f03815630b35fa7`
 **Audited executable code/test commit:** `4d798126aaf1375f891760b6be9789906e4f64a0`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -227,3 +227,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.21):** Refreshes inspected exact-main HEAD to `92bc721ccded26b188b6feeee9f1486c6a22f105` and records that executable code/tests remain at `4d798126aaf1375f891760b6be9789906e4f64a0` because the intervening change is documentation-only. Exact-HEAD Application CI `49120521909` passed 395 tests; Documentation Validation `49120521939` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49120521957` passed 88 tests in 15.340 seconds and uploaded artifact `16679300260` (SHA-256 `f0b1caabc26dd4ce1310212ccc72213d74b9a0195952171504a00257984d76e5`). No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
+
+
+**Revision Note (v2.22):** Refreshes the inspected exact-main HEAD to `c72501bc8c562061232674af4f03815630b35fa7`; executable code/tests remain at `4d798126aaf1375f891760b6be9789906e4f64a0`. Exact-HEAD Application CI `49121127074` passed 395 tests; Documentation Validation `49121127072` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49121127130` passed 88 tests and uploaded artifact `16678837334` (SHA-256 `775e5bc2a1be318c142a835b55bc5330fb1bb34a723a02b7d8d1271a5be2a7fc`). No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
