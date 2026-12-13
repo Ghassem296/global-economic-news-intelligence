@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.26
+**Version:** 16.27
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
@@ -179,7 +179,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.24 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.27 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.31 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.53 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-02 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.24 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
@@ -1101,3 +1101,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.26):** Synchronizes GENI-READY-016 v5.74 and GENI-AUDIT-018 v2.24 with inspected exact-main HEAD `9658faad475fe08db57a6c8a93c17b97c3372916`. All three exact-HEAD workflows succeeded: Application CI `49123568066`, Documentation Validation `49123568065`, and PostgreSQL persistence PoC `49123568097`. The executable code/test snapshot remains `4d798126aaf1375f891760b6be9789906e4f64a0`. The registry refresh records document versions and the verified baseline only; no ADR approval, rights authorization, production qualification, or capability activation is implied.
+
+
+**Revision Note (v16.27):** Corrects the registry's self-inventory row to match its v16.27 header after the v16.26 synchronization. The follow-up Documentation Validation failure identified only this stale self-version entry; the controlled readiness/audit versions and inspected baseline remain unchanged. No approval or capability status changes.
