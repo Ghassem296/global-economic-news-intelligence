@@ -2,10 +2,10 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-FOUNDATION-017  
-**Version:** 3.7  
+**Version:** 3.8  
 **Status:** Proposed — Executable baseline; architecture approval remains governed by ADRs  
 **Owner:** Project Owner  
-**Last Updated:** 2026-11-29
+**Last Updated:** 2026-12-13
 
 ---
 
@@ -257,6 +257,19 @@ The Python domain package implements pure transition/projection rules and typed 
 
 The first executable baseline includes the Python package, validated configuration, safe error primitives, allowlisted structured logging, pure lifecycle policies and typed payload contracts, the ArticleRevision command/service and technology-neutral repository ports, CLI, unit tests (including domain dependency-boundary enforcement), Ruff, mypy, and application CI. It deliberately does not include a durable production persistence adapter/UnitOfWork, external source fetcher, LLM adapter, publication client, or delivery adapter. These remain gated by their corresponding ADRs and evidence in Document 16.
 
+
+### 12.1 Descriptive economic observation metrics
+
+The pure domain module `economic_metrics.py` provides arithmetic-only calculations over explicitly supplied, sourced economic observations:
+
+- Absolute period change (current minus previous).
+- Percentage period change using the explicit previous-value denominator; a zero baseline returns `NOT_CALCULABLE` with `ZERO_BASELINE`, never an invented numeric value.
+- Actual-versus-consensus surprise (actual minus consensus) for the same series and period.
+- Explicit observation states (`UNAVAILABLE`, `CONFLICTING`, `NOT_ESTABLISHED`, `NOT_APPLICABLE`) that cannot carry a numeric value and are never coerced to zero.
+- Finite Decimal arithmetic, timezone-aware observation timestamps, same-series/unit/period compatibility checks, and exact evidence-reference lineage on every derived metric.
+
+These calculations describe supplied values only. They do not infer event importance, economic relevance, economic impact, causality, forecasts, confidence, or publication eligibility. No numeric scale, weight, impact threshold, or assessment methodology is selected; GENI-ADR-019 remains Proposed. The module has no network, source-acquisition, persistence, market-data, or provider dependency.
+
 ---
 
 **Revision Note (v1.3):** Aligns the executable foundation's runtime statement with the current Python 3.15-only policy enforced by package metadata, `.python-version`, and Application CI. No other architecture or capability approval is implied.
@@ -321,3 +334,6 @@ The first executable baseline includes the Python package, validated configurati
 
 
 **Revision Note (v3.7):** Requires ContentRetentionPolicy to identify the exact rights-profile reference as well as the policy version, and makes persistent-content eligibility fail closed when the assessment profile differs. This tightens policy-to-assessment binding; no authoritative profile repository or production verifier is implied.
+
+
+**Revision Note (v3.8):** Adds provenance-preserving descriptive economic observation calculations for absolute change, percentage change, and actual-versus-consensus surprise. Missing/conflicting inputs remain explicitly non-calculable, zero baselines do not produce percentage values, and all results preserve exact evidence references. This is arithmetic infrastructure only; GENI-ADR-019 remains Proposed and no impact-assessment methodology, source acquisition, or production analysis workflow is approved.
