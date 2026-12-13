@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-FOUNDATION-017  
-**Version:** 3.8  
+**Version:** 3.9  
 **Status:** Proposed — Executable baseline; architecture approval remains governed by ADRs  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13
@@ -337,3 +337,6 @@ These calculations describe supplied values only. They do not infer event import
 
 
 **Revision Note (v3.8):** Adds provenance-preserving descriptive economic observation calculations for absolute change, percentage change, and actual-versus-consensus surprise. Missing/conflicting inputs remain explicitly non-calculable, zero baselines do not produce percentage values, and all results preserve exact evidence references. This is arithmetic infrastructure only; GENI-ADR-019 remains Proposed and no impact-assessment methodology, source acquisition, or production analysis workflow is approved.
+
+
+**Revision Note (v3.9):** Expands economic-metrics CLI regression coverage across every non-observed observation status, proving that unavailable/conflicting/not-established/not-applicable observations carry null values and remain non-calculable, while observed observations reject null values. This is a validation/test hardening only; no schema vocabulary, assessment methodology, source acquisition, persistence adapter, or production capability is added.
