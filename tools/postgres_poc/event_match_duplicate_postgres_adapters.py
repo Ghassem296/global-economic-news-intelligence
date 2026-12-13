@@ -24,7 +24,6 @@ from global_economic_news_intelligence.domain.event_match_contracts import (
 from global_economic_news_intelligence.domain.workflows.lifecycle import EventMatchOutcome
 
 
-
 def _connection(uow: UnitOfWork) -> Any:
     if not isinstance(uow, PostgreSQLUnitOfWork):
         raise TypeError("PoC decision repositories require PostgreSQLUnitOfWork.")
