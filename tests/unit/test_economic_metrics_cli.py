@@ -151,6 +151,68 @@ def test_input_schema_declares_observation_status_value_consistency() -> None:
     assert condition["then"]["properties"]["value"]["type"] == "string"
     assert condition["else"]["properties"]["value"]["type"] == "null"
 
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        "UNAVAILABLE",
+        "CONFLICTING",
+        "NOT_ESTABLISHED",
+        "NOT_APPLICABLE",
+    ],
+)
+def test_non_observed_statuses_require_null_values(status: str) -> None:
+    payload = document()
+    payload["current"] = observation(
+        period="2026-Q4",
+        value=None,
+        evidence="evidence:non-observed",
+        status=status,
+    )
+    result = calculate_metrics_document(payload)
+    metrics = result["metrics"]
+    assert isinstance(metrics, list)
+    assert [item["status"] for item in metrics] == [
+        "NOT_CALCULABLE",
+        "NOT_CALCULABLE",
+        "NOT_CALCULABLE",
+    ] if payload["consensus"] is not None else [
+        "NOT_CALCULABLE",
+        "NOT_CALCULABLE",
+    ]
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        "UNAVAILABLE",
+        "CONFLICTING",
+        "NOT_ESTABLISHED",
+        "NOT_APPLICABLE",
+    ],
+)
+def test_non_observed_statuses_reject_numeric_values(status: str) -> None:
+    payload = document()
+    payload["current"] = observation(
+        period="2026-Q4",
+        value="105.25",
+        evidence="evidence:invalid",
+        status=status,
+    )
+    with pytest.raises(ValueError, match="Non-OBSERVED observations"):
+        calculate_metrics_document(payload)
+
+
+def test_observed_status_rejects_null_value() -> None:
+    payload = document()
+    payload["current"] = observation(
+        period="2026-Q4",
+        value=None,
+        evidence="evidence:invalid-observed",
+    )
+    with pytest.raises(ValueError, match="OBSERVED observations require"):
+        calculate_metrics_document(payload)
+
 def test_calculate_metrics_document_rejects_naive_timestamps() -> None:
     payload = document()
     current = payload["current"]
