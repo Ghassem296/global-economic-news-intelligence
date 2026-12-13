@@ -137,11 +137,15 @@ class FixtureArticleToReportOrchestrator:
         report_request_factory: Callable[[str], ReportRequest],
         fail_after: str | None = None,
     ) -> FixtureOrchestrationResult:
+        # Fail closed before opening a transaction; repeat checks inside the UoW below.
+        self._article_revisions.preflight(command)
         factory = self._dependencies["uow_factory"]
         raw_uow = factory.begin()
         uow = FixtureAtomicUnitOfWork(raw_uow, self._dependencies, self._report_store)
         try:
-            persisted, replayed = self._article_revisions.execute_in_uow(command, uow)
+            persisted, replayed = self._article_revisions.execute_in_uow(
+                command, uow, preflight=False
+            )
             if replayed:
                 existing = self._report_store.reports.get(
                     report_request_factory(persisted.revision_id).report_id
