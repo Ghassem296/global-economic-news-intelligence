@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.58  
+**Version:** 5.59  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Audited exact-main snapshot `8768855b5f130b392fbd60dc5e65caabe298383c` (2026-12-13); core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI run `49105833571` passed 328 tests with Ruff and mypy; Documentation Validation run `49105833634` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49105833619` passed 87 tests and uploaded artifact `16672369178`. The PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Audited exact-main snapshot `048dbe800fc41d4ec86c642b0c6c02ff77788ec9` (2026-12-13); core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI run `49106496503` passed 328 tests with Ruff and mypy; Documentation Validation run `49106496517` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49106496487` passed 88 tests and uploaded artifact `16672718109`. The PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The audited exact-main code/test snapshot is `8768855b5f130b392fbd60dc5e65caabe298383c`; core application source remains at baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI (`49105833571`) passed 328 tests with Ruff and mypy; Documentation Validation (`49105833634`) passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49105833619`) passed 87 tests in 19.413 seconds. The PoC persists ArticleRevision, EventMatch/duplicate decision history and link lifecycle, and fixture-only Evidence, Analysis, and Report aggregates with provenance links. Stale case versions/predecessors are rejected and append-only records are guarded by database triggers. Candidate scores and decisions remain explicit synthetic fixtures; Event is pre-seeded and report composition remains test support. This is a bounded persistence milestone, not a complete application-level vertical slice or production workflow.
+The audited exact-main code/test snapshot is `048dbe800fc41d4ec86c642b0c6c02ff77788ec9`; core application source remains at baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI (`49106496503`) passed 328 tests with Ruff and mypy; Documentation Validation (`49106496517`) passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49106496487`) passed 88 tests. The PoC persists ArticleRevision, EventMatch/duplicate decision history and link lifecycle, and fixture-only Evidence, Analysis, and Report aggregates with provenance links. Failure-injection tests prove caller-owned UnitOfWork rollback for partial EventMatch and duplicate writes after database constraint violations. Stale case versions/predecessors are rejected and append-only records are guarded by database triggers. Candidate scores and decisions remain explicit synthetic fixtures; Event is pre-seeded and report composition remains test support. This is a bounded persistence milestone, not a complete application-level vertical slice or production workflow.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -277,7 +277,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.58  
+**Version:** 5.59  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-13
 
@@ -722,3 +722,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.58):** Corrects the readiness header baseline to the exact-main snapshot `8768855b5f130b392fbd60dc5e65caabe298383c`, aligning it with the already-recorded v5.57 assessment and the synchronized current-state audit. Exact-commit Application CI (`49105833571`, 328 tests), Documentation Validation (`49105833634`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49105833619`, 87 tests; artifact `16672369178`) succeeded. No readiness verdict, ADR status, production qualification, rights authorization, or capability activation changes.
+
+
+**Revision Note (v5.59):** Refreshes exact-main readiness evidence to `048dbe800fc41d4ec86c642b0c6c02ff77788ec9`. Application CI (`49106496503`, 328 tests), Documentation Validation (`49106496517`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49106496487`, 88 tests; artifact `16672718109`) all succeeded. Adds database-failure rollback evidence for EventMatch and duplicate candidate/decision writes within caller-owned UnitOfWork transactions. All inputs remain synthetic; the readiness verdict, ADR status, production qualification, rights authorization, and capability gates are unchanged.
