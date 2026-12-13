@@ -21,6 +21,40 @@
       "type": "array",
       "minItems": 2,
       "maxItems": 3,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": { "const": "ABSOLUTE_CHANGE" }
+            },
+            "required": ["kind"]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": { "const": "PERCENT_CHANGE" }
+            },
+            "required": ["kind"]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": { "const": "CONSENSUS_SURPRISE" }
+            },
+            "required": ["kind"]
+          },
+          "maxContains": 1
+        }
+      ],
       "items": {
         "type": "object",
         "additionalProperties": false,
