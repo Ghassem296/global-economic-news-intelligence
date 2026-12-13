@@ -29,7 +29,10 @@ from fixture_report_slice import (
     build_fixture_report,
 )
 from test_article_revision_service import (
+    FakeArticleRepository,
+    FakeArticleRevisionRepository,
     FakeContentRights,
+    FakeIdempotency,
     FakeUnitOfWorkFactory,
     build_service,
     make_metadata,
