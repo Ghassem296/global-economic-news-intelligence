@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.65  
+**Version:** 5.66  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Audited exact-main code/test snapshot `4cf10cb027c881e4ad2cb5829a7093b80abe8b5c` (2026-12-13). Exact-commit Application CI `49116878120` passed 382 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49116878152` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49116878064` passed 88 tests and uploaded artifact `16677098186` (SHA-256 `736238504c0b3e02258fb261bfee048b8327662b6b1d113938cc54d9ee346116`). The output schema now enforces exactly one absolute-change metric, exactly one percentage-change metric, and at most one consensus-surprise metric, while retaining decimal-string and status/value constraints. These are interchange/arithmetic safeguards only: no importance/relevance/impact methodology, source acquisition, production adapter, or end-to-end orchestrator is implemented. The PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Audited exact-main code/test snapshot `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435` (2026-12-13). Exact-commit Application CI `49118367798` passed 383 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49118367779` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49118367772` passed 88 tests in 15.396 seconds and uploaded artifact `16678460355` (SHA-256 `99f161a95a55ae1adb49e6584facaec402a0c1be166b3fa8cafce2c3b2da0bd1`). The input schema now requires a decimal string when observation status is `OBSERVED` and null for every other status, matching the domain invariant; a regression test guards this schema rule. The output schema continues to enforce exactly one absolute-change metric, exactly one percentage-change metric, and at most one consensus-surprise metric, with decimal-string and status/value constraints. These are interchange/arithmetic safeguards only: no importance/relevance/impact methodology, source acquisition, production adapter, or end-to-end orchestrator is implemented. The PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -743,3 +743,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.65):** Refreshes the readiness baseline to exact `main` commit `4cf10cb027c881e4ad2cb5829a7093b80abe8b5c` and records successful Application CI (`49116878120`, 382 tests), Documentation Validation (`49116878152`), and PostgreSQL disposable PoC (`49116878064`, 88 tests; artifact `16677098186`). Records output-schema metric-cardinality constraints. No ADR acceptance, production qualification, rights authorization, or capability activation is implied.
+
+
+**Revision Note (v5.66):** Refreshes the exact-main readiness baseline to `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435` and records successful Application CI (`49118367798`, 383 tests), Documentation Validation (`49118367779`), and PostgreSQL disposable PoC (`49118367772`, 88 tests; artifact `16678460355`). Records the input-schema OBSERVED/value consistency rule. The readiness verdict, ADR statuses, rights gates, and production capability boundaries are unchanged.
