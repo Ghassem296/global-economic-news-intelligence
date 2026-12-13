@@ -4,6 +4,12 @@ from datetime import UTC, datetime
 
 import pytest
 
+from test_article_revision_service import (
+    FakeAuthorization,
+    FakeUnitOfWorkFactory,
+    make_metadata,
+)
+
 from global_economic_news_intelligence.application.decision_services import (
     DuplicateCandidateEvaluationService,
     EventMatchEvaluationService,
@@ -16,12 +22,6 @@ from global_economic_news_intelligence.domain.event_match_contracts import (
     EvaluateEventMatchCandidate,
 )
 from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
-from test_article_revision_service import (
-    FakeAuthorization,
-    FakeUnitOfWorkFactory,
-    make_metadata,
-)
-
 
 class FakeOperationIdempotency:
     def __init__(self) -> None:
