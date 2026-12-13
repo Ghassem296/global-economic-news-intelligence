@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.24
+**Version:** 16.26
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
@@ -169,7 +169,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.10 | Draft — Under Architecture Review | Published | Project Owner | 2026-12-02 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.43 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.73 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-13 | No architectural approval implied |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.74 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-13 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.10 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published on main | Project Owner | 2026-12-13 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -182,7 +182,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.24 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.31 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.53 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-02 | Pending documentation review |
-| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.23 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
+| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.24 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
 | N/A | Repository README / Project Entry Point | `README.md` | N/A | Entry-point document | Published | Not stated in file metadata | Not stated | Not applicable |
 
@@ -413,7 +413,7 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `23a265b056b1bffcfec0085de88e7940e726397b`
+**Baseline Commit Inspected:** `9658faad475fe08db57a6c8a93c17b97c3372916`
 
 This repository-only snapshot reflects audited `main` code commit `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`. Application CI run `49110763966` passed 356 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation run `49110763947` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49110763950` passed 88 tests in 19.716 seconds (artifact `16674752028`, SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). The domain now includes descriptive economic observation calculations with finite Decimal values, explicit unavailable/conflicting states, and evidence lineage. These are arithmetic primitives only, not event-importance, relevance, impact, causality, or forecast assessments. No production source acquisition, production adapter, full orchestration, publication, or delivery is implemented. These are development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` v2.11, readiness report `docs/16-implementation-readiness-and-release-gates.md` v5.63, and executable foundation `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` v3.8 record current scope and gates.
 
@@ -1098,3 +1098,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.25):** Synchronizes GENI-READY-016 v5.73 and GENI-AUDIT-018 v2.23. The inspected baseline is `23a265b056b1bffcfec0085de88e7940e726397b`; the executable source/test snapshot remains `4d798126aaf1375f891760b6be9789906e4f64a0`. The documentation-only synchronization updates the controlled document versions and records the last fully green pre-refresh exact-HEAD workflow set (`68de7672962cef8a48f900c030199430ae9067fa`; Application CI `49121282036`, Documentation Validation `49121282072`, PostgreSQL PoC `49121281959`). The intermediate documentation-validator failure exposed the stale registry entries and is corrected by this revision. No ADR approval or production capability is implied.
+
+
+**Revision Note (v16.26):** Synchronizes GENI-READY-016 v5.74 and GENI-AUDIT-018 v2.24 with inspected exact-main HEAD `9658faad475fe08db57a6c8a93c17b97c3372916`. All three exact-HEAD workflows succeeded: Application CI `49123568066`, Documentation Validation `49123568065`, and PostgreSQL persistence PoC `49123568097`. The executable code/test snapshot remains `4d798126aaf1375f891760b6be9789906e4f64a0`. The registry refresh records document versions and the verified baseline only; no ADR approval, rights authorization, production qualification, or capability activation is implied.
