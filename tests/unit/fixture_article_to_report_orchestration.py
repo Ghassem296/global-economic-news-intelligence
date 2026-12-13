@@ -106,7 +106,9 @@ class FixtureAtomicUnitOfWork:
             target.__dict__.clear()
             target.__dict__.update(self._state_from_snapshot(self._snapshot[name]))
         self._report_store.__dict__.clear()
-        self._report_store.__dict__.update(self._state_from_snapshot(self._snapshot["report_store"]))
+        self._report_store.__dict__.update(
+            self._state_from_snapshot(self._snapshot["report_store"])
+        )
 
     @staticmethod
     def _state_from_snapshot(snapshot: object) -> dict[str, object]:
@@ -171,9 +173,13 @@ class FixtureArticleToReportOrchestrator:
                     report_request_factory(persisted.revision_id).report_id
                 )
                 if existing is None:
-                    raise RuntimeError("idempotent ArticleRevision replay has no matching fixture report")
+                    raise RuntimeError(
+                        "idempotent ArticleRevision replay has no matching fixture report"
+                    )
                 uow.rollback()
-                return FixtureOrchestrationResult(persisted.article_id, persisted.revision_id, existing)
+                return FixtureOrchestrationResult(
+                    persisted.article_id, persisted.revision_id, existing
+                )
 
             if fail_after == "article":
                 raise RuntimeError("injected failure after ArticleRevision writes")
