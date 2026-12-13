@@ -151,4 +151,8 @@ def test_synthetic_article_revision_flows_into_evidence_analysis_and_report() ->
     assert len(unit_of_work_factory.items) == 2
     assert rights.metadata_calls[1][2] is unit_of_work_factory.items[0]
     assert rights.metadata_calls[3][2] is unit_of_work_factory.items[1]
-    assert all(item.committed and not item.rolled_back for item in unit_of_work_factory.items)
+    assert unit_of_work_factory.items[0].committed
+    assert not unit_of_work_factory.items[0].rolled_back
+    # A verified replay performs the transaction-bound rights check but opens no writes.
+    assert not unit_of_work_factory.items[1].committed
+    assert unit_of_work_factory.items[1].rolled_back
