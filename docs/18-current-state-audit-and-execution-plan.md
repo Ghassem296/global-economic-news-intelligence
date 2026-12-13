@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.8  
+**Version:** 2.9  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main commit:** `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`  
+**Audited exact-main commit:** `66582dc953e54a69377b20d12313b589b9d7f196`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,19 +18,19 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The current `main` commit `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` has successful exact-commit Application CI (`49107076619`), Documentation Validation (`49107076544`), and PostgreSQL persistence PoC (`49107076522`). Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 validator tests; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests with no failures or errors. The PoC persists ArticleRevision, fixture-only Evidence/Analysis/Report aggregates, EventMatch candidate/decision history and gated Article/Event link lifecycle, and pairwise duplicate candidate/decision history. Application-level EventMatchDecisionService and DuplicateDecisionService add authorization preflight, transaction-bound rechecks, and same-transaction idempotency for decision/link writes. Integration tests verify authorization revocation, exact replay, key-reuse conflict, stale decision/version rejection, and append-only history. Candidate scores and decisions remain synthetic; case/candidate creation and evaluation still lack rights-aware application services. No matching algorithm, clustering, production adapter, or complete application-level orchestration is implied.
+The audited `main` snapshot `66582dc953e54a69377b20d12313b589b9d7f196` has successful exact-commit Application CI (`49107809696`), Documentation Validation (`49107809714`), and PostgreSQL persistence PoC (`49107809666`). Application CI passed 328 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed 23 validator tests and repository-wide checks; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 88 tests in 15.272 seconds and uploaded artifact `16673945326` (SHA-256 `0b94adb93f3b302ebf931030bd0d21f77596866f321a2cc4ff9c81e2202674a6`). The immediately preceding code/test snapshot is `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`; the three commits between it and the audited snapshot are documentation-only. The PoC persists ArticleRevision, fixture-only Evidence/Analysis/Report aggregates, EventMatch candidate/decision history and gated Article/Event link lifecycle, and pairwise duplicate candidate/decision history. Application-level EventMatchDecisionService and DuplicateDecisionService add authorization preflight, transaction-bound rechecks, and same-transaction idempotency for decision/link writes. Integration tests verify authorization revocation, exact replay, key-reuse conflict, stale decision/version rejection, and append-only history. Candidate scores and decisions remain synthetic; case/candidate creation and evaluation still lack rights-aware application services. No matching algorithm, clustering, production adapter, or complete application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main code/test snapshot is `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` (2026-12-13). It includes PoC-only EventMatch/duplicate-decision, Evidence/Analysis/Report repositories and lifecycle integration coverage, plus application-level authorized/idempotent decision services; no production adapters were added. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49107076619`), Documentation Validation (`49107076544`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49107076522`).
+The application source/test snapshot is `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`; the audited exact-main repository snapshot is `66582dc953e54a69377b20d12313b589b9d7f196` (2026-12-13). The three commits after the source/test snapshot are documentation-only. The source/test snapshot includes PoC-only EventMatch/duplicate-decision, Evidence/Analysis/Report repositories and lifecycle integration coverage, plus application-level authorized/idempotent decision services; no production adapters were added. All three push-triggered workflows completed successfully on the audited exact-main commit: Application CI (`49107809696`), Documentation Validation (`49107809714`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49107809666`).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 49107076619 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 49107076522 | Success | 88 tests passed in 15.533 seconds; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16673471749`, SHA-256 `f589da9204b0d30f57759e5e6bd9df8455310f5b62dec32c9e9c06a64a54ca92`. |
-| Documentation Validation | 49107076544 | Success | 23 validator tests and repository-wide document validation completed successfully. |
+| Application CI | 49107809696 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 49107809666 | Success | 88 tests passed in 15.272 seconds; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16673945326`, SHA-256 `0b94adb93f3b302ebf931030bd0d21f77596866f321a2cc4ff9c81e2202674a6`. |
+| Documentation Validation | 49107809714 | Success | 23 validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -166,3 +166,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.8):** Refreshes exact-main verification to `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`. Records successful Application CI (`49107076619`, 328 tests), Documentation Validation (`49107076544`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49107076522`, 88 tests in 15.533 seconds; artifact `16673471749`, SHA-256 `f589da9204b0d30f57759e5e6bd9df8455310f5b62dec32c9e9c06a64a54ca92`). Adds application-level authorized/idempotent decision services for EventMatch decisions, ArticleEventLink activation/deactivation, and duplicate decisions. The PoC verifies authorization revocation, exact replay, idempotency key conflict, stale version/predecessor rejection, and append-only records. Candidate creation/evaluation remains PoC-only and synthetic; no production adapter, matching algorithm, rights-aware evaluation service, complete application orchestration, ADR acceptance, or production capability activation is implied.
+
+
+**Revision Note (v2.9):** Refreshes the repository audit to exact `main` snapshot `66582dc953e54a69377b20d12313b589b9d7f196` and records successful exact-commit Application CI (`49107809696`, 328 tests), Documentation Validation (`49107809714`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49107809666`, 88 tests in 15.272 seconds; artifact `16673945326`, SHA-256 `0b94adb93f3b302ebf931030bd0d21f77596866f321a2cc4ff9c81e2202674a6`). The three commits after code/test snapshot `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` are documentation-only. No production qualification, ADR acceptance, rights authorization, or capability activation is implied.
