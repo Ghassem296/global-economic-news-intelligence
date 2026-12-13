@@ -1,0 +1,140 @@
+"""Synthetic end-to-end proof from ArticleRevision persistence to report composition.
+
+The test deliberately uses in-memory adapters and explicitly synthetic fixture
+identifiers. It performs no network access, source collection, provider egress,
+database persistence, publication, or delivery.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+from datetime import UTC, datetime
+
+from fixture_report_slice import (
+    AnalysisFixture,
+    AssessmentType,
+    EvidenceFixture,
+    EvidenceUsage,
+    EvidenceUse,
+    ReportRequest,
+    build_fixture_report,
+)
+from test_article_revision_service import build_service, make_metadata, make_revision
+
+from global_economic_news_intelligence.application.article_revision_commands import (
+    PersistArticleRevisionCommand,
+)
+from global_economic_news_intelligence.domain.article_revision_contracts import (
+    SourceArticleIdentity,
+)
+
+
+def test_synthetic_article_revision_flows_into_evidence_analysis_and_report() -> None:
+    service, dependencies = build_service()
+    revision = replace(
+        make_revision("Synthetic central-bank policy announcement"),
+        source_id="fixture-source-1",
+        source_article_identity=SourceArticleIdentity(
+            "fixture:article:central-bank-001",
+            "fixture-source-identity-v1",
+        ),
+        original_url="https://fixture.invalid/articles/central-bank-001",
+        rights_assessment_references=("fixture-rights:metadata-only-allow",),
+    )
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=revision,
+    )
+
+    persisted = service.execute(command)
+
+    assert persisted.created is True
+    assert persisted.article_id == "article-1"
+    assert persisted.revision_id == "revision-1"
+
+    evidence = (
+        EvidenceFixture(
+            evidence_id="fixture-evidence-1",
+            source_reference="synthetic://fixture/central-bank-001",
+            origin="SYNTHETIC_FIXTURE",
+            rights_assessment_reference="fixture-rights:evidence-test-only",
+        ),
+    )
+    analyses = tuple(
+        AnalysisFixture(
+            analysis_id=f"fixture-analysis-{kind.value.lower()}",
+            event_id="fixture-event-1",
+            analysis_type=kind,
+            version="fixture-analysis-version-1",
+            content=(
+                f"Supplied synthetic assessment for {kind.value}; "
+                "no real-world conclusion is asserted."
+            ),
+            structured_output_json=json.dumps(
+                {
+                    "fixture_only": True,
+                    "uncertainty": "not_established",
+                    "assessment_type": kind.value,
+                },
+                sort_keys=True,
+            ),
+            schema_version="fixture-analysis-schema-v1",
+            methodology_version="fixture-methodology-v1",
+            confidence=None,
+            evidence_uses=(
+                EvidenceUse("fixture-evidence-1", EvidenceUsage.CONTEXT),
+            ),
+            article_revision_ids=(persisted.revision_id,),
+        )
+        for kind in AssessmentType
+    )
+    report_request = ReportRequest(
+        report_id="fixture-report-1",
+        version="fixture-report-version-1",
+        report_type="SYNTHETIC_EVENT_REPORT",
+        report_scope="event:fixture-event-1",
+        title="Synthetic central-bank event report",
+        language="en",
+        template_version="fixture-report-template-v1",
+        generated_at=datetime(2026, 12, 13, 9, 0, tzinfo=UTC),
+        event_ids=("fixture-event-1",),
+        article_revision_ids=(persisted.revision_id,),
+        analyses=analyses,
+        evidence=evidence,
+    )
+
+    report = build_fixture_report(report_request)
+    manifest = json.loads(report.content_manifest_json)
+
+    assert report.generation_status == "GENERATED"
+    assert report.article_revision_ids == (persisted.revision_id,)
+    assert report.analysis_ids == tuple(sorted(item.analysis_id for item in analyses))
+    assert report.evidence_ids == ("fixture-evidence-1",)
+    assert manifest["report_article_links"] == [
+        {
+            "article_revision_id": persisted.revision_id,
+            "reference_type": "INPUT",
+        }
+    ]
+    assert len(manifest["report_analysis_links"]) == len(AssessmentType)
+    assert len(manifest["report_evidence_links"]) == len(AssessmentType)
+    assert all(
+        persisted.revision_id in block["article_revision_references"]
+        for section in manifest["sections"]
+        for block in section["blocks"]
+    )
+    assert manifest["publication_boundary"].startswith("Fixture report only;")
+    assert "fixture.invalid" not in report.content
+
+    # A same-command replay is idempotent and produces the same report fingerprint.
+    replayed = service.execute(command)
+    replayed_report = build_fixture_report(report_request)
+
+    assert replayed == persisted
+    assert replayed_report.input_fingerprint == report.input_fingerprint
+    rights = dependencies["rights"]
+    assert len(rights.metadata_calls) == 2
+    unit_of_work_factory = dependencies["uow_factory"]
+    assert len(unit_of_work_factory.items) == 2
+    assert all(item.committed and not item.rolled_back for item in unit_of_work_factory.items)
