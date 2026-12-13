@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Callable
 
 from global_economic_news_intelligence.application.article_revision_commands import (
@@ -15,7 +16,9 @@ from global_economic_news_intelligence.application.article_revision_commands imp
 from global_economic_news_intelligence.application.article_revision_service import (
     ArticleRevisionService,
 )
-from global_economic_news_intelligence.domain.contracts import CommitResult, UnitOfWork
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata, CommitResult, UnitOfWork,
+)
 
 from fixture_report_slice import (
     AnalysisFixture,
@@ -24,6 +27,31 @@ from fixture_report_slice import (
     ReportVersionFixture,
     build_fixture_report,
 )
+
+
+class FixtureAuthorizationDecision(StrEnum):
+    ALLOW = "ALLOW"
+    DENY = "DENY"
+    REQUIRES_REVIEW = "REQUIRES_REVIEW"
+
+
+class FixtureAuthorizationAdapter:
+    """Test-only policy seam; review-required decisions fail closed."""
+
+    def __init__(self, decision: FixtureAuthorizationDecision) -> None:
+        self.decision = decision
+        self.calls: list[tuple[str, str, UnitOfWork | None]] = []
+
+    def is_authorized(
+        self,
+        metadata: CommandMetadata,
+        *,
+        action: str,
+        resource_reference: str,
+        uow: UnitOfWork | None,
+    ) -> bool:
+        self.calls.append((action, resource_reference, uow))
+        return self.decision is FixtureAuthorizationDecision.ALLOW
 
 
 @dataclass(frozen=True, slots=True)
