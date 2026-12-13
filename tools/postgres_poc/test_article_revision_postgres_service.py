@@ -311,7 +311,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         event_id = str(uuid.uuid4())
         self.admin.execute(
             "INSERT INTO events (event_id) VALUES (%s)",
-            (UUID(event_id),),
+            (uuid.UUID(event_id),),
         )
         self.admin.commit()
 
