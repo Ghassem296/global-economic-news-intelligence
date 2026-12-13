@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.52  
+**Version:** 5.53  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
-**Last Updated:** 2026-12-11  
-**Baseline:** Exact-main documentation snapshot `9dc3471e395711b8014eb40f7a5cd520c7d5b603` (2026-12-11); executable code baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5` is unchanged. Application CI run `48847581546` passed 327 tests with Ruff and mypy; Documentation Validation run `48847581465` passed; PostgreSQL 18.7 / Python 3.15 disposable PoC run `48847581556` passed 84 tests. The PostgreSQL PoC remains isolated experimental evidence, not production qualification.
+**Last Updated:** 2026-12-13  
+**Baseline:** Exact-main snapshot `7b0cf92cdbdf1d260aa171809a57c2750bc41034` (2026-12-11); executable code baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5` is unchanged. Exact-commit Application CI run `48848655827`, Documentation Validation run `48848655670`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `48848655700` all completed successfully. The PoC remains isolated experimental evidence, not production qualification; no test count is inferred from these reruns.
 
 ---
 
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The latest inspected executable code commit is `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the current documentation-only main snapshot is `9dc3471e395711b8014eb40f7a5cd520c7d5b603`. On that exact main snapshot, Application CI (`48847581546`) passed 327 tests with Ruff and mypy; Documentation Validation (`48847581465`) and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48847581556`, 84 tests) also succeeded. The fixture-only report composer emits a structured content manifest with typed sections and exact ReportEvent/Article/Analysis/Evidence lineage links, validates scope closure, preserves independent assessment types, rejects duplicate evidence/usage links and unreferenced evidence, and accepts only finite numeric confidence values without imposing calibration or range assumptions. This remains test support, not an application service or complete vertical slice.
+The latest inspected executable code commit is `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the current exact-main snapshot is `7b0cf92cdbdf1d260aa171809a57c2750bc41034`. The latest exact-commit Application CI (`48848655827`), Documentation Validation (`48848655670`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48848655700`) all succeeded. The commit after the executable baseline changes readiness-document metadata only. The fixture-only report composer emits a structured content manifest with typed sections and exact ReportEvent/Article/Analysis/Evidence lineage links, validates scope closure, preserves independent assessment types, rejects duplicate evidence/usage links and unreferenced evidence, and accepts only finite numeric confidence values without imposing calibration or range assumptions. This remains test support, not an application service or complete vertical slice.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -705,3 +705,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.52):** Refreshes the readiness baseline to exact documentation-only `main` snapshot `9dc3471e395711b8014eb40f7a5cd520c7d5b603` and records successful push-triggered Application CI (`48847581546`, 327 tests with Ruff/mypy), Documentation Validation (`48847581465`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48847581556`, 84 tests). The executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; no application code changed in this refresh. Repository ports remain technology-neutral; Analysis/Report field-level DTO schemas and production adapters are absent. No ADR acceptance, production qualification, rights authorization, or capability activation is implied.
+
+
+**Revision Note (v5.53):** Refreshes the exact-main baseline to `7b0cf92cdbdf1d260aa171809a57c2750bc41034` and records successful exact-commit Application CI (`48848655827`), Documentation Validation (`48848655670`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48848655700`). The executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; no new test count or production qualification is claimed. All ADR and capability gates remain unchanged.
