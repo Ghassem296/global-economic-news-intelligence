@@ -906,6 +906,32 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         finally:
             immutable_uow.rollback()
 
+        immutable_statements = (
+            (
+                "UPDATE event_match_candidate_evaluations SET overall_score = 0 WHERE candidate_evaluation_id = %s",
+                (uuid.UUID(candidate_a),),
+            ),
+            (
+                "DELETE FROM article_event_links WHERE link_id = %s",
+                (uuid.UUID(link_id),),
+            ),
+            (
+                "UPDATE duplicate_decisions SET decision_reason = 'tampered' WHERE decision_id = %s",
+                (uuid.UUID(final_duplicate_decision),),
+            ),
+            (
+                "DELETE FROM article_event_link_deactivations WHERE link_id = %s",
+                (uuid.UUID(link_id),),
+            ),
+        )
+        for statement, parameters in immutable_statements:
+            immutable_uow = self.factory.begin()
+            try:
+                with self.assertRaises(psycopg.errors.ObjectNotInPrerequisiteState):
+                    immutable_uow.connection.execute(statement, parameters)
+            finally:
+                immutable_uow.rollback()
+
     def test_existing_article_append_advances_aggregate_and_revision_numbers(self) -> None:
         first = self.service.execute(
             PersistArticleRevisionCommand(make_metadata(), make_revision())
