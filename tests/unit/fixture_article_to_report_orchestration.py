@@ -171,12 +171,16 @@ class FixtureArticleToReportOrchestrator:
                 command, uow, preflight=False
             )
             if replayed:
-                existing = self._report_store.reports.get(
-                    report_request_factory(persisted.revision_id).report_id
-                )
+                replay_request = report_request_factory(persisted.revision_id)
+                existing = self._report_store.reports.get(replay_request.report_id)
                 if existing is None:
                     raise RuntimeError(
                         "idempotent ArticleRevision replay has no matching fixture report"
+                    )
+                replay_candidate = build_fixture_report(replay_request)
+                if replay_candidate != existing:
+                    raise ValueError(
+                        "idempotency replay conflicts with the existing fixture report payload"
                     )
                 uow.rollback()
                 return FixtureOrchestrationResult(
