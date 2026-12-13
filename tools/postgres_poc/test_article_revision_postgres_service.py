@@ -475,6 +475,34 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         )
         self.assertTrue(manifest["publication_boundary"].startswith("Fixture report only;"))
 
+        bad_analysis = replace(
+            analyses[0],
+            analysis_id=str(uuid.uuid4()),
+            evidence_uses=(EvidenceUse("fixture-evidence-missing", EvidenceUsage.CONTEXT),),
+        )
+        bad_analysis_uow = self.factory.begin()
+        try:
+            with self.assertRaises(ValueError):
+                analysis_repository.append_analysis(bad_analysis, bad_analysis_uow)
+        finally:
+            bad_analysis_uow.rollback()
+        self.assertIsNone(analysis_repository.get_by_id(bad_analysis.analysis_id))
+
+        bad_manifest = json.loads(report.content_manifest_json)
+        bad_manifest["report_analysis_links"][0]["analysis_id"] = str(uuid.uuid4())
+        bad_report = replace(
+            report,
+            report_id=str(uuid.uuid4()),
+            content_manifest_json=json.dumps(bad_manifest, sort_keys=True),
+        )
+        bad_report_uow = self.factory.begin()
+        try:
+            with self.assertRaises(psycopg.errors.ForeignKeyViolation):
+                report_repository.append_report_version(bad_report, bad_report_uow)
+        finally:
+            bad_report_uow.rollback()
+        self.assertIsNone(report_repository.get_by_id(bad_report.report_id))
+
         counts_uow = self.factory.begin()
         try:
             counts = counts_uow.connection.execute(
