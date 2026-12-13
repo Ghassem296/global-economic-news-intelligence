@@ -3,9 +3,9 @@
 
 **Document ID:** GENI-PLAN-004
 
-**Version:** 1.42
+**Version:** 1.43
 **Status:** Draft — Under Architecture Review
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-13
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner
 
@@ -433,7 +433,7 @@ Not every future capability must be fully designed before the first implementati
 
 ## 7. Development Stage 1 — Project Foundation
 
-**Foundation baseline note:** The initial executable baseline described in GENI-FOUNDATION-017 was first introduced with Python 3.12–3.13 metadata and CI; that historical configuration has been superseded by the Python 3.15-only policy. The current repository already implements the installable Python package, pinned uv/setuptools toolchain, package metadata, validated environment/log-level configuration, safe machine-classifiable errors, allowlisted structured JSON logging, domain dependency-boundary tests, minimal CLI, and Application CI with Ruff, strict mypy, and pytest. These completed foundation capabilities are documented in GENI-FOUNDATION-017 and GENI-READY-016. Persistence adapters, production database lifecycle, migrations, durable repositories/UnitOfWork, and the end-to-end fixture workflow remain outstanding. The Stage 1 task list is not a declaration that every task is complete: dependency/secret scanning and any remaining setup/security controls must be verified separately before Stage 1 is closed.
+**Foundation baseline note:** The initial executable baseline described in GENI-FOUNDATION-017 was first introduced with Python 3.12–3.13 metadata and CI; that historical configuration has been superseded by the Python 3.15-only policy. The current repository already implements the installable Python package, pinned uv/setuptools toolchain, package metadata, validated environment/log-level configuration, safe machine-classifiable errors, allowlisted structured JSON logging, domain dependency-boundary tests, minimal CLI, and Application CI with Ruff, strict mypy, and pytest. These completed foundation capabilities are documented in GENI-FOUNDATION-017 and GENI-READY-016. Production database lifecycle, migrations, durable Evidence/Analysis/Report repositories and UnitOfWork integration, and the complete end-to-end fixture workflow remain outstanding. A new exact-main integration test now proves that an ArticleRevision persisted by the ArticleRevisionService in the disposable PostgreSQL PoC can be linked into a synthetic report whose Evidence and Analysis inputs are supplied fixtures; it does not persist those aggregates or complete the first slice. The Stage 1 task list is not a declaration that every task is complete: dependency/secret scanning and any remaining setup/security controls must be verified separately before Stage 1 is closed.
 
 ### Objectives
 
@@ -653,7 +653,7 @@ Implement the narrow workflow defined by Document 16 §9:
 - Create an immutable Report version with its complete provenance links.
 - Stop after creating the immutable Report version. Do not create an authoritative PublicationDecision or evaluate publication eligibility.
 
-The slice is intentionally a workflow and persistence proof, not a production news-acquisition or intelligence-quality claim.
+The current exact-main evidence is a partial milestone: the disposable PostgreSQL ArticleRevisionService is exercised end-to-end into the synthetic report composer, but Evidence, Analysis, and Report are still supplied/composed in memory rather than persisted through their repository ports. Event matching, duplicate-decision persistence, and full multi-aggregate atomicity are not yet proven. The slice remains a workflow and persistence proof, not a production news-acquisition or intelligence-quality claim.
 
 ### Provider-independent LLM boundary tasks
 
@@ -1875,3 +1875,6 @@ Exit criteria require executable tests and operational evidence, not document pr
 
 
 **Revision Note (v1.42):** Adds Document 18, GENI-AUDIT-018, to the controlled documentation tree and aligns the Last Updated date with the current repository audit. No roadmap stage, architecture approval, or production capability status changes.
+
+
+**Revision Note (v1.43):** Records the Project Owner's approval of GENI-IMPL-015 for bounded synthetic implementation and adds the PostgreSQL-backed ArticleRevision-to-synthetic-Report integration test. The test persists only Article/ArticleRevision through the isolated PostgreSQL PoC; Evidence and Analysis are supplied synthetic fixtures and the report composer remains test support. Application CI passed 328 tests, Documentation Validation passed 23 tests, and the PostgreSQL 18.7 / Python 3.15 PoC passed 85 tests on exact-main source commit `08c8cca7b7f29876251a9dbba968dd0f22265904` (runs `49101602418`, `49101602316`, `49101602420`; artifact `16671350797`). No production adapter, ADR acceptance, rights authorization, or capability activation is implied.

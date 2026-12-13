@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.2  
+**Version:** 2.3  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main commit:** `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf`  
+**Audited exact-main commit:** `08c8cca7b7f29876251a9dbba968dd0f22265904`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -16,21 +16,21 @@
 
 ## 1. Executive finding
 
-GENI is an executable development foundation with a substantial architecture/governance corpus and an isolated PostgreSQL proof of concept. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
+GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The current `main` commit has successful exact-commit GitHub Actions results for Application CI, PostgreSQL persistence PoC, and Documentation Validation. This is stronger evidence than the older readiness-document snapshot, which predates the latest exact-main workflow results.
+The current `main` commit has successful exact-commit GitHub Actions results for Application CI, PostgreSQL persistence PoC, and Documentation Validation. Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 tests; the isolated PostgreSQL PoC passed 85 tests. The PostgreSQL PoC now includes a synthetic report-composition test using an ArticleRevision persisted by the actual ArticleRevisionService against disposable PostgreSQL.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-Executable code baseline: `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. The audited exact-main commit is `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf` (2026-12-13), the documentation-only publication that followed source snapshot `7b0cf92cdbdf1d260aa171809a57c2750bc41034`; executable source remains unchanged at `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. All three push-triggered workflows completed successfully on the audited commit: Application CI (`49100428265`), Documentation Validation (`49100428244`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49100428229`).
+Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main snapshot is `08c8cca7b7f29876251a9dbba968dd0f22265904` (2026-12-13), which adds synthetic integration coverage in the disposable PostgreSQL PoC and current test suite without adding production adapters. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49101602418`), Documentation Validation (`49101602316`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49101602420`).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 48848655827 | Success | Python 3.15 quality/test job passed, including lockfile verification, Ruff, strict mypy, and pytest. |
-| PostgreSQL persistence PoC | 48848655700 | Success | PostgreSQL 18.7 / Python 3.15 disposable correctness/recovery PoC and machine-readable evidence upload succeeded; isolated PoC evidence only. |
-| Documentation Validation | 48848655670 | Success | Validator tests and repository-wide document validation completed successfully. |
+| Application CI | 49101602418 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 49101602420 | Success | 85 tests passed in 14.584 seconds; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16671350797`, SHA-256 `310323d4c04d08fa94ff37d999e5b72a3da76f50b295576ce7e48da220594aa3`. |
+| Documentation Validation | 49101602316 | Success | 23 validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -51,6 +51,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 - Technology-neutral EvidenceRepository, AnalysisRepository and ReportRepository ports with statically checked structural conformance tests; these define no unresolved DTO schemas or production adapters.
 - A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
+- A synthetic integration test connects the actual ArticleRevisionService and disposable PostgreSQL Article/ArticleRevision adapters to the fixture report composer. The ArticleRevision is persisted in PostgreSQL; Evidence and Analysis remain supplied synthetic fixtures, and the Report is composed in memory. This is partial end-to-end evidence, not the complete first slice.
 - Automated application CI and documentation validation.
 
 ## 4. Explicitly absent or not production-qualified
@@ -64,7 +65,7 @@ The repository README and readiness/ADR documents explicitly preserve these boun
 5. No production authoritative rights-evidence/assessment adapter or complete rights-revocation propagation.
 6. No provider-backed LLM execution or external source-content egress.
 7. No completed economic-analysis workflow or production report generator/persistence. The fixture-only composer serializes supplied completed analyses into a typed manifest; it does not perform economic inference, persist reports, or authorize publication. Publication and delivery clients remain absent.
-8. No complete synthetic/authorized-fixture end-to-end vertical slice.
+8. No complete synthetic/authorized-fixture end-to-end vertical slice. A partial integration proof now persists Article/ArticleRevision through the disposable PostgreSQL PoC and links the exact revision into a synthetic report; Evidence and Analysis are supplied fixtures, while event matching and persistent Evidence/Analysis/Report aggregates remain unimplemented.
 9. No approved workload profile and predeclared numeric capacity/availability/RPO/RTO thresholds.
 10. No accepted open-source software license; public repository visibility is not a license.
 
@@ -96,9 +97,9 @@ These absences must remain visible in CLI capability reporting, docs, and runtim
 
 ### Track C — Build the first safe vertical slice
 
-1. Complete remaining field-level DTO/query schemas and authorization grants/policy-administration contracts.
+1. GENI-IMPL-015 v4.40 is approved for the bounded synthetic first-slice scope. Complete the remaining field-level DTO/query schemas and authorization grants/policy-administration contracts before their corresponding operations are implemented.
 2. Implement only against synthetic or explicitly authorized fixtures.
-3. Add application orchestration and repository ports for the source/article-to-report flow, preserving transaction, idempotency, provenance, uncertainty, and fail-closed authorization boundaries.
+3. Extend the current partial PostgreSQL ArticleRevision-to-synthetic-Report proof into application orchestration and repository ports for Event, Evidence, Analysis, and Report, preserving transaction, idempotency, provenance, uncertainty, and fail-closed authorization boundaries.
 4. Add integration tests for duplicate identity races, append-only revision behavior, event/evidence/report aggregate atomicity, authorization/rights revocation races, rollback, and recovery.
 5. Keep real source collection, LLM egress, automatic event creation/matching, material review actions, publication and delivery disabled until their specific ADR, rights, privacy, security, and operational gates pass.
 
@@ -108,8 +109,8 @@ A release candidate requires an exact-commit green CI set, complete synthetic/au
 
 ## 7. Operating rules for future work
 
-- Work on short-lived branches; do not force-push or rewrite shared history.
-- Prefer small, reviewable pull requests with tests and documentation updated together.
+- For this delegated execution, commit directly to `main` as explicitly instructed by the Project Owner; do not create pull requests. Keep each commit small and include the relevant tests and documentation.
+- Do not force-push or rewrite shared history.
 - Never merge a PR merely because the user asked to proceed autonomously; preserve branch protection and required review/check policies.
 - Never enable a capability by changing a documentation label alone.
 - Treat model/provider output and external source material as untrusted input.
@@ -147,3 +148,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 **Revision Note (v2.1):** Refreshes the source snapshot to `7b0cf92cdbdf1d260aa171809a57c2750bc41034` and records successful push-triggered Application CI (`48848655827`), Documentation Validation (`48848655670`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48848655700`). The executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. No test count is inferred; no ADR acceptance, production qualification, rights authorization, or capability activation is implied.
 
 **Revision Note (v2.2):** Records the post-merge exact-main audit commit `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf` and successful push-triggered Application CI (`49100428265`), Documentation Validation (`49100428244`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49100428229`). The commit is documentation-only; executable source remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. No test count is inferred from these reruns. No ADR acceptance, production qualification, rights authorization, or capability activation is implied.
+
+
+**Revision Note (v2.3):** Refreshes the exact-main audit to `08c8cca7b7f29876251a9dbba968dd0f22265904` and records successful Application CI run `49101602418` (328 tests, Ruff and mypy), Documentation Validation run `49101602316` (23 validator tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC run `49101602420` (85 tests in 14.584 seconds; artifact `16671350797`, SHA-256 `310323d4c04d08fa94ff37d999e5b72a3da76f50b295576ce7e48da220594aa3`). The new PoC test persists ArticleRevision through the actual service and disposable PostgreSQL adapter, then composes a report from synthetic Evidence/Analysis fixtures. This is partial integration evidence only; it does not persist those aggregates, complete the vertical slice, qualify production persistence, accept ADRs, or enable production capabilities.

@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.54  
+**Version:** 5.55  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Audited exact-main snapshot `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf` (2026-12-13); executable code baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5` is unchanged. Exact-commit Application CI run `49100428265`, Documentation Validation run `49100428244`, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `49100428229` all completed successfully. The PoC remains isolated experimental evidence, not production qualification; no test count is inferred from these reruns.
+**Baseline:** Audited exact-main snapshot `08c8cca7b7f29876251a9dbba968dd0f22265904` (2026-12-13); core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI run `49101602418` passed 328 tests with Ruff and mypy; Documentation Validation run `49101602316` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49101602420` passed 85 tests in 14.584 seconds and uploaded artifact `16671350797`. The PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -20,7 +20,7 @@ The authority order is:
 
 1. An accepted ADR governs the architectural decision within its scope.
 2. Approved product, architecture, data, security, privacy, and implementation specifications define the applicable requirements.
-3. Document 15 v4.39 defines the first-slice repository and application contract baseline, subject to its approval gates.
+3. Document 15 v4.40 is approved for bounded synthetic first-slice implementation; unresolved DTO/query schemas and all applicable ADR, rights, privacy, security, and production gates remain binding.
 4. This document reports readiness and links the outstanding evidence; it cannot supersede those sources.
 
 A published file, passing documentation check, or merged change is not by itself an approval of an architectural decision.
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The latest inspected executable code commit is `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main snapshot is `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf`. The audited exact-commit Application CI (`49100428265`), Documentation Validation (`49100428244`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49100428229`) all succeeded. The commit after the executable baseline changes readiness-document metadata only. The fixture-only report composer emits a structured content manifest with typed sections and exact ReportEvent/Article/Analysis/Evidence lineage links, validates scope closure, preserves independent assessment types, rejects duplicate evidence/usage links and unreferenced evidence, and accepts only finite numeric confidence values without imposing calibration or range assumptions. This remains test support, not an application service or complete vertical slice.
+The audited exact-main snapshot is `08c8cca7b7f29876251a9dbba968dd0f22265904`; core application source remains at baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI (`49101602418`) passed 328 tests with Ruff and mypy; Documentation Validation (`49101602316`) passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49101602420`) passed 85 tests in 14.584 seconds. A new PoC integration test persists ArticleRevision through the actual ArticleRevisionService/PostgreSQL adapters and links that exact revision into the synthetic report composer. Evidence and Analysis are still supplied fixtures; the Report is composed in memory. This is a partial integration milestone, not a complete first slice or production workflow.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -710,3 +710,6 @@ If new evidence changes readiness, update this document and the affected source-
 **Revision Note (v5.53):** Records the pre-publication source snapshot `7b0cf92cdbdf1d260aa171809a57c2750bc41034` and successful exact-commit Application CI (`48848655827`), Documentation Validation (`48848655670`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`48848655700`). The executable code baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; no new test count or production qualification is claimed.
 
 **Revision Note (v5.54):** Refreshes the audited exact-main baseline to documentation-only commit `f1194a18c0be7d24362a8f10acccf6a7a5ad3cdf` and records successful push-triggered Application CI (`49100428265`), Documentation Validation (`49100428244`), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49100428229`). Executable code remains at baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. No test count, production qualification, ADR acceptance, rights authorization, or capability activation is inferred.
+
+
+**Revision Note (v5.55):** Records the Project Owner's approval of GENI-IMPL-015 v4.40 for bounded synthetic first-slice implementation and refreshes exact-main verification to `08c8cca7b7f29876251a9dbba968dd0f22265904`: Application CI run `49101602418` passed 328 tests with Ruff/mypy; Documentation Validation run `49101602316` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49101602420` passed 85 tests in 14.584 seconds (artifact `16671350797`). The new PoC test links a PostgreSQL-persisted ArticleRevision to a synthetic report using supplied Evidence/Analysis fixtures. It does not persist those aggregates or complete the first slice. ADRs remain Proposed; production qualification, rights/privacy/security authorization, source collection, provider egress, publication and delivery remain gated.

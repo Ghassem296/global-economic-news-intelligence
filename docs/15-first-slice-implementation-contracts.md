@@ -2,10 +2,10 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.39  
-**Status:** Proposed — Pending Project Owner Approval  
+**Version:** 4.40  
+**Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
 **Owner:** Project Owner  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-13
 
 ---
 
@@ -13,7 +13,7 @@
 
 This document converts the first-slice repository inventory in Document 02, Section 6.1, and the contract-readiness requirements in GENI-API-009 into a reviewable, method-level baseline.
 
-It is a proposed implementation specification, not an ADR and not an approval of any technology, policy, provider, source license, or business rule. It does not authorize production processing. The Project Owner must approve this contract baseline and all applicable ADRs before dependent implementation begins.
+This is an approved implementation specification for the bounded synthetic fixture slice, approved by the Project Owner on 2026-12-13. It is not an ADR and does not approve any technology, policy, provider, source license, business rule, production processing, or external capability. Applicable ADR, rights, privacy, security, and release gates remain independently binding. Unresolved DTO/query schemas remain blockers for their respective operations.
 
 The notation is language- and database-neutral. PostgreSQL is the Project Owner-selected target relational engine, but its production qualification and exact implementation configuration remain gated by GENI-ADR-005. Identifiers are opaque domain identifiers; concrete representations (UUID, integer, string, etc.) are selected only after the applicable technology and qualification decisions. This document does not select a driver, ORM/query layer, migration tool, transaction strategy, queue, or public API.
 
@@ -435,7 +435,7 @@ These command names identify logical boundaries; they do not authorize a workflo
 ### Gate A — Contract approval
 
 Before implementation of these contracts:
-- Project Owner reviews and approves this document.
+- Project Owner approval for the bounded synthetic fixture scope is recorded in this document's header; this does not approve any capability-dependent ADR or production operation.
 - The relevant ADRs are explicitly accepted or the affected capability is isolated behind a disabled boundary.
 - For any ReviewService capability: approve the `CreateReviewTask`, `AppendReviewAction`, and `ReviewActionListQuery` schemas; define the initial ReviewRecord state, complete status transition graph, action-to-projection mapping, terminal/cancellation semantics, reopen-segment identity, concurrency/sequence behavior, and authorization matrix; accept GENI-ADR-014. Until all are complete, ReviewRepository and ReviewContextLinkRepository may be contract-tested as persistence interfaces only, but no material review workflow may be enabled.
 - Document 02 ownership and transaction crosswalk remains consistent with these method contracts.
@@ -1610,3 +1610,6 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 
 
 **Revision Note (v4.39):** Records the isolated PostgreSQL PoC tranche for source-scoped logical object identity, atomic active-reference counting, object-level deletion work leasing, and a database guard that prevents per-lifecycle confirmation from bypassing object-level confirmation. The legacy lifecycle acknowledgement is no longer sufficient. Provider-specific immutable object locators, exact-version deletion/verification, and production worker qualification remain unimplemented.
+
+
+**Revision Note (v4.40):** Records the Project Owner's 2026-12-13 approval of GENI-IMPL-015 for bounded synthetic first-slice implementation only. The approval does not accept any ADR, select production persistence tooling, grant source rights, authorize personal-data processing or provider egress, or enable production collection, publication, or delivery. Adds an exact-main synthetic ArticleRevision-to-report integration proof: the ArticleRevisionService persists the ArticleRevision in the isolated PostgreSQL PoC, while Evidence and Analysis are supplied as synthetic fixtures to the report composer. The PoC does not persist Evidence, Analysis, or Report aggregates; the full vertical slice and all production gates remain incomplete.
