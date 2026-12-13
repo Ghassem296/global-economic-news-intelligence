@@ -89,6 +89,7 @@ MIGRATION_NAMES = tuple(
         (15, "shared_content_object_deletion"),
         (16, "evidence_analysis_report_aggregates"),
         (17, "append_only_intelligence_aggregates"),
+        (18, "event_match_and_duplicate_decisions"),
     )
 )
 
