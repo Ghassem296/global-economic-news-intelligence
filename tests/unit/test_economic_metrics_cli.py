@@ -132,6 +132,25 @@ def test_calculate_metrics_json_rejects_nonstandard_numeric_constants(
         )
 
 
+
+def test_input_schema_declares_observation_status_value_consistency() -> None:
+    import json
+    from pathlib import Path
+
+    schema_path = (
+        Path(__file__).resolve().parents[2]
+        / "schemas"
+        / "economic-metrics-input-v1.schema.json"
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    observation_schema = schema["$defs"]["observation"]
+    conditions = observation_schema["allOf"]
+    assert len(conditions) == 1
+    condition = conditions[0]
+    assert condition["if"]["properties"]["status"]["const"] == "OBSERVED"
+    assert condition["then"]["properties"]["value"]["type"] == "string"
+    assert condition["else"]["properties"]["value"]["type"] == "null"
+
 def test_calculate_metrics_document_rejects_naive_timestamps() -> None:
     payload = document()
     current = payload["current"]
