@@ -12,7 +12,13 @@ import pytest
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from fixture_article_to_report_orchestration import (\n    FixtureArticleToReportOrchestrator,\n    FixtureReportStore,\n)\nfrom fixture_report_slice import (
+from fixture_article_to_report_orchestration import (
+    FixtureArticleToReportOrchestrator,
+    FixtureAuthorizationAdapter,
+    FixtureAuthorizationDecision,
+    FixtureReportStore,
+)
+from fixture_report_slice import (
     AnalysisFixture,
     AssessmentType,
     EvidenceFixture,
