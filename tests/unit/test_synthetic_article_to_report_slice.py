@@ -12,7 +12,6 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
-
 from fixture_article_to_report_orchestration import (
     FixtureArticleToReportOrchestrator,
     FixtureAuthorizationAdapter,
