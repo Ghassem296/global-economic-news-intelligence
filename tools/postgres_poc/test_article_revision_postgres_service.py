@@ -196,12 +196,14 @@ def make_metadata(
     *,
     key: str = "request-1",
     expected_version: str | None = None,
+    actor_reference: str = "service:test-collector",
+    authorization_reference: str = "test-grant",
 ) -> CommandMetadata:
     return CommandMetadata(
         command_id=f"command-{key}",
         schema_version="1",
-        actor_reference="service:test-collector",
-        authorization_reference="test-grant",
+        actor_reference=actor_reference,
+        authorization_reference=authorization_reference,
         correlation_id=f"correlation-{key}",
         idempotency_scope="article.revision.persist",
         idempotency_key=key,
@@ -969,7 +971,11 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             authorization_reference="fixture:authorization",
             decided_at=NOW,
         )
-        first_duplicate_metadata = make_metadata(key="duplicate-decision-first")
+        first_duplicate_metadata = make_metadata(
+            key="duplicate-decision-first",
+            actor_reference="fixture:reviewer",
+            authorization_reference="fixture:authorization",
+        )
         first_duplicate_decision = duplicate_decision_service.append_decision(
             first_duplicate_metadata,
             first_duplicate_command,
@@ -983,7 +989,11 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         )
 
         final_duplicate_decision = duplicate_decision_service.append_decision(
-            make_metadata(key="duplicate-decision-successor"),
+            make_metadata(
+                key="duplicate-decision-successor",
+                actor_reference="fixture:reviewer",
+                authorization_reference="fixture:authorization",
+            ),
             AppendDuplicateDecision(
                 duplicate_candidate_id=duplicate_candidate_id,
                 outcome=DuplicateDecisionOutcome.NOT_DUPLICATE,
@@ -1000,7 +1010,11 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             duplicate_decision_service.append_decision(
-                make_metadata(key="duplicate-decision-stale"),
+                make_metadata(
+                    key="duplicate-decision-stale",
+                    actor_reference="fixture:reviewer",
+                    authorization_reference="fixture:authorization",
+                ),
                 AppendDuplicateDecision(
                     duplicate_candidate_id=duplicate_candidate_id,
                     outcome=DuplicateDecisionOutcome.CONFIRMED_DUPLICATE,
