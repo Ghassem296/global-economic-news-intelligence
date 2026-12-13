@@ -90,7 +90,10 @@ class DerivedEconomicMetric:
             raise ValueError("status must be a MetricStatus.")
         require_text(self.unit, "unit")
         require_text(self.formula, "formula")
-        if not isinstance(self.input_evidence_references, tuple) or not self.input_evidence_references:
+        if (
+            not isinstance(self.input_evidence_references, tuple)
+            or not self.input_evidence_references
+        ):
             raise ValueError("input_evidence_references must be a non-empty tuple.")
         for reference in self.input_evidence_references:
             require_text(reference, "input_evidence_reference")
@@ -137,7 +140,10 @@ def calculate_absolute_change(
     if current.period_reference == previous.period_reference:
         raise ValueError("period-change observations must refer to distinct periods.")
     formula = "current.value - previous.value"
-    if current.status is not ObservationStatus.OBSERVED or previous.status is not ObservationStatus.OBSERVED:
+    if (
+        current.status is not ObservationStatus.OBSERVED
+        or previous.status is not ObservationStatus.OBSERVED
+    ):
         return _not_calculable(
             MetricKind.ABSOLUTE_CHANGE,
             unit=current.unit,
@@ -201,7 +207,10 @@ def calculate_consensus_surprise(
     if actual.period_reference != consensus.period_reference:
         raise ValueError("actual and consensus observations must refer to the same period.")
     formula = "actual.value - consensus.value"
-    if actual.status is not ObservationStatus.OBSERVED or consensus.status is not ObservationStatus.OBSERVED:
+    if (
+        actual.status is not ObservationStatus.OBSERVED
+        or consensus.status is not ObservationStatus.OBSERVED
+    ):
         return _not_calculable(
             MetricKind.CONSENSUS_SURPRISE,
             unit=actual.unit,
