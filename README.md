@@ -91,6 +91,7 @@ global-economic-news-intelligence/
 │   ├── 16-implementation-readiness-and-release-gates.md
 │   ├── 17-executable-foundation-and-domain-lifecycle-contracts.md
 │   ├── 18-current-state-audit-and-execution-plan.md
+│   ├── 19-gate-a-owner-decision-packet.md
 │   ├── adr/
 │   │   ├── adr-template.md
 │   │   ├── evidence/
