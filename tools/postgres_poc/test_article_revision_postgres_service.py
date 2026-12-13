@@ -77,6 +77,7 @@ MIGRATION_NAMES = tuple(
         (13, "immutable_rights_policy_transitions"),
         (14, "retained_content_deletion_lifecycle"),
         (15, "shared_content_object_deletion"),
+        (16, "evidence_analysis_report_aggregates"),
     )
 )
 
