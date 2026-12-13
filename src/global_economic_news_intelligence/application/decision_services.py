@@ -33,8 +33,8 @@ from global_economic_news_intelligence.domain.duplicate_contracts import (
 from global_economic_news_intelligence.domain.event_match_contracts import (
     ActivateArticleEventLink,
     AppendEventMatchDecision,
-    DeactivateArticleEventLink,
     CreateEventMatchCase,
+    DeactivateArticleEventLink,
     EvaluateEventMatchCandidate,
 )
 from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
