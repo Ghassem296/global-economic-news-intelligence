@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.57  
+**Version:** 5.58  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Audited exact-main snapshot `08c8cca7b7f29876251a9dbba968dd0f22265904` (2026-12-13); core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI run `49101602418` passed 328 tests with Ruff and mypy; Documentation Validation run `49101602316` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49101602420` passed 85 tests in 14.584 seconds and uploaded artifact `16671350797`. The PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Audited exact-main snapshot `8768855b5f130b392fbd60dc5e65caabe298383c` (2026-12-13); core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Exact-commit Application CI run `49105833571` passed 328 tests with Ruff and mypy; Documentation Validation run `49105833634` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49105833619` passed 87 tests and uploaded artifact `16672369178`. The PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -277,7 +277,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Version:** 5.57  
+**Version:** 5.58  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-13
 
@@ -719,3 +719,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.57):** Synchronizes readiness with GENI-IMPL-015 v4.42 and exact-main code/test snapshot `8768855b5f130b392fbd60dc5e65caabe298383c`. Application CI run `49105833571` passed 328 tests with Ruff/mypy; Documentation Validation run `49105833634` passed 23 tests; PostgreSQL 18.7 / Python 3.15 PoC run `49105833619` passed 87 tests in 19.413 seconds (artifact `16672369178`). The PoC persists EventMatch/duplicate candidate and decision history, gated ArticleEventLink activation/deactivation, and ArticleRevision/Evidence/Analysis/Report aggregates with provenance. Stale case versions/predecessors are rejected and immutable records are guarded by database triggers. All evaluation inputs are synthetic; no matching algorithm, application-level orchestration, production qualification, ADR acceptance, or capability activation is claimed. All 20 ADRs remain Proposed; rights/privacy/security, source collection, provider egress, publication, and delivery remain gated.
+
+
+**Revision Note (v5.58):** Corrects the readiness header baseline to the exact-main snapshot `8768855b5f130b392fbd60dc5e65caabe298383c`, aligning it with the already-recorded v5.57 assessment and the synchronized current-state audit. Exact-commit Application CI (`49105833571`, 328 tests), Documentation Validation (`49105833634`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49105833619`, 87 tests; artifact `16672369178`) succeeded. No readiness verdict, ADR status, production qualification, rights authorization, or capability activation changes.
