@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.70  
+**Version:** 5.71  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Inspected exact-main repository HEAD and executable code/test snapshot `4d798126aaf1375f891760b6be9789906e4f64a0`. Application CI `49120329268` passed 395 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49120329265` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49120329192` passed 88 tests and uploaded artifact `16679140370` (SHA-256 `ea89a946a6021c2753d90ff6221dbbd883baf21492fed4c51f34a117a51943af`). Duplicate-decision application writes now reject any mismatch between payload actor/authorization references and authenticated command metadata before authorization/idempotency/repository work. Regression coverage includes both mismatch cases, successful matching provenance, and the PostgreSQL fixture. This is bounded application integrity hardening only; no automated duplicate classifier, production authorization adapter, source acquisition, complete application orchestration, or production qualification is implied.
+**Baseline:** Inspected exact-main repository HEAD `92bc721ccded26b188b6feeee9f1486c6a22f105`; executable code/test snapshot `4d798126aaf1375f891760b6be9789906e4f64a0`. On exact HEAD, Application CI `49120521909` passed 395 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49120521939` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49120521957` passed 88 tests in 15.340 seconds and uploaded artifact `16679300260` (SHA-256 `f0b1caabc26dd4ce1310212ccc72213d74b9a0195952171504a00257984d76e5`). The HEAD change after the executable snapshot is documentation-only. Duplicate-decision application writes reject payload actor/authorization references that differ from authenticated command metadata. This is bounded integrity hardening only; no automated duplicate classifier, production authorization adapter, source acquisition, complete application orchestration, or production qualification is implied.
 
 ---
 
@@ -28,6 +28,8 @@ A published file, passing documentation check, or merged change is not by itself
 ## 2. Assessment result
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
+
+The current inspected repository HEAD is `92bc721ccded26b188b6feeee9f1486c6a22f105`; executable code/tests remain at `4d798126aaf1375f891760b6be9789906e4f64a0` because the latest HEAD-only change is documentation maintenance. All three push-triggered workflows passed on the exact HEAD: Application CI run `49120521909` (395 tests, Ruff, strict mypy and lockfile verification), Documentation Validation run `49120521939`, and PostgreSQL disposable PoC run `49120521957` (88 tests; artifact `16679300260`, SHA-256 `f0b1caabc26dd4ce1310212ccc72213d74b9a0195952171504a00257984d76e5`). These checks verify the repository snapshot, not production readiness.
 
 The inspected exact-main repository HEAD and executable code/test snapshot are `4d798126aaf1375f891760b6be9789906e4f64a0`. Application CI (`49120329268`) passed 395 tests, Documentation Validation (`49120329265`) succeeded, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49120329192`) passed 88 tests with artifact `16679140370` (SHA-256 `ea89a946a6021c2753d90ff6221dbbd883baf21492fed4c51f34a117a51943af`). The economic-metrics suite covers all observation status/value invariants, and duplicate-decision application writes enforce actor/authorization provenance parity with authenticated metadata. These changes strengthen bounded synthetic and local-only capabilities; they do not complete production adapters, source acquisition, application orchestration, or production qualification. All production readiness gates and Proposed ADR statuses remain unchanged.
 
@@ -758,3 +760,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.70):** Refreshes readiness evidence to exact-main code/test commit `4d798126aaf1375f891760b6be9789906e4f64a0`, records 395 passing Application CI tests, successful Documentation Validation, and 88 passing PostgreSQL PoC tests with artifact `16679140370` (SHA-256 `ea89a946a6021c2753d90ff6221dbbd883baf21492fed4c51f34a117a51943af`). Records duplicate-decision actor/authorization provenance parity enforcement. The overall status remains FOUNDATION IMPLEMENTED; NOT READY for complete first-slice production operation.
+
+
+**Revision Note (v5.71):** Refreshes exact-main verification to `92bc721ccded26b188b6feeee9f1486c6a22f105`, distinguishes the unchanged executable snapshot `4d798126aaf1375f891760b6be9789906e4f64a0`, and records successful Application CI (395 tests), Documentation Validation, and PostgreSQL PoC (88 tests; artifact `16679300260`). No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
