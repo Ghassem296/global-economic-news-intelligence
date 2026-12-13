@@ -19,6 +19,8 @@
     },
     "metrics": {
       "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -48,7 +50,8 @@
           "value": {
             "oneOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
               },
               {
                 "type": "null"
@@ -74,20 +77,57 @@
           "unavailable_reason": {
             "oneOf": [
               {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               {
                 "type": "null"
               }
             ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "CALCULATED"
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+                },
+                "unavailable_reason": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "unavailable_reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "limitations": {
       "type": "array",
+      "minItems": 3,
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     }
   }
