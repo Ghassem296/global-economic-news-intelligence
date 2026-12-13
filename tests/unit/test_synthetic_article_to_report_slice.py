@@ -20,7 +20,13 @@ from fixture_report_slice import (
     ReportRequest,
     build_fixture_report,
 )
-from test_article_revision_service import build_service, make_metadata, make_revision
+from test_article_revision_service import (
+    FakeContentRights,
+    FakeUnitOfWorkFactory,
+    build_service,
+    make_metadata,
+    make_revision,
+)
 
 from global_economic_news_intelligence.application.article_revision_commands import (
     PersistArticleRevisionCommand,
@@ -134,7 +140,15 @@ def test_synthetic_article_revision_flows_into_evidence_analysis_and_report() ->
     assert replayed == persisted
     assert replayed_report.input_fingerprint == report.input_fingerprint
     rights = dependencies["rights"]
-    assert len(rights.metadata_calls) == 2
+    assert isinstance(rights, FakeContentRights)
+    assert len(rights.metadata_calls) == 4
+    assert rights.metadata_calls[0][2] is None
+    assert rights.metadata_calls[1][2] is not None
+    assert rights.metadata_calls[2][2] is None
+    assert rights.metadata_calls[3][2] is not None
     unit_of_work_factory = dependencies["uow_factory"]
+    assert isinstance(unit_of_work_factory, FakeUnitOfWorkFactory)
     assert len(unit_of_work_factory.items) == 2
+    assert rights.metadata_calls[1][2] is unit_of_work_factory.items[0]
+    assert rights.metadata_calls[3][2] is unit_of_work_factory.items[1]
     assert all(item.committed and not item.rolled_back for item in unit_of_work_factory.items)
