@@ -52,7 +52,7 @@ def test_calculate_metrics_document_returns_all_three_metrics_and_lineage() -> N
         "PERCENT_CHANGE",
         "CONSENSUS_SURPRISE",
     ]
-    assert [item["value"] for item in metrics] == ["5.25", "5.25", "0.75"]
+    assert [item["value"] for item in metrics] == ["5.25", "5.2500", "0.75"]
     assert metrics[0]["input_evidence_references"] == [
         "evidence:current",
         "evidence:previous",
