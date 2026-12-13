@@ -25,7 +25,6 @@ from global_economic_news_intelligence.domain.contracts import (
 )
 
 
-
 def _connection(uow: UnitOfWork) -> Any:
     if not isinstance(uow, PostgreSQLUnitOfWork):
         raise TypeError("PoC aggregate repositories require PostgreSQLUnitOfWork.")
