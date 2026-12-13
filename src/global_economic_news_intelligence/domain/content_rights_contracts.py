@@ -215,3 +215,39 @@ def decide_content_persistence(
         return ContentPersistenceOutcome.PERSIST_CONTENT
 
     return ContentPersistenceOutcome.METADATA_ONLY
+
+
+def retention_deadline(
+    policy: ContentRetentionPolicy,
+    *,
+    retained_at: datetime,
+) -> datetime | None:
+    """Return the exclusive deletion deadline for bounded retention.
+
+    A None result means this policy does not define a bounded deadline; it is
+    not permission to retain content. Callers must still enforce rights status,
+    revocation, and the applicable lifecycle workflow.
+    """
+    if not isinstance(policy, ContentRetentionPolicy):
+        raise TypeError("policy must be a ContentRetentionPolicy.")
+    if not isinstance(retained_at, datetime) or retained_at.utcoffset() is None:
+        raise ValueError("retained_at must be a timezone-aware datetime.")
+    if policy.mode is not ContentRetentionMode.LIMITED_RETENTION:
+        return None
+    assert policy.maximum_retention_seconds is not None
+    from datetime import timedelta
+
+    return retained_at + timedelta(seconds=policy.maximum_retention_seconds)
+
+
+def is_retention_due(
+    policy: ContentRetentionPolicy,
+    *,
+    retained_at: datetime,
+    at: datetime,
+) -> bool:
+    """Return true at or after the exclusive deadline for limited retention."""
+    if not isinstance(at, datetime) or at.utcoffset() is None:
+        raise ValueError("at must be a timezone-aware datetime.")
+    deadline = retention_deadline(policy, retained_at=retained_at)
+    return deadline is not None and at >= deadline
