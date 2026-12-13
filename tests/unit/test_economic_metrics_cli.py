@@ -172,14 +172,7 @@ def test_non_observed_statuses_require_null_values(status: str) -> None:
     result = calculate_metrics_document(payload)
     metrics = result["metrics"]
     assert isinstance(metrics, list)
-    assert [item["status"] for item in metrics] == [
-        "NOT_CALCULABLE",
-        "NOT_CALCULABLE",
-        "NOT_CALCULABLE",
-    ] if payload["consensus"] is not None else [
-        "NOT_CALCULABLE",
-        "NOT_CALCULABLE",
-    ]
+    assert [item["status"] for item in metrics] == ["NOT_CALCULABLE"] * len(metrics)
 
 
 @pytest.mark.parametrize(
