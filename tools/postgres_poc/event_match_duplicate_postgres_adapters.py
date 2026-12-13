@@ -6,13 +6,13 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID, uuid4
 
+from postgres_poc_uow import PostgreSQLUnitOfWork
 from psycopg.types.json import Jsonb
 
 from global_economic_news_intelligence.domain.contracts import UnitOfWork
 from global_economic_news_intelligence.domain.duplicate_contracts import (
     AppendDuplicateCandidate,
     AppendDuplicateDecision,
-    DuplicateDecisionOutcome,
 )
 from global_economic_news_intelligence.domain.event_match_contracts import (
     ActivateArticleEventLink,
@@ -23,7 +23,6 @@ from global_economic_news_intelligence.domain.event_match_contracts import (
 )
 from global_economic_news_intelligence.domain.workflows.lifecycle import EventMatchOutcome
 
-from postgres_poc_uow import PostgreSQLUnitOfWork
 
 
 def _connection(uow: UnitOfWork) -> Any:
