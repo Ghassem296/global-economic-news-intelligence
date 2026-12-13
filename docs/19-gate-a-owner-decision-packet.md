@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GATE-019  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Draft — For Project Owner Decision; no implementation authority  
 **Owner:** Project Owner  
 **Prepared:** 2026-12-13  
@@ -16,7 +16,7 @@
 
 This packet converts the remaining Gate A blockers into a small, reviewable set of Project Owner decisions. It is a recommendation and decision aid, not an ADR, runtime authorization, source-rights grant, privacy approval, production qualification, or change to the accepted scope of GENI-IMPL-015.
 
-The bounded synthetic first-slice scope is already approved. This packet proposes how to finish the minimum field-level contracts needed to build an application-level, synthetic ArticleRevision-to-Report vertical slice without silently deciding unrelated production policies.
+The Project Owner previously approved GENI-IMPL-015 for bounded synthetic first-slice implementation only. This packet seeks separate, explicit decisions on the seven detailed boundaries below; the prior approval must not be read as approval of D1–D7 or of any production capability. The packet proposes how to finish the minimum field-level contracts needed for an application-level, synthetic ArticleRevision-to-Report vertical slice without silently deciding unrelated production policies.
 
 No item in this packet changes an ADR from Proposed. No implementation may rely on a recommendation below until the Project Owner records the required decision and the governing ADR, rights, privacy, security, and release gates are independently satisfied.
 
@@ -24,9 +24,9 @@ No item in this packet changes an ADR from Proposed. No implementation may rely 
 
 At the repository baseline above:
 
-- Application CI passed 395 tests, including Ruff and strict mypy.
-- Documentation validation passed.
-- PostgreSQL 18.7 / Python 3.15 disposable PoC passed 88 tests and uploaded artifact `16680089297` (SHA-256 `c514cbdb91370761d2137bf03eea79029b2cd71d0a41bd7ac600659db21c65d8`).
+- On this packet's inspected baseline, Application CI run `49125045697` passed 395 tests, including Ruff and strict mypy.
+- Documentation Validation run `49125045630` passed.
+- PostgreSQL 18.7 / Python 3.15 disposable PoC run `49125045695` passed 88 tests; its uploaded artifact is recorded in the workflow run.
 - The executable code/test snapshot is still `4d798126aaf1375f891760b6be9789906e4f64a0`; the later commits in this baseline are documentation-only.
 - The PoC demonstrates bounded persistence and recovery behavior. It does not demonstrate a production adapter, source acquisition, automated matching/classification, application-level end-to-end orchestration, production analysis, or publication.
 
@@ -167,3 +167,6 @@ Each requires its own owner decision, qualified review where applicable, impleme
 ---
 
 **Revision Note (v1.0):** Establishes a bounded Project Owner decision packet for closing the next Gate A tranche. It recommends a synthetic, pre-seeded, query-minimizing ArticleRevision-to-Report orchestration path and explicitly preserves all ADR, rights, privacy, security, production-infrastructure and publication gates. No implementation authority or capability activation is granted.
+
+
+**Revision Note (v1.1):** Refreshes the inspected repository baseline to `d78b7dd17633aa4b4286b58fe76aecaa5fec2990`, records the completed CI runs on that exact commit, and clarifies that the prior bounded-synthetic approval for GENI-IMPL-015 does not approve the separate D1–D7 recommendations. All seven decision records remain Pending; no new implementation, ADR, rights, privacy, security, production, or publication authority is granted.
