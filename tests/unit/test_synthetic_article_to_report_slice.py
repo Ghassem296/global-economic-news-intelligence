@@ -8,9 +8,10 @@ database persistence, publication, or delivery.
 from __future__ import annotations
 
 import json
-import pytest
 from dataclasses import replace
 from datetime import UTC, datetime
+
+import pytest
 
 from fixture_article_to_report_orchestration import (
     FixtureArticleToReportOrchestrator,
