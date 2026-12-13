@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.4  
+**Version:** 2.5  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main commit:** `0b2a9ab74c2ea0634f3713c9c50ef3834868eb50`  
+**Audited exact-main commit:** `8768855b5f130b392fbd60dc5e65caabe298383c`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,13 +18,13 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The current `main` commit has successful exact-commit GitHub Actions results for Application CI, PostgreSQL persistence PoC, and Documentation Validation. Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 tests; the isolated PostgreSQL PoC passed 85 tests. The PoC now persists Article/ArticleRevision, fixture-only Evidence/locations, Analysis/inputs/evidence links, and Report/event/article/analysis/evidence/provenance links in separate UnitOfWork transactions; rollback assertions cover invalid Analysis and Report references.
+The current `main` commit has successful exact-commit GitHub Actions results for Application CI, PostgreSQL persistence PoC, and Documentation Validation. Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 tests; the isolated PostgreSQL PoC passed 87 tests. The PoC now persists Article/ArticleRevision, fixture-only Evidence/locations, Analysis/inputs/evidence links, and Report/event/article/analysis/evidence/provenance links in separate UnitOfWork transactions; rollback assertions cover invalid Analysis and Report references.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main code/test snapshot is `0b2a9ab74c2ea0634f3713c9c50ef3834868eb50` (2026-12-13). It includes PoC-only Evidence/Analysis/Report repositories and aggregate integration/rollback coverage; no production adapters were added. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49103798301`), Documentation Validation (`49103798315`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49103798309`).
+Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the audited exact-main code/test snapshot is `8768855b5f130b392fbd60dc5e65caabe298383c` (2026-12-13). It includes PoC-only EventMatch/duplicate-decision, Evidence/Analysis/Report repositories and lifecycle integration coverage; no production adapters were added. All three push-triggered workflows completed successfully on this exact commit: Application CI (`49105833571`), Documentation Validation (`49105833634`), and the isolated PostgreSQL 18.7 / Python 3.15 correctness PoC (`49105833619`).
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
@@ -51,7 +51,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 - Technology-neutral EvidenceRepository, AnalysisRepository and ReportRepository ports with statically checked structural conformance tests; these define no unresolved DTO schemas or production adapters.
 - A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
-- A synthetic integration test connects ArticleRevisionService and disposable PostgreSQL Article/ArticleRevision adapters to PoC-only Evidence, Analysis, and Report repositories. It persists each aggregate and its child provenance links in separate UnitOfWork transactions; injected invalid references verify rollback. The event is pre-seeded fixture data and the report composer remains test support. This is a bounded synthetic persistence proof, not a production application workflow.
+- A synthetic integration test connects ArticleRevisionService to PoC-only EventMatch, duplicate, Evidence, Analysis, and Report repositories. It persists event candidate evaluations and linear decisions, activates ArticleEventLink only from an effective MATCH decision, deactivates it only through a successor non-MATCH decision, persists pairwise duplicate decisions with linear supersession, and persists Evidence/Analysis/Report aggregates with provenance links. Stale versions/predecessors are rejected and append-only records are protected by database triggers. Candidate scores and decisions are supplied synthetic fixtures; the event is pre-seeded and report composition remains test support. This is a bounded persistence proof, not a production application workflow.
 - Automated application CI and documentation validation.
 
 ## 4. Explicitly absent or not production-qualified
@@ -65,7 +65,7 @@ The repository README and readiness/ADR documents explicitly preserve these boun
 5. No production authoritative rights-evidence/assessment adapter or complete rights-revocation propagation.
 6. No provider-backed LLM execution or external source-content egress.
 7. No completed economic-analysis workflow or production report generator/persistence. The fixture-only composer serializes supplied completed analyses into a typed manifest; it does not perform economic inference, persist reports, or authorize publication. Publication and delivery clients remain absent.
-8. No complete application-level vertical slice. The isolated PostgreSQL PoC now persists Article/ArticleRevision, fixture-only Evidence/locations, Analysis/inputs/evidence links, and Report/event/article/analysis/evidence/provenance links, with per-aggregate rollback tests. Event is pre-seeded fixture data, the report composer is test support, and no orchestration service, EventMatch/duplicate lifecycle, or production adapter is implemented.
+8. No complete application-level vertical slice. The isolated PostgreSQL PoC now persists Article/ArticleRevision, EventMatch candidate/decision history, gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate/Decision history, Evidence/locations, Analysis/inputs/evidence links, and Report/provenance links. Stale case versions and stale decision predecessors are rejected; decision/evaluation/association records are append-only. Candidate scores and decisions are synthetic inputs, Event is pre-seeded fixture data, and report composition is test support. No automatic matching/classification algorithm, application orchestration service, or production adapter is implemented.
 9. No approved workload profile and predeclared numeric capacity/availability/RPO/RTO thresholds.
 10. No accepted open-source software license; public repository visibility is not a license.
 
@@ -97,9 +97,9 @@ These absences must remain visible in CLI capability reporting, docs, and runtim
 
 ### Track C — Build the first safe vertical slice
 
-1. GENI-IMPL-015 v4.41 is approved for the bounded synthetic first-slice scope. Complete the remaining field-level DTO/query schemas and authorization grants/policy-administration contracts before their corresponding operations are implemented.
+1. GENI-IMPL-015 v4.42 is approved for the bounded synthetic first-slice scope. Complete the remaining field-level DTO/query schemas and authorization grants/policy-administration contracts before their corresponding operations are implemented.
 2. Implement only against synthetic or explicitly authorized fixtures.
-3. Promote the bounded PoC proof into application-level orchestration only after the remaining DTO/query schemas, event/duplicate lifecycle, and authorization contracts are completed. Preserve transaction, idempotency, provenance, uncertainty, and fail-closed rights boundaries; keep the PoC adapters out of the production package.
+3. Promote the bounded PoC proof into application-level orchestration only after remaining DTO/query schemas, authorization grants/policy-administration, and approved matching/duplicate evaluation policy are completed. Preserve transaction, idempotency, provenance, uncertainty, and fail-closed rights boundaries; keep the PoC adapters out of the production package.
 4. Add integration tests for duplicate identity races, append-only revision behavior, event/evidence/report aggregate atomicity, authorization/rights revocation races, rollback, and recovery.
 5. Keep real source collection, LLM egress, automatic event creation/matching, material review actions, publication and delivery disabled until their specific ADR, rights, privacy, security, and operational gates pass.
 
@@ -154,3 +154,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.4):** Refreshes exact-main code/test snapshot to `0b2a9ab74c2ea0634f3713c9c50ef3834868eb50` and records successful Application CI run `49103798301` (328 tests, Ruff and mypy), Documentation Validation run `49103798315` (23 validator tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC run `49103798309` (85 tests in 12.293 seconds; artifact `16671957083`, SHA-256 `5069339792ba52292837ceb5a5a292918964754e3a0bb30742f1206e2c52b31a`). The PoC now persists fixture-only Evidence, Analysis, and Report aggregates and their provenance links alongside ArticleRevision, with failure-injection rollback assertions. Event is pre-seeded fixture data and report composition remains test support. No application-level orchestration, production adapters, production qualification, ADR acceptance, rights authorization, or capability activation is implied.
+
+
+**Revision Note (v2.5):** Refreshes exact-main code/test snapshot to `8768855b5f130b392fbd60dc5e65caabe298383c` and records successful Application CI run `49105833571` (328 tests, Ruff and mypy), Documentation Validation run `49105833634` (23 validator tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC run `49105833619` (87 tests in 19.413 seconds; artifact `16672369178`, SHA-256 `110776488bbc644970e0396c04f211bf807f55df144707e30405213e489b03c1`). The PoC now includes EventMatch/duplicate-decision persistence and gated link lifecycle in addition to ArticleRevision/Evidence/Analysis/Report persistence. Scores and decisions are explicit synthetic inputs; no matching algorithm or production orchestration is implemented. No production qualification, ADR acceptance, rights authorization, or capability activation is implied.

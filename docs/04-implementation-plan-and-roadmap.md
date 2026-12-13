@@ -3,7 +3,7 @@
 
 **Document ID:** GENI-PLAN-004
 
-**Version:** 1.44
+**Version:** 1.45
 **Status:** Draft — Under Architecture Review
 **Last Updated:** 2026-12-13
 **Project:** Global Economic News Intelligence  
@@ -653,7 +653,7 @@ Implement the narrow workflow defined by Document 16 §9:
 - Create an immutable Report version with its complete provenance links.
 - Stop after creating the immutable Report version. Do not create an authoritative PublicationDecision or evaluate publication eligibility.
 
-The current exact-main evidence is a bounded synthetic persistence milestone: ArticleRevisionService persists Article/ArticleRevision; PoC-only repositories persist Evidence/locations, Analysis/inputs/evidence links, and Report plus event/article/analysis/evidence/provenance links. The report composer remains test support, Event is pre-seeded fixture data, and each aggregate uses its own UnitOfWork rather than one end-to-end application transaction. Event matching, duplicate-decision lifecycle, orchestration, production adapters, and production qualification remain open. The slice remains a workflow and persistence proof, not a production news-acquisition or intelligence-quality claim.
+The current exact-main evidence is a bounded synthetic persistence milestone: ArticleRevisionService persists Article/ArticleRevision; PoC-only repositories persist EventMatch cases/candidate evaluations/linear decisions and gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate/linear DuplicateDecision history, Evidence/locations, Analysis/inputs/evidence links, and Report plus event/article/analysis/evidence/provenance links. Candidate scores and decisions are explicit synthetic fixtures; no matching algorithm or duplicate classifier is implemented. The report composer remains test support, Event records are pre-seeded fixture data, and aggregate operations use separate UnitOfWork transactions rather than one end-to-end application transaction. Application-level orchestration, production adapters, and production qualification remain open. The slice remains a persistence proof, not a production news-acquisition or intelligence-quality claim.
 
 ### Provider-independent LLM boundary tasks
 
@@ -1860,7 +1860,7 @@ Exit criteria require executable tests and operational evidence, not document pr
 **End of Document**
 
 **Document ID:** GENI-PLAN-004
-**Version:** 1.44
+**Version:** 1.45
 **Status:** Draft — Under Architecture Review
 
 
@@ -1881,3 +1881,6 @@ Exit criteria require executable tests and operational evidence, not document pr
 
 
 **Revision Note (v1.44):** Records the expanded PostgreSQL PoC: ArticleRevisionService plus PoC-only Evidence, Analysis, and Report repositories persist all fixture aggregates and child provenance links. The integration test verifies exact cross-aggregate lineage and rollback when an Analysis references missing Evidence or a Report references a missing Analysis. Application CI passed 328 tests, Documentation Validation passed 23 tests, and PostgreSQL 18.7 / Python 3.15 PoC passed 85 tests on code snapshot `0b2a9ab74c2ea0634f3713c9c50ef3834868eb50` (runs `49103798301`, `49103798315`, `49103798309`; artifact `16671957083`). This is still PoC-only; it does not establish production adapters, app-level orchestration, source rights, production readiness, or capability activation.
+
+
+**Revision Note (v1.45):** Extends the synthetic PostgreSQL PoC with EventMatch case/candidate/decision persistence, expected-version-gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate and linear DuplicateDecision history, and append-only database guards. The new integration test verifies stale decision/version rejection and immutable decision/evaluation records. Application CI passed 328 tests, Documentation Validation passed 23 tests, and PostgreSQL 18.7 / Python 3.15 PoC passed 87 tests in 19.413 seconds on code snapshot `8768855b5f130b392fbd60dc5e65caabe298383c` (runs `49105833571`, `49105833634`, `49105833619`; artifact `16672369178`, SHA-256 `110776488bbc644970e0396c04f211bf807f55df144707e30405213e489b03c1`). This is still PoC-only and uses explicit synthetic candidate scores/decisions; it does not implement automatic matching, duplicate clustering, application orchestration, or production qualification.
