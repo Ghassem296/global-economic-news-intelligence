@@ -5,7 +5,6 @@ UnitOfWork wrapper. It is not a production persistence adapter or publication wo
 """
 from __future__ import annotations
 
-from copy import deepcopy
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Callable
@@ -81,21 +80,42 @@ class FixtureAtomicUnitOfWork:
         self._snapshot = self._capture()
         self._finished = False
 
+    @staticmethod
+    def _state(value: object) -> dict[str, object]:
+        # Repository values are immutable fixture records; copy mutable containers
+        # without attempting to deepcopy MappingProxyType fields inside records.
+        state: dict[str, object] = {}
+        for key, item in value.__dict__.items():
+            if isinstance(item, dict):
+                state[key] = dict(item)
+            elif isinstance(item, list):
+                state[key] = list(item)
+            else:
+                state[key] = item
+        return state
+
     def _capture(self) -> dict[str, object]:
         names = ("articles", "revisions", "idempotency", "ids")
-        captured: dict[str, object] = {}
-        for name in names:
-            value = self._dependencies[name]
-            captured[name] = deepcopy(value.__dict__)
-        captured["report_store"] = deepcopy(self._report_store.__dict__)
+        captured = {name: self._state(self._dependencies[name]) for name in names}
+        captured["report_store"] = self._state(self._report_store)
         return captured
 
     def _restore(self) -> None:
         for name in ("articles", "revisions", "idempotency", "ids"):
-            self._dependencies[name].__dict__.clear()
-            self._dependencies[name].__dict__.update(deepcopy(self._snapshot[name]))
+            target = self._dependencies[name]
+            target.__dict__.clear()
+            target.__dict__.update(self._state_from_snapshot(self._snapshot[name]))
         self._report_store.__dict__.clear()
-        self._report_store.__dict__.update(deepcopy(self._snapshot["report_store"]))
+        self._report_store.__dict__.update(self._state_from_snapshot(self._snapshot["report_store"]))
+
+    @staticmethod
+    def _state_from_snapshot(snapshot: object) -> dict[str, object]:
+        return {
+            key: dict(value) if isinstance(value, dict)
+            else list(value) if isinstance(value, list)
+            else value
+            for key, value in snapshot.items()
+        }
 
     def commit(self) -> CommitResult:
         if self._finished:
