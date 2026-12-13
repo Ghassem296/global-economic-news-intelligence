@@ -435,3 +435,96 @@ def test_synthetic_orchestration_replay_rejects_changed_report_payload() -> None
     assert factory.items[1].rolled_back
     assert len(store.reports) == 1
     assert store.analyses == {item.analysis_id: item for item in analyses}
+
+
+def test_synthetic_orchestration_rejects_stale_report_version_on_replay() -> None:
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic stale-version replay input"),
+            source_id="fixture-source-stale-version",
+            source_article_identity=SourceArticleIdentity(
+                "fixture:stale-version:article-1", "fixture-source-identity-v1"
+            ),
+            original_url="https://fixture.invalid/stale-version/1",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+    first = orchestrator.execute(
+        command, evidence=evidence, analyses=analyses,
+        report_request_factory=request,
+    )
+
+    def stale_version_request(revision_id: str) -> ReportRequest:
+        return replace(request(revision_id), version="fixture-report-version-0")
+
+    with pytest.raises(ValueError, match="idempotency replay conflicts"):
+        orchestrator.execute(
+            command, evidence=evidence, analyses=analyses,
+            report_request_factory=stale_version_request,
+        )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 2
+    assert factory.items[0].committed
+    assert factory.items[1].rolled_back
+    assert store.reports == {first.report.report_id: first.report}
+
+
+def test_synthetic_orchestration_rolls_back_unclosed_evidence_provenance() -> None:
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    broken_analysis = replace(
+        analyses[0],
+        evidence_uses=(EvidenceUse("fixture-evidence-not-appended", EvidenceUsage.CONTEXT),),
+    )
+    broken_analyses = (broken_analysis, *analyses[1:])
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic provenance-closure rollback input"),
+            source_id="fixture-source-provenance-closure",
+            source_article_identity=SourceArticleIdentity(
+                "fixture:provenance-closure:article-1", "fixture-source-identity-v1"
+            ),
+            original_url="https://fixture.invalid/provenance-closure/1",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="missing evidence"):
+        orchestrator.execute(
+            command, evidence=evidence, analyses=broken_analyses,
+            report_request_factory=lambda revision_id: replace(
+                request(revision_id), analyses=broken_analyses
+            ),
+        )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 1
+    assert factory.items[0].rolled_back
+    assert not factory.items[0].committed
+    articles = dependencies["articles"]
+    revisions = dependencies["revisions"]
+    idempotency = dependencies["idempotency"]
+    assert isinstance(articles, FakeArticleRepository)
+    assert isinstance(revisions, FakeArticleRevisionRepository)
+    assert isinstance(idempotency, FakeIdempotency)
+    assert articles.items == {}
+    assert revisions.current == {}
+    assert idempotency.entries == {}
+    assert store.evidence == {}
+    assert store.analyses == {}
+    assert store.reports == {}
