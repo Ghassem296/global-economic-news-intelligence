@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.61  
+**Version:** 5.62  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Audited exact-main snapshot `66582dc953e54a69377b20d12313b589b9d7f196` (2026-12-13); application source/test snapshot `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`. Exact-commit Application CI run `49107809696` passed 328 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation run `49107809714` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49107809666` passed 88 tests in 15.272 seconds and uploaded artifact `16673945326` (SHA-256 `0b94adb93f3b302ebf931030bd0d21f77596866f321a2cc4ff9c81e2202674a`). The PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Audited exact-main snapshot `e02e2971d8bf1e735f22e335d768b38749d96537` (2026-12-13). Exact-commit Application CI `49109231286` passed 332 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49109231263` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `49109231384` passed 88 tests in 18.275 seconds and uploaded artifact `16674146857` (SHA-256 `da15c6878f9d14d5741680bbd959398d5f28de2903eb11156429e6ea80fc2965`). EventMatch case/candidate and pairwise duplicate-candidate application services now perform transaction-bound authorization and idempotent writes; matching algorithms, source acquisition, and production adapters remain absent. The PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The audited exact-main repository snapshot is `66582dc953e54a69377b20d12313b589b9d7f196`; the immediately preceding application source/test snapshot is `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`. Exact-commit Application CI (`49107809696`) passed 328 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation (`49107809714`) passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49107809666`) passed 88 tests in 15.272 seconds and uploaded artifact `16673945326` (SHA-256 `0b94adb93f3b302ebf931030bd0d21f77596866f321a2cc4ff9c81e2202674a6). The three commits after the source/test snapshot are documentation-only. The PoC persists ArticleRevision, EventMatch/duplicate decision history and link lifecycle, and fixture-only Evidence, Analysis, and Report aggregates with provenance links. Application-level decision services perform authorization preflight/transaction-bound rechecks and same-transaction idempotency for decision/link writes; tests verify revoked authorization, exact replay, key conflict, and stale writes. Failure-injection tests prove caller-owned UnitOfWork rollback and append-only records are guarded by database triggers. Candidate scores and decisions remain explicit synthetic fixtures; candidate creation/evaluation still lacks rights-aware application services. Event is pre-seeded and report composition remains test support. This is a bounded persistence milestone, not a complete application-level vertical slice or production workflow.
+The audited exact-main repository/source snapshot is `e02e2971d8bf1e735f22e335d768b38749d96537`. Application CI (`49109231286`) passed 332 tests, Documentation Validation (`49109231263`) passed 23 validator tests, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49109231384`) passed 88 tests in 18.275 seconds (artifact `16674146857`, SHA-256 `da15c6878f9d14d5741680bbd959398d5f28de2903eb11156429e6ea80fc2965`). Application services now authorize/idempotently create EventMatch cases, append candidate evaluations, and append pairwise duplicate candidates. Candidate evaluation remains distinct from decisions; no matching algorithm, clustering, production source acquisition, production adapter, or full application orchestrator is implemented. All production readiness gates and Proposed ADR statuses remain unchanged.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -46,7 +46,7 @@ The content-rights and retained-content lifecycle PoC includes database-trigger 
 - An executable ArticleRevisionService with technology-neutral ArticleRepository and ArticleRevisionRepository ports. It coordinates authorization, fail-closed rights checks, command idempotency, immutable revision append/reuse, and Article projection updates through one injected UnitOfWork. PoC-only PostgreSQL Article, ArticleRevision, idempotency, UnitOfWork, authorization, and content-rights adapters now exercise the actual service in isolated integration tests; the new content-rights adapter is exercised by exact-commit PostgreSQL integration tests on branch `poc/postgres-content-rights-verifier`.
 - A CLI that reports package version and disabled capability boundaries, using validated settings and safe logging initialization.
 - Unit tests for transition guards, aggregation, successor-decision linearity, review projection, external-outcome reconciliation, validated configuration, safe errors/logging, and domain dependency boundaries.
-- Application CI for Python 3.15 only, running locked dependency checks, Ruff, mypy, and pytest; exact-main source/test snapshot `bc713916ad3f4c387d5a126f75ad8acc5b7355aa` passed 328 tests (run `49107809696` on the audited snapshot `66582dc953e54a69377b20d12313b589b9d7f196`).
+- Application CI for Python 3.15 only, running locked dependency checks, Ruff, mypy, and pytest; audited exact-main snapshot `e02e2971d8bf1e735f22e335d768b38749d96537` passed 332 tests (run `49109231286`).
 - Existing documentation CI and registry validation remain separate and are preserved.
 
 The lifecycle rules are now specified in GENI-FOUNDATION-017 and cross-referenced by Documents 03 and 15. This closes the prior logical state-machine specification gap; it does not implement durable state persistence, attempt storage, or transaction enforcement.
@@ -277,7 +277,7 @@ If new evidence changes readiness, update this document and the affected source-
 ---
 
 **Document ID:** GENI-READY-016  
-**Snapshot Version:** 5.61  
+**Snapshot Version:** 5.62  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Last Updated:** 2026-12-13
 
@@ -730,4 +730,7 @@ If new evidence changes readiness, update this document and the affected source-
 **Revision Note (v5.60):** Synchronizes readiness with GENI-IMPL-015 v4.43 and exact-main code/test snapshot `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`. Application CI (`49107076619`, 328 tests with Ruff/mypy), Documentation Validation (`49107076544`, 23 tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49107076522`, 88 tests in 15.533 seconds; artifact `16673471749`) all succeeded. Application-level EventMatch/duplicate decision services now enforce authorization rechecks and same-transaction idempotency for decision/link writes. Candidate creation/evaluation and rights verification remain incomplete at the application layer. The readiness verdict, ADR status, production qualification, rights authorization, and capability gates are unchanged.
 
 
-**Revision Note (v5.61):** Refreshes the readiness baseline to audited exact-main snapshot `66582dc953e54a69377b20d12313b589b9d7f196` and application source/test snapshot `bc713916ad3f4c387d5a126f75ad8acc5b7355aa`. Records successful Application CI (`49107809696`, 328 tests), Documentation Validation (`49107809714`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49107809666`, 88 tests in 15.272 seconds; artifact `16673945326`). The overall readiness verdict, all Proposed ADR statuses, and all production capability gates remain unchanged.
+**Revision Note (v5.61):** Refreshes readiness evidence to repository snapshot `66582dc953e54a69377b20d12313b589b9d7f196`; superseded by v5.62 below.
+
+
+**Revision Note (v5.62):** Records exact-main snapshot `e02e2971d8bf1e735f22e335d768b38749d96537`, successful Application CI `49109231286` (332 tests), Documentation Validation `49109231263` (23 tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC `49109231384` (88 tests in 18.275 seconds; artifact `16674146857`). Notes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate application services. No Proposed ADR status or production readiness gate is changed.
