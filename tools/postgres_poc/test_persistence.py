@@ -1183,6 +1183,7 @@ class PostgreSQLPersistencePoCTests(unittest.IsolatedAsyncioTestCase):
                         "009_transaction_bound_authorization_and_rights.sql",
                     "010_article_revision_service_payload.sql",
                     "011_idempotency_result_payload.sql",
+                    "016_evidence_analysis_report_aggregates.sql",
                     ],
                 )
         finally:
@@ -1485,6 +1486,7 @@ asyncio.run(main())
                     "009_transaction_bound_authorization_and_rights.sql",
                     "010_article_revision_service_payload.sql",
                     "011_idempotency_result_payload.sql",
+                    "016_evidence_analysis_report_aggregates.sql",
                 ],
             )
             owner = await restored.execute(
