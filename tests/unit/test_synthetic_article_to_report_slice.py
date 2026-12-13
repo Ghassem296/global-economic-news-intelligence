@@ -244,7 +244,7 @@ def test_synthetic_article_to_report_commits_all_fixture_writes_in_one_uow() -> 
     assert set(store.reports) == {"fixture-report-atomic"}
 
 
-@pytest.mark.parametrize("stage", ["evidence", "analysis", "report"])
+@pytest.mark.parametrize("stage", ["article", "evidence", "analysis", "report"])
 def test_synthetic_article_to_report_rolls_back_every_write_on_child_failure(stage: str) -> None:
     service, dependencies = build_service()
     store = FixtureReportStore()
