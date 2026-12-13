@@ -9,15 +9,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from collections.abc import Callable
 from typing import Any, Protocol
 from uuid import UUID, uuid4
 
 from psycopg.types.json import Jsonb
 
-from global_economic_news_intelligence.domain.contracts import Page, PageRequest, UnitOfWork
+from global_economic_news_intelligence.domain.contracts import (
+    Page,
+    PageRequest,
+    UnitOfWork,
+)
 
 from postgres_poc_uow import PostgreSQLUnitOfWork, PostgreSQLUnitOfWorkFactory
 
@@ -28,7 +32,10 @@ def _connection(uow: UnitOfWork) -> Any:
     return uow.connection
 
 
-def _read[T](factory: PostgreSQLUnitOfWorkFactory, action: Callable[[UnitOfWork], T]) -> T:
+def _read[T](
+    factory: PostgreSQLUnitOfWorkFactory,
+    action: Callable[[UnitOfWork], T],
+) -> T:
     uow = factory.begin()
     try:
         result = action(uow)
@@ -39,11 +46,10 @@ def _read[T](factory: PostgreSQLUnitOfWorkFactory, action: Callable[[UnitOfWork]
     return result
 
 
-def _limit(query: object) -> int:
-    value = getattr(query, "limit", 20)
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError("PoC page limit must be a positive integer.")
-    return min(value, 100)
+def _limit(query: PageRequest) -> int:
+    if query.cursor is not None:
+        raise ValueError("Cursor paging is not implemented by this fixture-only PoC.")
+    return min(query.limit, 100)
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,7 +157,9 @@ class PostgreSQLEvidenceRepository:
         self._factory = factory
 
     def append_evidence(
-        self, evidence: EvidenceAppendFixture, uow: UnitOfWork
+        self,
+        evidence: EvidenceAppendFixture,
+        uow: UnitOfWork,
     ) -> EvidenceRecordFixture:
         connection = _connection(uow)
         if not evidence.rights_assessment_references:
@@ -172,13 +180,13 @@ class PostgreSQLEvidenceRepository:
                 evidence.observed_at,
             ),
         )
-        location_id = str(uuid4())
+        location_id = uuid4()
         connection.execute(
             """
             INSERT INTO evidence_locations (location_id, evidence_id, uri)
             VALUES (%s, %s, %s)
             """,
-            (UUID(location_id), evidence.evidence_id, evidence.location_uri),
+            (location_id, evidence.evidence_id, evidence.location_uri),
         )
         return EvidenceRecordFixture(
             evidence_id=evidence.evidence_id,
@@ -187,14 +195,16 @@ class PostgreSQLEvidenceRepository:
             evidence_text=evidence.evidence_text,
             rights_assessment_references=evidence.rights_assessment_references,
             observed_at=evidence.observed_at,
-            locations=(EvidenceLocationFixture(location_id, evidence.location_uri),),
+            locations=(EvidenceLocationFixture(str(location_id), evidence.location_uri),),
         )
 
     def get_by_id(self, evidence_id: str) -> EvidenceRecordFixture | None:
         return _read(self._factory, lambda uow: self.get_by_id_in_uow(evidence_id, uow))
 
     def get_by_id_in_uow(
-        self, evidence_id: str, uow: UnitOfWork
+        self,
+        evidence_id: str,
+        uow: UnitOfWork,
     ) -> EvidenceRecordFixture | None:
         connection = _connection(uow)
         row = connection.execute(
@@ -221,21 +231,25 @@ class PostgreSQLEvidenceRepository:
             evidence_text=row[3],
             rights_assessment_references=tuple(row[4]),
             observed_at=row[5],
-            locations=tuple(EvidenceLocationFixture(str(item[0]), item[1]) for item in locations),
+            locations=tuple(
+                EvidenceLocationFixture(str(item[0]), item[1]) for item in locations
+            ),
         )
 
     def list_for_subject(
-        self, subject: object, query: PageRequest
+        self,
+        subject: str,
+        query: PageRequest,
     ) -> Page[EvidenceRecordFixture]:
         def read(uow: UnitOfWork) -> Page[EvidenceRecordFixture]:
             connection = _connection(uow)
             rows = connection.execute(
-            """
-            SELECT evidence_id FROM evidence_records
-            WHERE evidence_id = %s
-            ORDER BY evidence_id LIMIT %s
-            """,
-                (str(subject), _limit(query)),
+                """
+                SELECT evidence_id FROM evidence_records
+                WHERE evidence_id = %s
+                ORDER BY evidence_id LIMIT %s
+                """,
+                (subject, _limit(query)),
             ).fetchall()
             items = tuple(
                 item
@@ -243,6 +257,7 @@ class PostgreSQLEvidenceRepository:
                 if (item := self.get_by_id_in_uow(row[0], uow)) is not None
             )
             return Page(items=items)
+
         return _read(self._factory, read)
 
 
@@ -269,12 +284,18 @@ class PostgreSQLAnalysisRepository:
             ],
         }
         encoded = json.dumps(
-            manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+            manifest,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
         ).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
 
     def append_analysis(
-        self, command: AnalysisPayload, uow: UnitOfWork
+        self,
+        command: AnalysisPayload,
+        uow: UnitOfWork,
     ) -> AnalysisRecordFixture:
         connection = _connection(uow)
         structured = json.loads(command.structured_output_json)
@@ -365,7 +386,9 @@ class PostgreSQLAnalysisRepository:
         return _read(self._factory, lambda uow: self.get_by_id_in_uow(analysis_id, uow))
 
     def get_by_id_in_uow(
-        self, analysis_id: str, uow: UnitOfWork
+        self,
+        analysis_id: str,
+        uow: UnitOfWork,
     ) -> AnalysisRecordFixture | None:
         connection = _connection(uow)
         row = connection.execute(
@@ -389,9 +412,9 @@ class PostgreSQLAnalysisRepository:
         article_revisions = tuple(
             item[1] for item in inputs if item[0] == "ARTICLE_REVISION"
         )
-        evidence_ids = tuple(sorted({
-            item[1] for item in inputs if item[0] == "EVIDENCE"
-        }))
+        evidence_ids = tuple(
+            sorted({item[1] for item in inputs if item[0] == "EVIDENCE"})
+        )
         return AnalysisRecordFixture(
             analysis_id=str(row[0]),
             event_id=str(row[1]),
@@ -408,17 +431,22 @@ class PostgreSQLAnalysisRepository:
         )
 
     def list_for_event(
-        self, event_id: str, analysis_type: str, query: PageRequest
+        self,
+        event_id: str,
+        analysis_type: Any,
+        query: PageRequest,
     ) -> Page[AnalysisRecordFixture]:
+        type_value = analysis_type.value if hasattr(analysis_type, "value") else str(analysis_type)
+
         def read(uow: UnitOfWork) -> Page[AnalysisRecordFixture]:
             connection = _connection(uow)
             rows = connection.execute(
-            """
-            SELECT analysis_id FROM analyses
-            WHERE event_id = %s AND analysis_type = %s
-            ORDER BY created_at, analysis_id LIMIT %s
-            """,
-                (UUID(event_id), analysis_type, _limit(query)),
+                """
+                SELECT analysis_id FROM analyses
+                WHERE event_id = %s AND analysis_type = %s
+                ORDER BY created_at, analysis_id LIMIT %s
+                """,
+                (UUID(event_id), type_value, _limit(query)),
             ).fetchall()
             items = tuple(
                 item
@@ -426,6 +454,7 @@ class PostgreSQLAnalysisRepository:
                 if (item := self.get_by_id_in_uow(str(row[0]), uow)) is not None
             )
             return Page(items=items)
+
         return _read(self._factory, read)
 
 
@@ -436,7 +465,9 @@ class PostgreSQLReportRepository:
         self._factory = factory
 
     def append_report_version(
-        self, command: ReportPayload, uow: UnitOfWork
+        self,
+        command: ReportPayload,
+        uow: UnitOfWork,
     ) -> ReportRecordFixture:
         connection = _connection(uow)
         manifest = json.loads(command.content_manifest_json)
@@ -445,13 +476,14 @@ class PostgreSQLReportRepository:
         connection.execute(
             """
             INSERT INTO reports
-                (report_id, report_type, report_scope, title, content,
+                (report_id, version, report_type, report_scope, title, content,
                  content_format, language, template_version, input_fingerprint,
                  content_manifest, generation_status, generated_at)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 UUID(command.report_id),
+                command.version,
                 command.report_type,
                 command.report_scope,
                 command.title,
@@ -548,12 +580,14 @@ class PostgreSQLReportRepository:
         return _read(self._factory, lambda uow: self.get_by_id_in_uow(report_id, uow))
 
     def get_by_id_in_uow(
-        self, report_id: str, uow: UnitOfWork
+        self,
+        report_id: str,
+        uow: UnitOfWork,
     ) -> ReportRecordFixture | None:
         connection = _connection(uow)
         row = connection.execute(
             """
-            SELECT report_id, report_type, report_scope, title, content,
+            SELECT report_id, version, report_type, report_scope, title, content,
                    content_format, language, template_version, input_fingerprint,
                    generation_status, generated_at
             FROM reports WHERE report_id = %s
@@ -562,41 +596,46 @@ class PostgreSQLReportRepository:
         ).fetchone()
         if row is None:
             return None
+
         def values(table: str, column: str) -> tuple[str, ...]:
             rows = connection.execute(
                 f"SELECT {column} FROM {table} WHERE report_id = %s ORDER BY {column}",
                 (UUID(report_id),),
             ).fetchall()
             return tuple(str(item[0]) for item in rows)
+
         return ReportRecordFixture(
             report_id=str(row[0]),
-            version="fixture-version",
-            report_type=row[1],
-            report_scope=row[2],
-            title=row[3],
-            content=row[4],
-            content_format=row[5],
-            language=row[6],
-            template_version=row[7],
-            input_fingerprint=row[8],
-            generation_status=row[9],
-            generated_at=row[10],
+            version=row[1],
+            report_type=row[2],
+            report_scope=row[3],
+            title=row[4],
+            content=row[5],
+            content_format=row[6],
+            language=row[7],
+            template_version=row[8],
+            input_fingerprint=row[9],
+            generation_status=row[10],
+            generated_at=row[11],
             event_ids=values("report_event_links", "event_id"),
             article_revision_ids=values("report_article_links", "article_revision_id"),
             analysis_ids=values("report_analysis_links", "analysis_id"),
-            evidence_ids=tuple(sorted(set(values("report_evidence_links", "evidence_id")))),
+            evidence_ids=tuple(
+                sorted(set(values("report_evidence_links", "evidence_id")))
+            ),
         )
 
-    def get_latest_for_subject(self, subject: object) -> ReportRecordFixture | None:
+    def get_latest_for_subject(self, subject: str) -> ReportRecordFixture | None:
         def read(uow: UnitOfWork) -> ReportRecordFixture | None:
             connection = _connection(uow)
             row = connection.execute(
-            """
-            SELECT report_id FROM reports
-            WHERE report_scope = %s
-            ORDER BY generated_at DESC, report_id DESC LIMIT 1
-            """,
-                (str(subject),),
+                """
+                SELECT report_id FROM reports
+                WHERE report_scope = %s
+                ORDER BY generated_at DESC, report_id DESC LIMIT 1
+                """,
+                (subject,),
             ).fetchone()
             return self.get_by_id_in_uow(str(row[0]), uow) if row is not None else None
+
         return _read(self._factory, read)
