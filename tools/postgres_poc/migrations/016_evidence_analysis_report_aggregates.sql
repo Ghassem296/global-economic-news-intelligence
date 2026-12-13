@@ -36,6 +36,7 @@ ALTER TABLE analysis_evidence_links
     ADD COLUMN usage_type TEXT NOT NULL DEFAULT 'CONTEXT';
 
 ALTER TABLE reports
+    ADD COLUMN version TEXT,
     ADD COLUMN report_type TEXT,
     ADD COLUMN report_scope TEXT,
     ADD COLUMN title TEXT,
