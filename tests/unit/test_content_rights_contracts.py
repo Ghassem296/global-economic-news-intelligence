@@ -17,8 +17,8 @@ from global_economic_news_intelligence.domain.content_rights_contracts import (
     RightsAssessmentStatus,
     RightsOperation,
     decide_content_persistence,
-    is_rights_assessment_effective,
     is_retention_due,
+    is_rights_assessment_effective,
     retention_deadline,
 )
 
