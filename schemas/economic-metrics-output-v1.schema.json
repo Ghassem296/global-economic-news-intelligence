@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://geni.invalid/schemas/economic-metrics-output-v1.schema.json",
+  "$id": "urn:geni:schema:economic-metrics-output:v1",
   "title": "GENI descriptive economic metrics output v1",
   "type": "object",
   "additionalProperties": false,

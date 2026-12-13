@@ -6,6 +6,7 @@ access, source acquisition, persistence, assessment, or publication.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import cast
@@ -20,6 +21,8 @@ from global_economic_news_intelligence.domain.economic_metrics import (
 )
 
 INPUT_SCHEMA_VERSION = "geni-economic-metrics-input-v1"
+_DECIMAL_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\Z")
+_RFC3339_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z")
 
 
 def _object(value: object, field_name: str) -> dict[str, object]:
@@ -61,6 +64,10 @@ def _observation(value: object, field_name: str) -> EconomicObservation:
     if raw_value is None:
         numeric_value = None
     elif isinstance(raw_value, str):
+        if _DECIMAL_PATTERN.fullmatch(raw_value) is None:
+            raise ValueError(
+                f"{field_name}.value must use the versioned decimal-string grammar."
+            )
         try:
             numeric_value = Decimal(raw_value)
         except InvalidOperation as exc:
@@ -71,8 +78,15 @@ def _observation(value: object, field_name: str) -> EconomicObservation:
         raise ValueError(f"{field_name}.value must be a decimal string or null.")
 
     timestamp = _text(payload["observed_at"], f"{field_name}.observed_at")
+    if _RFC3339_PATTERN.fullmatch(timestamp) is None:
+        raise ValueError(
+            f"{field_name}.observed_at must be an RFC-3339 date-time with an explicit offset."
+        )
     try:
-        observed_at = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        normalized_timestamp = (
+            timestamp[:-1] + "+00:00" if timestamp.endswith("Z") else timestamp
+        )
+        observed_at = datetime.fromisoformat(normalized_timestamp)
     except ValueError as exc:
         raise ValueError(
             f"{field_name}.observed_at must be an ISO-8601 timestamp."

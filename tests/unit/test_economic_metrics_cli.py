@@ -148,3 +148,37 @@ def test_calculate_metrics_document_rejects_cross_period_consensus() -> None:
     consensus["period_reference"] = "2026-Q3"
     with pytest.raises(ValueError, match="same period"):
         calculate_metrics_document(payload)
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["+1", "01", "1_000", " 1 ", "1.", ".1", "NaN", "Infinity"],
+)
+def test_calculate_metrics_document_rejects_non_schema_decimal_lexemes(
+    value: str,
+) -> None:
+    payload = document()
+    current = payload["current"]
+    assert isinstance(current, dict)
+    current["value"] = value
+    with pytest.raises(ValueError, match="decimal-string grammar"):
+        calculate_metrics_document(payload)
+
+
+@pytest.mark.parametrize(
+    "timestamp",
+    [
+        "2026-12-01 10:00:00Z",
+        "2026-12-01T10:00:00+0000",
+        "2026-12-01T10:00:00",
+    ],
+)
+def test_calculate_metrics_document_requires_rfc3339_timestamp(
+    timestamp: str,
+) -> None:
+    payload = document()
+    current = payload["current"]
+    assert isinstance(current, dict)
+    current["observed_at"] = timestamp
+    with pytest.raises(ValueError, match="RFC-3339"):
+        calculate_metrics_document(payload)
