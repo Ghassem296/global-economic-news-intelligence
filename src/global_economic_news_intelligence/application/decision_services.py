@@ -191,6 +191,110 @@ class _AuthorizedIdempotentRunner:
         return GeniError(code, message, correlation_id=metadata.correlation_id)
 
 
+class EventMatchEvaluationService:
+    """Authorize and idempotently create EventMatch cases and candidate evaluations.
+
+    Candidate evaluation is an append-only observation, never a match decision.
+    The service deliberately does not implement a scoring or event-creation policy.
+    """
+
+    def __init__(
+        self,
+        *,
+        repository: EventMatchRepository,
+        idempotency: OperationIdempotencyRepository,
+        unit_of_work_factory: UnitOfWorkFactory,
+        authorization: AuthorizationVerifier,
+    ) -> None:
+        self._repository = repository
+        self._runner = _AuthorizedIdempotentRunner(
+            idempotency=idempotency,
+            unit_of_work_factory=unit_of_work_factory,
+            authorization=authorization,
+        )
+
+    def create_case(
+        self,
+        metadata: CommandMetadata,
+        command: CreateEventMatchCase,
+    ) -> str:
+        return self._runner.execute(
+            metadata=metadata,
+            action="event.match.case.create",
+            resource_reference=f"article-revision:{command.article_revision_id}",
+            payload=command,
+            operation=lambda uow: self._repository.create_case(command, uow),
+        )
+
+    def evaluate_candidate(
+        self,
+        metadata: CommandMetadata,
+        command: EvaluateEventMatchCandidate,
+    ) -> str:
+        return self._runner.execute(
+            metadata=metadata,
+            action="event.match.candidate.evaluate",
+            resource_reference=f"event-match-case:{command.case_id}",
+            payload=command,
+            operation=lambda uow: self._repository.evaluate_candidate(command, uow),
+        )
+
+
+class DuplicateCandidateEvaluationService:
+    """Authorize and idempotently append pairwise duplicate evaluations.
+
+    This service does not cluster, merge, or infer duplicate outcomes. A candidate
+    is only an immutable comparison record; decisions remain a separate operation.
+    """
+
+    def __init__(
+        self,
+        *,
+        repository: DuplicateRepository,
+        idempotency: OperationIdempotencyRepository,
+        unit_of_work_factory: UnitOfWorkFactory,
+        authorization: AuthorizationVerifier,
+    ) -> None:
+        self._repository = repository
+        self._runner = _AuthorizedIdempotentRunner(
+            idempotency=idempotency,
+            unit_of_work_factory=unit_of_work_factory,
+            authorization=authorization,
+        )
+
+    def append_candidate(
+        self,
+        metadata: CommandMetadata,
+        command: AppendDuplicateCandidate,
+    ) -> str:
+        if (
+            command.actor_reference != metadata.actor_reference
+            or command.authorization_reference != metadata.authorization_reference
+        ):
+            raise GeniError(
+                ErrorCode.AUTHORIZATION_DENIED,
+                "Duplicate candidate actor/authorization references must match command metadata.",
+                correlation_id=metadata.correlation_id,
+            )
+        pair_reference = json.dumps(
+            [
+                command.article_id_a,
+                command.article_revision_id_a,
+                command.article_id_b,
+                command.article_revision_id_b,
+            ],
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        return self._runner.execute(
+            metadata=metadata,
+            action="article.duplicate.candidate.evaluate",
+            resource_reference=f"article-pair:v1:{pair_reference}",
+            payload=command,
+            operation=lambda uow: self._repository.append_candidate(command, uow),
+        )
+
+
 class EventMatchDecisionService:
     """Authorize and idempotently persist EventMatch decisions and link lifecycle."""
 
