@@ -9,17 +9,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
+from fixture_report_ports import (
+    AnalysisAppendDTO,
+    EvidenceAppendDTO,
+    ReportAppendDTO,
+)
 from fixture_report_slice import (
     AnalysisFixture,
     EvidenceFixture,
     ReportRequest,
     ReportVersionFixture,
     build_fixture_report,
-)
-from fixture_report_ports import (
-    AnalysisAppendDTO,
-    EvidenceAppendDTO,
-    ReportAppendDTO,
 )
 
 from global_economic_news_intelligence.application.article_revision_commands import (

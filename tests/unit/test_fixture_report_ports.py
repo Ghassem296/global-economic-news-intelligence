@@ -5,7 +5,6 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
-
 from fixture_report_ports import (
     AnalysisAppendDTO,
     EvidenceAppendDTO,

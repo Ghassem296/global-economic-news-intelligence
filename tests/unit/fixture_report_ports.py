@@ -16,6 +16,7 @@ from fixture_report_slice import (
     EvidenceFixture,
     ReportVersionFixture,
 )
+
 from global_economic_news_intelligence.domain.contracts import UnitOfWork
 
 EVIDENCE_APPEND_SCHEMA = "fixture-evidence-append-v1"
