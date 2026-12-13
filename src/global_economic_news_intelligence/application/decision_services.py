@@ -388,6 +388,15 @@ class DuplicateDecisionService:
         metadata: CommandMetadata,
         command: AppendDuplicateDecision,
     ) -> str:
+        if (
+            command.actor_reference != metadata.actor_reference
+            or command.authorization_reference != metadata.authorization_reference
+        ):
+            raise GeniError(
+                ErrorCode.AUTHORIZATION_DENIED,
+                "Duplicate decision actor/authorization references must match command metadata.",
+                correlation_id=metadata.correlation_id,
+            )
         return self._runner.execute(
             metadata=metadata,
             action="article.duplicate.decide",
