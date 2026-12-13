@@ -153,10 +153,28 @@ def calculate_metrics_document(document: object) -> dict[str, object]:
     }
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject duplicate keys instead of silently accepting the last occurrence."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"input contains duplicate JSON object key: {key}.")
+        result[key] = value
+    return result
+
+
+def _reject_nonstandard_constant(value: str) -> None:
+    raise ValueError(f"input contains non-standard JSON constant: {value}.")
+
+
 def calculate_metrics_json(raw_json: str) -> str:
-    """Parse a JSON document and return stable, human-readable calculation output."""
+    """Parse a strict JSON document and return stable calculation output."""
     try:
-        document = json.loads(raw_json)
+        document = json.loads(
+            raw_json,
+            object_pairs_hook=_unique_object,
+            parse_constant=_reject_nonstandard_constant,
+        )
     except json.JSONDecodeError as exc:
         raise ValueError(f"input is not valid JSON: {exc.msg}.") from exc
     return json.dumps(

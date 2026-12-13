@@ -110,3 +110,41 @@ def test_calculate_metrics_document_rejects_numeric_json_values() -> None:
 def test_calculate_metrics_json_rejects_invalid_json() -> None:
     with pytest.raises(ValueError, match="not valid JSON"):
         calculate_metrics_json("{")
+
+
+def test_calculate_metrics_json_rejects_duplicate_object_keys() -> None:
+    with pytest.raises(ValueError, match="duplicate JSON object key"):
+        calculate_metrics_json(
+            '{"schema_version":"geni-economic-metrics-input-v1",'
+            '"schema_version":"geni-economic-metrics-input-v1",'
+            '"current":{},"previous":{},"consensus":null}'
+        )
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_calculate_metrics_json_rejects_nonstandard_numeric_constants(
+    constant: str,
+) -> None:
+    with pytest.raises(ValueError, match="non-standard JSON constant"):
+        calculate_metrics_json(
+            '{"schema_version":"geni-economic-metrics-input-v1",'
+            '"current":' + constant + ',"previous":{},"consensus":null}'
+        )
+
+
+def test_calculate_metrics_document_rejects_naive_timestamps() -> None:
+    payload = document()
+    current = payload["current"]
+    assert isinstance(current, dict)
+    current["observed_at"] = "2026-12-01T10:00:00"
+    with pytest.raises(ValueError, match="timezone-aware"):
+        calculate_metrics_document(payload)
+
+
+def test_calculate_metrics_document_rejects_cross_period_consensus() -> None:
+    payload = document()
+    consensus = payload["consensus"]
+    assert isinstance(consensus, dict)
+    consensus["period_reference"] = "2026-Q3"
+    with pytest.raises(ValueError, match="same period"):
+        calculate_metrics_document(payload)

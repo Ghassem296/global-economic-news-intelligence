@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geni.invalid/schemas/economic-metrics-input-v1.schema.json",
+  "title": "GENI descriptive economic metrics input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "current",
+    "previous",
+    "consensus"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "geni-economic-metrics-input-v1"
+    },
+    "current": {
+      "$ref": "#/$defs/observation"
+    },
+    "previous": {
+      "$ref": "#/$defs/observation"
+    },
+    "consensus": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/observation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "series_reference",
+        "period_reference",
+        "observed_at",
+        "value",
+        "unit",
+        "source_reference",
+        "evidence_reference",
+        "status"
+      ],
+      "properties": {
+        "series_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "OBSERVED",
+            "UNAVAILABLE",
+            "CONFLICTING",
+            "NOT_ESTABLISHED",
+            "NOT_APPLICABLE"
+          ]
+        }
+      }
+    }
+  }
+}
