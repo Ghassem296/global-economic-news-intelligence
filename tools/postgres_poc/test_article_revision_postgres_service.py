@@ -2106,7 +2106,7 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         )
         analyses = tuple(
             AnalysisFixture(
-                analysis_id=f"fixture-analysis-atomic-{kind.value.lower()}",
+                analysis_id=str(uuid.uuid4()),
                 event_id=event_id,
                 analysis_type=kind,
                 version="fixture-analysis-version-1",
