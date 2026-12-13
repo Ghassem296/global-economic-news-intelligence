@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.31
+**Version:** 1.32
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-11
 
@@ -62,6 +62,7 @@ docs/
 |-- 16-implementation-readiness-and-release-gates.md
 |-- 17-executable-foundation-and-domain-lifecycle-contracts.md
 |-- 18-current-state-audit-and-execution-plan.md
+|-- 19-gate-a-owner-decision-packet.md
 |
 |-- adr/
 |   |-- README.md
@@ -389,6 +390,21 @@ Records a repository-only audit of the exact inspected `main` commit, the associ
 
 **Authority:** Reference audit and execution coordination only. It does not approve ADRs, grant content rights, or authorize production capabilities.
 
+## 3.20 Gate A Owner Decision Packet
+
+**File:** `19-gate-a-owner-decision-packet.md`  
+**Document ID:** `GENI-GATE-019`
+
+Converts the remaining first-slice Gate A blockers into explicit Project Owner decisions. It recommends a query-minimizing, synthetic ArticleRevision-to-Report orchestration path using a pre-seeded Event and fixture-only authorization, while keeping source acquisition, provider egress, production matching, economic methodology, review, publication, delivery and production infrastructure outside the tranche.
+
+**Consult this document when:**
+
+- Reviewing the minimum synthetic vertical-slice boundary and the D1–D7 owner decisions.
+- Completing field-level DTO/query schemas only for operations that the owner approves.
+- Verifying that test-only authorization and fixture data are not mistaken for production grants or rights.
+
+**Authority:** Decision aid only. Publication does not approve the recommendations, accept any ADR, grant rights, authorize privacy processing, or activate a capability.
+
 # 4. Architectural Decision Records
 
 **Directory:** `adr/`
@@ -710,6 +726,9 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.31  
+**Version:** 1.32  
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-11
+
+
+**Revision Note (v1.32):** Adds GENI-GATE-019 to the documentation tree and index as a draft Project Owner decision aid. No architectural approval or capability activation is implied.
