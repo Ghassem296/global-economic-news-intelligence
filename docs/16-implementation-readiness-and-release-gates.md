@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.67  
+**Version:** 5.68  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Inspected exact-main repository HEAD `3134010e8829a082b1001def6867752a3c19119b`; executable code/test snapshot `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435` (2026-12-13). HEAD-triggered Application CI `49118524308` passed 383 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49118524302` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49118524367` passed 88 tests and uploaded artifact `16677877333` (SHA-256 `b9cbb0114eb002fea324d1f7e082ded9e9802f12d82c9052b4a27b2272168a04`). The input schema now requires a decimal string when observation status is `OBSERVED` and null for every other status, matching the domain invariant; a regression test guards this schema rule. The output schema continues to enforce exactly one absolute-change metric, exactly one percentage-change metric, and at most one consensus-surprise metric, with decimal-string and status/value constraints. These are interchange/arithmetic safeguards only: no importance/relevance/impact methodology, source acquisition, production adapter, or end-to-end orchestrator is implemented. The PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Inspected exact-main repository HEAD `39e17d2c3c6d23c31587fe066d99d98898fc176e`. Application CI `49119592397` passed 392 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49119592398` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49119592422` succeeded and uploaded artifact `16678885534` (SHA-256 `b21769fdc213710efad43408485b24bf9c3928bcf68ee3214512d72210b7b9a0`). The economic-metrics CLI tests now cover all non-observed statuses requiring null values and non-calculable results, plus the observed-status non-null invariant. This is validation/test hardening only; the descriptive arithmetic boundary remains local-only, and production adapters, source acquisition, complete application orchestration, and production qualification remain absent.
 
 ---
 
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The inspected exact-main repository HEAD is `3134010e8829a082b1001def6867752a3c19119b`; its executable code/test snapshot is `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435`. On HEAD, Application CI (`49118524308`) passed 383 tests, Documentation Validation (`49118524302`) succeeded, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49118524367`) passed 88 tests and uploaded artifact `16677877333` (SHA-256 `b9cbb0114eb002fea324d1f7e082ded9e9802f12d82c9052b4a27b2272168a04`). The input schema requires a decimal string for `OBSERVED` observations and null for all other statuses; the output schema enforces metric cardinality and status/value consistency. These are interchange/arithmetic safeguards only. The repository still lacks production adapters, source acquisition, and complete application orchestration. All production readiness gates and Proposed ADR statuses remain unchanged.
+The inspected exact-main repository HEAD is `39e17d2c3c6d23c31587fe066d99d98898fc176e`. Application CI (`49119592397`) passed 392 tests, Documentation Validation (`49119592398`) succeeded, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49119592422`) succeeded with artifact `16678885534` (SHA-256 `b21769fdc213710efad43408485b24bf9c3928bcf68ee3214512d72210b7b9a0`). The economic-metrics test suite covers every non-observed status/value pairing and observed null rejection; the schema and output cardinality/status-value constraints remain in place. These are interchange/arithmetic safeguards only. The repository still lacks production adapters, source acquisition, and complete application orchestration. All production readiness gates and Proposed ADR statuses remain unchanged.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -749,3 +749,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.67):** Refreshes the readiness baseline to inspected exact `main` HEAD `3134010e8829a082b1001def6867752a3c19119b`, distinguishing the unchanged executable code/test snapshot `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435`. Records successful HEAD-triggered Application CI (`49118524308`, 383 tests), Documentation Validation (`49118524302`), and PostgreSQL disposable PoC (`49118524367`, 88 tests; artifact `16677877333`, SHA-256 `b9cbb0114eb002fea324d1f7e082ded9e9802f12d82c9052b4a27b2272168a04`). The overall status remains FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation. No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
+
+
+**Revision Note (v5.68):** Refreshes the readiness baseline to exact `main` HEAD `39e17d2c3c6d23c31587fe066d99d98898fc176e`, records 392 passing Application CI tests, successful Documentation Validation, and successful PostgreSQL disposable PoC with artifact `16678885534` (SHA-256 `b21769fdc213710efad43408485b24bf9c3928bcf68ee3214512d72210b7b9a0`). Confirms that expanded observation-state tests do not alter any production gate or capability status.
