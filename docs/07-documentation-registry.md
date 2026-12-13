@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.4
+**Version:** 16.5
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
@@ -159,7 +159,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-ARCH-001 | Product and System Architecture | `docs/01-product-and-system-architecture.md` | 1.25 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-24 | No approval recorded |
 | GENI-ARCH-002 | Component Architecture and Interface Contracts | `docs/02-component-architecture-and-interfaces.md` | 1.60 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-27 | No approval recorded |
 | GENI-DATA-003 | Data Model and Storage Design | `docs/03-data-model-and-storage-design.md` | 1.67 | Draft — Under Architecture Review | Published | Project Owner | 2026-12-02 | No approval recorded |
-| GENI-PLAN-004 | Implementation Plan and Development Roadmap | `docs/04-implementation-plan-and-roadmap.md` | 1.43 | Draft — Under Architecture Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | No approval recorded |
+| GENI-PLAN-004 | Implementation Plan and Development Roadmap | `docs/04-implementation-plan-and-roadmap.md` | 1.44 | Draft — Under Architecture Review | Published on main | Project Owner | 2026-12-13 | Roadmap remains draft; bounded first-slice scope approved separately |
 | GENI-GOV-005 | Architecture Decision Records Governance | `docs/05-architecture-decision-records.md` | 1.8 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-SEC-008 | Security Architecture and Threat Model | `docs/08-security-architecture-and-threat-model.md` | 1.10 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-27 | No approval recorded |
 | GENI-API-009 | API and Integration Contracts | `docs/09-api-and-integration-contracts.md` | 1.3 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
@@ -168,8 +168,8 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-EVAL-012 | Testing and Evaluation Strategy | `docs/12-testing-and-evaluation-strategy.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.10 | Draft — Under Architecture Review | Published | Project Owner | 2026-12-02 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
-| GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.40 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.55 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-13 | No architectural approval implied |
+| GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.41 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.56 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-13 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.7 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published | Project Owner | 2026-11-29 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -179,10 +179,10 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.4 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.5 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-13 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.31 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.53 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-02 | Pending documentation review |
-| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.3 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
+| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.4 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-13 | No approval implied |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
 | N/A | Repository README / Project Entry Point | `README.md` | N/A | Entry-point document | Published | Not stated in file metadata | Not stated | Not applicable |
 
@@ -413,15 +413,15 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `08c8cca7b7f29876251a9dbba968dd0f22265904`
+**Baseline Commit Inspected:** `0b2a9ab74c2ea0634f3713c9c50ef3834868eb50`
 
-This repository-only snapshot reflects audited `main` commit `08c8cca7b7f29876251a9dbba968dd0f22265904`. Core application source remains at baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`; the current commit adds synthetic integration coverage. Application CI run `49101602418` passed 328 tests with Ruff/mypy, Documentation Validation run `49101602316` passed 23 tests, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `49101602420` passed 85 tests in 14.584 seconds (artifact `16671350797`). The new PoC test persists ArticleRevision through the actual service/PostgreSQL adapters and composes a synthetic report using supplied Evidence/Analysis fixtures; those aggregates are not persisted. The generic Evidence, Analysis and Report repository ports remain technology-neutral, and their full DTO schemas and production adapters remain incomplete. These are development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. Production source acquisition, production persistence adapters/migrations for the complete source-to-report workflow, production object-store deletion/recovery, provider-backed LLM execution, complete end-to-end source-to-report workflow, publication/delivery clients, approved workload profile, and open-source license remain absent. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` records detailed findings and the ordered execution plan; v2.3 is published on main.
+This repository-only snapshot reflects audited `main` code/test commit `0b2a9ab74c2ea0634f3713c9c50ef3834868eb50`. Core application source remains at baseline `35682f4ee4ae26fab22bd46039cce3ad2b8216d5`. Application CI run `49103798301` passed 328 tests with Ruff/mypy, Documentation Validation run `49103798315` passed 23 tests, and PostgreSQL 18.7 / Python 3.15 disposable PoC run `49103798309` passed 85 tests in 12.293 seconds (artifact `16671957083`, SHA-256 `5069339792ba52292837ceb5a5a292918964754e3a0bb30742f1206e2c52b31a`). The PoC now persists ArticleRevision plus fixture-only Evidence, Analysis, and Report aggregates and their child provenance links in separate UnitOfWork transactions; injected invalid references verify rollback of Analysis and Report write sets. Event is pre-seeded fixture data and report composition remains test support. The generic repository ports are not yet wired into application orchestration, and production DTO schemas/adapters remain incomplete. These are development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. Production source acquisition, production persistence adapters/migrations for the complete source-to-report workflow, production object-store deletion/recovery, provider-backed LLM execution, application-level end-to-end orchestration, publication/delivery clients, approved workload profile, and open-source license remain absent. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` records detailed findings and the ordered execution plan; v2.4 is published on main.
 
 All twenty individual ADRs remain Proposed; none is recorded as Accepted. Publication, passing CI, and PoC evidence do not constitute formal architecture approval, legal permission, production readiness, or operational acceptance.
 
 ### 12.2 Core Documents
 
-The five primary product, architecture, data, planning, and ADR-governance documents and seven proposed technical specifications (Documents 08–14) are present in `main`. The first-slice implementation contract (Document 15) is accepted for bounded synthetic first-slice implementation only; all capability-specific ADR and production gates remain independently binding. Their actual versions and lifecycle statuses are recorded in Section 4.
+The five primary product, architecture, data, planning, and ADR-governance documents and seven proposed technical specifications (Documents 08–14) are present in `main`. The first-slice implementation contract (Document 15 v4.41) is accepted for bounded synthetic first-slice implementation only; the isolated PoC persists fixture aggregates but does not close application orchestration or capability-specific ADR and production gates. Their actual versions and lifecycle statuses are recorded in Section 4.
 
 ### 12.3 Governance Documents
 
@@ -1043,3 +1043,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.4):** Synchronizes GENI-PLAN-004 v1.43, GENI-IMPL-015 v4.40, GENI-READY-016 v5.55 and GENI-AUDIT-018 v2.3 with exact-main commit `08c8cca7b7f29876251a9dbba968dd0f22265904`. Records the Project Owner's approval of GENI-IMPL-015 for bounded synthetic implementation only. Records successful Application CI (`49101602418`, 328 tests with Ruff/mypy), Documentation Validation (`49101602316`, 23 tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49101602420`, 85 tests in 14.584 seconds; artifact `16671350797`). The new PostgreSQL integration test persists ArticleRevision and composes a synthetic report using supplied Evidence/Analysis fixtures; it does not persist those aggregates or complete the first slice. All 20 ADRs remain Proposed; no production qualification, source rights, privacy authorization, provider egress, or publication/delivery capability is implied.
+
+
+**Revision Note (v16.5):** Synchronizes GENI-PLAN-004 v1.44, GENI-IMPL-015 v4.41, GENI-READY-016 v5.56 and GENI-AUDIT-018 v2.4 with exact-main code/test commit `0b2a9ab74c2ea0634f3713c9c50ef3834868eb50`. Records successful Application CI (`49103798301`, 328 tests with Ruff/mypy), Documentation Validation (`49103798315`, 23 tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49103798309`, 85 tests in 12.293 seconds; artifact `16671957083`). The PoC persists fixture-only Evidence, Analysis, and Report aggregates and their child provenance links alongside ArticleRevision, with rollback tests. Event is pre-seeded and report composition is test support. The Project Owner's approval remains limited to bounded synthetic implementation; all 20 ADRs remain Proposed and no production qualification, source rights, privacy authorization, provider egress, or publication/delivery capability is implied.

@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.40  
+**Version:** 4.41  
 **Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13
@@ -1478,7 +1478,7 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 ---
 
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.40  
+**Version:** 4.41  
 **Status:** Proposed — Pending Project Owner Approval  
 **Last Updated:** 2026-11-28
 
@@ -1612,4 +1612,6 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 **Revision Note (v4.39):** Records the isolated PostgreSQL PoC tranche for source-scoped logical object identity, atomic active-reference counting, object-level deletion work leasing, and a database guard that prevents per-lifecycle confirmation from bypassing object-level confirmation. The legacy lifecycle acknowledgement is no longer sufficient. Provider-specific immutable object locators, exact-version deletion/verification, and production worker qualification remain unimplemented.
 
 
-**Revision Note (v4.40):** Records the Project Owner's 2026-12-13 approval of GENI-IMPL-015 for bounded synthetic first-slice implementation only. The approval does not accept any ADR, select production persistence tooling, grant source rights, authorize personal-data processing or provider egress, or enable production collection, publication, or delivery. Adds an exact-main synthetic ArticleRevision-to-report integration proof: the ArticleRevisionService persists the ArticleRevision in the isolated PostgreSQL PoC, while Evidence and Analysis are supplied as synthetic fixtures to the report composer. The PoC does not persist Evidence, Analysis, or Report aggregates; the full vertical slice and all production gates remain incomplete.
+**Revision Note (v4.40):** Records the Project Owner's 2026-12-13 approval of GENI-IMPL-015 for bounded synthetic first-slice implementation only. The approval does not accept any ADR, select production persistence tooling, grant source rights, authorize personal-data processing or provider egress, or enable production collection, publication, or delivery.
+
+**Revision Note (v4.41):** Extends the synthetic PostgreSQL PoC proof from ArticleRevision-only persistence to fixture-only Evidence, Analysis, and Report aggregate persistence. The PoC now persists Evidence plus EvidenceLocation, Analysis plus ArticleRevision/Evidence inputs and usage links, and Report plus Event/Article/Analysis/Evidence/provenance links. Each aggregate write uses its own UnitOfWork; failure-injection assertions prove that invalid Analysis evidence references and invalid Report analysis links roll back the corresponding parent and child writes. The event is pre-seeded fixture data and the report composer remains test-support code. This does not implement application-level orchestration, EventMatch/duplicate lifecycle, production adapters, production source collection, publication, delivery, or any production qualification.
