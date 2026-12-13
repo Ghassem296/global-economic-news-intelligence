@@ -388,3 +388,47 @@ def test_synthetic_orchestration_replay_returns_existing_report_without_duplicat
     assert len(store.evidence) == len(evidence)
     assert len(store.analyses) == len(analyses)
     assert len(store.reports) == 1
+
+
+def test_synthetic_orchestration_replay_rejects_changed_report_payload() -> None:
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic conflicting replay input"),
+            source_id="fixture-source-conflict",
+            source_article_identity=SourceArticleIdentity(
+                "fixture:conflict:article-1", "fixture-source-identity-v1"
+            ),
+            original_url="https://fixture.invalid/conflict/1",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+    orchestrator.execute(
+        command, evidence=evidence, analyses=analyses,
+        report_request_factory=request,
+    )
+    changed_analyses = (replace(analyses[0], content="Changed synthetic assessment."), *analyses[1:])
+
+    def conflicting_request(revision_id: str) -> ReportRequest:
+        original = request(revision_id)
+        return replace(original, analyses=changed_analyses)
+
+    with pytest.raises(ValueError, match="idempotency replay conflicts"):
+        orchestrator.execute(
+            command, evidence=evidence, analyses=changed_analyses,
+            report_request_factory=conflicting_request,
+        )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 2
+    assert factory.items[0].committed
+    assert factory.items[1].rolled_back
+    assert len(store.reports) == 1
+    assert store.analyses == {item.analysis_id: item for item in analyses}
