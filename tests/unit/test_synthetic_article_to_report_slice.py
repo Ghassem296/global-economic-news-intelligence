@@ -413,7 +413,10 @@ def test_synthetic_orchestration_replay_rejects_changed_report_payload() -> None
         command, evidence=evidence, analyses=analyses,
         report_request_factory=request,
     )
-    changed_analyses = (replace(analyses[0], content="Changed synthetic assessment."), *analyses[1:])
+    changed_analyses = (
+        replace(analyses[0], content="Changed synthetic assessment."),
+        *analyses[1:],
+    )
 
     def conflicting_request(revision_id: str) -> ReportRequest:
         original = request(revision_id)
