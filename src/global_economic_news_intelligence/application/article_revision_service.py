@@ -203,136 +203,89 @@ class ArticleRevisionService:
         self._clock = clock
 
     def execute(self, command: PersistArticleRevisionCommand) -> PersistArticleRevisionResult:
-        """Append/reuse one revision and atomically update its Article projection."""
+        """Run the command in a service-owned transaction."""
+        uow = self._uow_factory.begin()
+        try:
+            result, replayed = self.execute_in_uow(command, uow)
+            if replayed:
+                uow.rollback()
+            else:
+                uow.commit()
+            return result
+        except BaseException:
+            with suppress(BaseException):
+                uow.rollback()
+            raise
 
+    def execute_in_uow(
+        self, command: PersistArticleRevisionCommand, uow: UnitOfWork
+    ) -> tuple[PersistArticleRevisionResult, bool]:
+        """Participate in a caller-owned transaction without committing or rolling it back.
+
+        Returns (result, replayed); transaction ownership remains with the caller.
+        """
         if not isinstance(command, PersistArticleRevisionCommand):
             raise TypeError("command must be a PersistArticleRevisionCommand.")
-
+        if not isinstance(uow, UnitOfWork):
+            raise TypeError("uow must satisfy the UnitOfWork protocol.")
         metadata = command.metadata
         revision = command.revision
         resource_reference = self._resource_reference(command)
         self._require_authorization(metadata, resource_reference)
         self._require_content_rights(revision, metadata)
-
         request_fingerprint = self._request_fingerprint(command)
-        uow = self._uow_factory.begin()
-        try:
-            # Revalidate inside the same transaction that owns the business
-            # writes. Transaction-aware adapters must hold the authoritative
-            # authorization/rights versions stable through commit. This second
-            # check is also mandatory for idempotent replay.
-            self._require_authorization(metadata, resource_reference, uow=uow)
-            self._require_content_rights(revision, metadata, uow=uow)
+        # Revalidate in the caller's transaction; policy and rights versions must
+        # remain stable through the caller's eventual commit or rollback.
+        # Revalidate in the caller's transaction; policy and rights versions must
+        # remain stable through the caller's eventual commit or rollback.
+        self._require_authorization(metadata, resource_reference, uow=uow)
+        self._require_content_rights(revision, metadata, uow=uow)
 
-            replay = self._idempotency.claim(
-                scope=metadata.idempotency_scope,
-                key=metadata.idempotency_key,
-                request_fingerprint=request_fingerprint,
-                uow=uow,
-            )
-            if replay is not None:
-                uow.rollback()
-                return replay
+        replay = self._idempotency.claim(
+            scope=metadata.idempotency_scope,
+            key=metadata.idempotency_key,
+            request_fingerprint=request_fingerprint,
+            uow=uow,
+        )
+        if replay is not None:
+            return replay, True
 
-            article, current = self._resolve_article(command, uow)
-            if (
-                article is not None
-                and current is not None
-                and self._matches_current(current, revision)
-            ):
-                # Source routing attributes may change without a semantic revision.
-                proposed = self._build_projection(
-                    article_id=article.article_id,
-                    revision=revision,
-                    record=current,
-                    previous=article,
-                    now=self._now(),
-                )
-                comparable = replace(
-                    proposed,
-                    aggregate_version=article.aggregate_version,
-                    updated_at=article.updated_at,
-                )
-                if comparable != article:
-                    article = self._articles.save_projection(
-                        proposed,
-                        expected_version=article.aggregate_version,
-                        uow=uow,
-                    )
-                    if (
-                        not article.aggregate_version
-                        or article.article_id != current.article_id
-                        or article.current_revision_id != current.revision_id
-                    ):
-                        raise self._error(
-                            ErrorCode.INVARIANT_VIOLATION,
-                            "ArticleRepository returned an inconsistent projection refresh.",
-                            metadata,
-                        )
-                result = self._result(article, current, created=False)
-                self._idempotency.complete(
-                    scope=metadata.idempotency_scope,
-                    key=metadata.idempotency_key,
-                    request_fingerprint=request_fingerprint,
-                    result=result,
-                    uow=uow,
-                )
-                uow.commit()
-                return result
-
-            article_id = (
-                article.article_id if article is not None else self._article_ids.new_article_id()
-            )
-            expected_version = (
-                metadata.expected_aggregate_version if article is not None else None
-            )
-            record = self._revisions.append_revision(
-                article_id=article_id,
+        article, current = self._resolve_article(command, uow)
+        if (
+            article is not None
+            and current is not None
+            and self._matches_current(current, revision)
+        ):
+            # Source routing attributes may change without a semantic revision.
+            proposed = self._build_projection(
+                article_id=article.article_id,
                 revision=revision,
-                expected_article_version=expected_version,
-                uow=uow,
-            )
-            if (
-                record.article_id != article_id
-                or record.revision_fingerprint != revision.revision_fingerprint
-                or record.revision_fingerprint_schema_version
-                != ARTICLE_REVISION_FINGERPRINT_SCHEMA_VERSION
-            ):
-                raise self._error(
-                    ErrorCode.INVARIANT_VIOLATION,
-                    "ArticleRevisionRepository returned a mismatched revision record.",
-                    metadata,
-                )
-            projection = self._build_projection(
-                article_id=article_id,
-                revision=revision,
-                record=record,
+                record=current,
                 previous=article,
                 now=self._now(),
             )
-            saved = self._articles.save_projection(
-                projection,
-                expected_version=expected_version,
-                uow=uow,
+            comparable = replace(
+                proposed,
+                aggregate_version=article.aggregate_version,
+                updated_at=article.updated_at,
             )
-            if (
-                not saved.aggregate_version
-                or saved.article_id != article_id
-                or saved.current_revision_id != record.revision_id
-                or saved.content_availability is not revision.content_availability
-                or saved.source_id != revision.source_id
-            ):
-                raise self._error(
-                    ErrorCode.INVARIANT_VIOLATION,
-                    "ArticleRepository returned an inconsistent Article projection.",
-                    metadata,
+            if comparable != article:
+                article = self._articles.save_projection(
+                    proposed,
+                    expected_version=article.aggregate_version,
+                    uow=uow,
                 )
-            result = PersistArticleRevisionResult(
-                article_id=article_id,
-                revision_id=record.revision_id,
-                created=True,
-                article_version=saved.aggregate_version,
-            )
+                if (
+                    not article.aggregate_version
+                    or article.article_id != current.article_id
+                    or article.current_revision_id != current.revision_id
+                ):
+                    raise self._error(
+                        ErrorCode.INVARIANT_VIOLATION,
+                        "ArticleRepository returned an inconsistent projection refresh.",
+                        metadata,
+                    )
+            result = self._result(article, current, created=False)
             self._idempotency.complete(
                 scope=metadata.idempotency_scope,
                 key=metadata.idempotency_key,
@@ -340,16 +293,69 @@ class ArticleRevisionService:
                 result=result,
                 uow=uow,
             )
-            uow.commit()
-            return result
-        except BaseException:
-            # Preserve the original failure (including a post-commit connection-close
-            # error). A rollback can itself fail when commit already crossed the
-            # database point of no return or when the connection is broken.
-            with suppress(BaseException):
-                # Cleanup must never replace the exception that explains the outcome.
-                uow.rollback()
-            raise
+            return result, False
+
+        article_id = (
+            article.article_id if article is not None else self._article_ids.new_article_id()
+        )
+        expected_version = (
+            metadata.expected_aggregate_version if article is not None else None
+        )
+        record = self._revisions.append_revision(
+            article_id=article_id,
+            revision=revision,
+            expected_article_version=expected_version,
+            uow=uow,
+        )
+        if (
+            record.article_id != article_id
+            or record.revision_fingerprint != revision.revision_fingerprint
+            or record.revision_fingerprint_schema_version
+            != ARTICLE_REVISION_FINGERPRINT_SCHEMA_VERSION
+        ):
+            raise self._error(
+                ErrorCode.INVARIANT_VIOLATION,
+                "ArticleRevisionRepository returned a mismatched revision record.",
+                metadata,
+            )
+        projection = self._build_projection(
+            article_id=article_id,
+            revision=revision,
+            record=record,
+            previous=article,
+            now=self._now(),
+        )
+        saved = self._articles.save_projection(
+            projection,
+            expected_version=expected_version,
+            uow=uow,
+        )
+        if (
+            not saved.aggregate_version
+            or saved.article_id != article_id
+            or saved.current_revision_id != record.revision_id
+            or saved.content_availability is not revision.content_availability
+            or saved.source_id != revision.source_id
+        ):
+            raise self._error(
+                ErrorCode.INVARIANT_VIOLATION,
+                "ArticleRepository returned an inconsistent Article projection.",
+                metadata,
+            )
+        result = PersistArticleRevisionResult(
+            article_id=article_id,
+            revision_id=record.revision_id,
+            created=True,
+            article_version=saved.aggregate_version,
+        )
+        self._idempotency.complete(
+            scope=metadata.idempotency_scope,
+            key=metadata.idempotency_key,
+            request_fingerprint=request_fingerprint,
+            result=result,
+            uow=uow,
+        )
+        return result, False
 
     def _resolve_article(
         self,
