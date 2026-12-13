@@ -11,10 +11,13 @@ from test_article_revision_service import (
 
 from global_economic_news_intelligence.application.decision_services import (
     DuplicateCandidateEvaluationService,
+    DuplicateDecisionService,
     EventMatchEvaluationService,
 )
 from global_economic_news_intelligence.domain.duplicate_contracts import (
     AppendDuplicateCandidate,
+    AppendDuplicateDecision,
+    DuplicateDecisionOutcome,
 )
 from global_economic_news_intelligence.domain.event_match_contracts import (
     CreateEventMatchCase,
@@ -69,10 +72,15 @@ class FakeEventMatchRepository:
 class FakeDuplicateRepository:
     def __init__(self) -> None:
         self.calls: list[tuple[AppendDuplicateCandidate, object]] = []
+        self.decision_calls: list[tuple[AppendDuplicateDecision, object]] = []
 
     def append_candidate(self, command: AppendDuplicateCandidate, uow: object) -> str:
         self.calls.append((command, uow))
         return "duplicate-candidate-1"
+
+    def append_decision(self, command: AppendDuplicateDecision, uow: object) -> str:
+        self.decision_calls.append((command, uow))
+        return "duplicate-decision-1"
 
 
 def test_event_match_case_creation_is_authorized_transactional_and_idempotent() -> None:
@@ -157,6 +165,76 @@ def test_duplicate_candidate_requires_metadata_actor_and_authorization_parity() 
     assert exc.value.code is ErrorCode.AUTHORIZATION_DENIED
     assert repository.calls == []
 
+
+
+@pytest.mark.parametrize(
+    ("actor_reference", "authorization_reference"),
+    [
+        ("different-actor", "authorization-1"),
+        ("service:collector", "different-authorization"),
+    ],
+)
+def test_duplicate_decision_requires_metadata_actor_and_authorization_parity(
+    actor_reference: str,
+    authorization_reference: str,
+) -> None:
+    repository = FakeDuplicateRepository()
+    service = DuplicateDecisionService(
+        repository=repository,  # type: ignore[arg-type]
+        idempotency=FakeOperationIdempotency(),  # type: ignore[arg-type]
+        unit_of_work_factory=FakeUnitOfWorkFactory(),
+        authorization=FakeAuthorization(),
+    )
+    command = AppendDuplicateDecision(
+        duplicate_candidate_id="duplicate-candidate-1",
+        outcome=DuplicateDecisionOutcome.CONFIRMED_DUPLICATE,
+        decision_reason="Synthetic test decision.",
+        decision_method="fixture-only",
+        decision_policy_version="fixture-v1",
+        decision_confidence=None,
+        actor_reference=actor_reference,
+        authorization_reference=authorization_reference,
+        decided_at=datetime(2026, 12, 13, 12, 0, tzinfo=UTC),
+    )
+
+    with pytest.raises(GeniError) as exc:
+        service.append_decision(make_metadata(), command)
+
+    assert exc.value.code is ErrorCode.AUTHORIZATION_DENIED
+    assert repository.decision_calls == []
+
+
+def test_duplicate_decision_is_authorized_and_appended_with_matching_provenance() -> None:
+    authorization = FakeAuthorization()
+    uow_factory = FakeUnitOfWorkFactory()
+    repository = FakeDuplicateRepository()
+    service = DuplicateDecisionService(
+        repository=repository,  # type: ignore[arg-type]
+        idempotency=FakeOperationIdempotency(),  # type: ignore[arg-type]
+        unit_of_work_factory=uow_factory,
+        authorization=authorization,
+    )
+    command = AppendDuplicateDecision(
+        duplicate_candidate_id="duplicate-candidate-1",
+        outcome=DuplicateDecisionOutcome.CONFIRMED_DUPLICATE,
+        decision_reason="Synthetic test decision.",
+        decision_method="fixture-only",
+        decision_policy_version="fixture-v1",
+        decision_confidence=None,
+        actor_reference="service:collector",
+        authorization_reference="authorization-1",
+        decided_at=datetime(2026, 12, 13, 12, 0, tzinfo=UTC),
+    )
+
+    assert service.append_decision(make_metadata(), command) == "duplicate-decision-1"
+    assert len(repository.decision_calls) == 1
+    assert authorization.calls[0][1:] == (
+        "article.duplicate.decide",
+        "duplicate-candidate:duplicate-candidate-1",
+        None,
+    )
+    assert repository.decision_calls[0][1] is uow_factory.items[0]
+    assert uow_factory.items[0].committed
 
 def test_duplicate_candidate_is_authorized_and_appended_under_pair_scope() -> None:
     authorization = FakeAuthorization()
