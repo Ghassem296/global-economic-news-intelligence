@@ -34,6 +34,7 @@ from evidence_analysis_report_postgres_adapters import (
     PostgreSQLEvidenceRepository,
     PostgreSQLReportRepository,
 )
+from operation_idempotency_postgres_adapter import PostgreSQLOperationIdempotencyRepository
 from postgres_poc_uow import PostgreSQLUnitOfWorkFactory
 from psycopg import sql
 
@@ -58,6 +59,10 @@ from global_economic_news_intelligence.application.article_revision_commands imp
 )
 from global_economic_news_intelligence.application.article_revision_service import (
     ArticleRevisionService,
+)
+from global_economic_news_intelligence.application.decision_services import (
+    DuplicateDecisionService,
+    EventMatchDecisionService,
 )
 from global_economic_news_intelligence.domain.article_revision_contracts import (
     ContentAvailability,
@@ -763,6 +768,25 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             raise
 
         event_repository = PostgreSQLEventMatchRepository()
+        operation_idempotency = PostgreSQLOperationIdempotencyRepository()
+
+        class FixtureAuthorizationVerifier:
+            def is_authorized(self, metadata, *, action, resource_reference, uow):
+                return metadata.authorization_reference != "fixture:deny"
+
+        event_decision_service = EventMatchDecisionService(
+            repository=event_repository,
+            idempotency=operation_idempotency,
+            unit_of_work_factory=self.factory,
+            authorization=FixtureAuthorizationVerifier(),
+        )
+        duplicate_repository = PostgreSQLDuplicateRepository()
+        duplicate_decision_service = DuplicateDecisionService(
+            repository=duplicate_repository,
+            idempotency=operation_idempotency,
+            unit_of_work_factory=self.factory,
+            authorization=FixtureAuthorizationVerifier(),
+        )
         case_uow = self.factory.begin()
         try:
             case_id = event_repository.create_case(
@@ -813,97 +837,80 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             case_uow.rollback()
             raise
 
-        decision_uow = self.factory.begin()
-        try:
-            match_decision_id = event_repository.append_decision(
-                AppendEventMatchDecision(
-                    case_id=case_id,
-                    outcome=EventMatchOutcome.MATCH,
-                    selected_candidate_id=candidate_a,
-                    proposed_event_reference=None,
-                    decision_method="fixture-review",
-                    decision_confidence=Decimal("0.90"),
-                    decision_rationale="Synthetic reviewer selected candidate A.",
-                    matching_policy_version="fixture-match-v1",
-                ),
-                decision_uow,
+        match_command = AppendEventMatchDecision(
+            case_id=case_id,
+            outcome=EventMatchOutcome.MATCH,
+            selected_candidate_id=candidate_a,
+            proposed_event_reference=None,
+            decision_method="fixture-review",
+            decision_confidence=Decimal("0.90"),
+            decision_rationale="Synthetic reviewer selected candidate A.",
+            matching_policy_version="fixture-match-v1",
+        )
+        match_metadata = make_metadata(key="event-match-decision-match")
+        match_decision_id = event_decision_service.append_decision(match_metadata, match_command)
+        self.assertEqual(
+            event_decision_service.append_decision(match_metadata, match_command),
+            match_decision_id,
+        )
+        with self.assertRaises(GeniError) as idempotency_conflict:
+            event_decision_service.append_decision(
+                match_metadata,
+                replace(match_command, decision_rationale="Changed request under same key."),
             )
-            decision_uow.commit()
-        except BaseException:
-            decision_uow.rollback()
-            raise
+        self.assertEqual(
+            idempotency_conflict.exception.code,
+            ErrorCode.IDEMPOTENCY_KEY_REUSE_CONFLICT,
+        )
 
-        activation_uow = self.factory.begin()
-        try:
-            link_id = event_repository.activate_link(
+        link_id = event_decision_service.activate_link(
+            make_metadata(key="event-match-link-activate"),
+            ActivateArticleEventLink(
+                case_id=case_id,
+                event_match_decision_id=match_decision_id,
+                expected_case_version="2",
+                relationship_type="SAME_EVENT",
+                association_confidence=Decimal("0.90"),
+            ),
+        )
+
+        successor_decision_id = event_decision_service.append_decision(
+            make_metadata(key="event-match-decision-review"),
+            AppendEventMatchDecision(
+                case_id=case_id,
+                outcome=EventMatchOutcome.REVIEW_REQUIRED,
+                selected_candidate_id=None,
+                proposed_event_reference=None,
+                decision_method="fixture-reassessment",
+                decision_confidence=None,
+                decision_rationale="Synthetic reassessment requires review.",
+                matching_policy_version="fixture-match-v1",
+                supersedes_decision_id=match_decision_id,
+            ),
+        )
+
+        event_decision_service.deactivate_link(
+            make_metadata(key="event-match-link-deactivate"),
+            DeactivateArticleEventLink(
+                case_id=case_id,
+                link_id=link_id,
+                successor_decision_id=successor_decision_id,
+                expected_case_version="4",
+            ),
+        )
+
+        with self.assertRaises(ValueError):
+            event_decision_service.activate_link(
+                make_metadata(key="event-match-stale-activation"),
                 ActivateArticleEventLink(
                     case_id=case_id,
                     event_match_decision_id=match_decision_id,
-                    expected_case_version="2",
+                    expected_case_version="4",
                     relationship_type="SAME_EVENT",
                     association_confidence=Decimal("0.90"),
                 ),
-                activation_uow,
             )
-            activation_uow.commit()
-        except BaseException:
-            activation_uow.rollback()
-            raise
 
-        successor_uow = self.factory.begin()
-        try:
-            successor_decision_id = event_repository.append_decision(
-                AppendEventMatchDecision(
-                    case_id=case_id,
-                    outcome=EventMatchOutcome.REVIEW_REQUIRED,
-                    selected_candidate_id=None,
-                    proposed_event_reference=None,
-                    decision_method="fixture-reassessment",
-                    decision_confidence=None,
-                    decision_rationale="Synthetic reassessment requires review.",
-                    matching_policy_version="fixture-match-v1",
-                    supersedes_decision_id=match_decision_id,
-                ),
-                successor_uow,
-            )
-            successor_uow.commit()
-        except BaseException:
-            successor_uow.rollback()
-            raise
-
-        deactivation_uow = self.factory.begin()
-        try:
-            event_repository.deactivate_link(
-                DeactivateArticleEventLink(
-                    case_id=case_id,
-                    link_id=link_id,
-                    successor_decision_id=successor_decision_id,
-                    expected_case_version="4",
-                ),
-                deactivation_uow,
-            )
-            deactivation_uow.commit()
-        except BaseException:
-            deactivation_uow.rollback()
-            raise
-
-        stale_uow = self.factory.begin()
-        try:
-            with self.assertRaises(ValueError):
-                event_repository.activate_link(
-                    ActivateArticleEventLink(
-                        case_id=case_id,
-                        event_match_decision_id=match_decision_id,
-                        expected_case_version="4",
-                        relationship_type="SAME_EVENT",
-                        association_confidence=Decimal("0.90"),
-                    ),
-                    stale_uow,
-                )
-        finally:
-            stale_uow.rollback()
-
-        duplicate_repository = PostgreSQLDuplicateRepository()
         candidate_uow = self.factory.begin()
         try:
             duplicate_candidate_id = duplicate_repository.append_candidate(
@@ -928,68 +935,61 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
             candidate_uow.rollback()
             raise
 
-        duplicate_decision_uow = self.factory.begin()
-        try:
-            first_duplicate_decision = duplicate_repository.append_decision(
+        first_duplicate_command = AppendDuplicateDecision(
+            duplicate_candidate_id=duplicate_candidate_id,
+            outcome=DuplicateDecisionOutcome.REVIEW_REQUIRED,
+            decision_reason="Synthetic pair requires review.",
+            decision_method="fixture-review",
+            decision_policy_version="fixture-duplicate-v1",
+            decision_confidence=None,
+            actor_reference="fixture:reviewer",
+            authorization_reference="fixture:authorization",
+            decided_at=NOW,
+        )
+        first_duplicate_metadata = make_metadata(key="duplicate-decision-first")
+        first_duplicate_decision = duplicate_decision_service.append_decision(
+            first_duplicate_metadata,
+            first_duplicate_command,
+        )
+        self.assertEqual(
+            duplicate_decision_service.append_decision(
+                first_duplicate_metadata,
+                first_duplicate_command,
+            ),
+            first_duplicate_decision,
+        )
+
+        final_duplicate_decision = duplicate_decision_service.append_decision(
+            make_metadata(key="duplicate-decision-successor"),
+            AppendDuplicateDecision(
+                duplicate_candidate_id=duplicate_candidate_id,
+                outcome=DuplicateDecisionOutcome.NOT_DUPLICATE,
+                decision_reason="Synthetic review found no duplicate.",
+                decision_method="fixture-review",
+                decision_policy_version="fixture-duplicate-v1",
+                decision_confidence=Decimal("0.99"),
+                actor_reference="fixture:reviewer",
+                authorization_reference="fixture:authorization",
+                decided_at=NOW + timedelta(seconds=1),
+                supersedes_decision_id=first_duplicate_decision,
+            ),
+        )
+
+        with self.assertRaises(ValueError):
+            duplicate_decision_service.append_decision(
+                make_metadata(key="duplicate-decision-stale"),
                 AppendDuplicateDecision(
                     duplicate_candidate_id=duplicate_candidate_id,
-                    outcome=DuplicateDecisionOutcome.REVIEW_REQUIRED,
-                    decision_reason="Synthetic pair requires review.",
+                    outcome=DuplicateDecisionOutcome.CONFIRMED_DUPLICATE,
+                    decision_reason="Stale synthetic decision.",
                     decision_method="fixture-review",
                     decision_policy_version="fixture-duplicate-v1",
-                    decision_confidence=None,
+                    decision_confidence=Decimal("0.50"),
                     actor_reference="fixture:reviewer",
                     authorization_reference="fixture:authorization",
-                    decided_at=NOW,
+                    decided_at=NOW + timedelta(seconds=2),
                 ),
-                duplicate_decision_uow,
             )
-            duplicate_decision_uow.commit()
-        except BaseException:
-            duplicate_decision_uow.rollback()
-            raise
-
-        successor_duplicate_uow = self.factory.begin()
-        try:
-            final_duplicate_decision = duplicate_repository.append_decision(
-                AppendDuplicateDecision(
-                    duplicate_candidate_id=duplicate_candidate_id,
-                    outcome=DuplicateDecisionOutcome.NOT_DUPLICATE,
-                    decision_reason="Synthetic review found no duplicate.",
-                    decision_method="fixture-review",
-                    decision_policy_version="fixture-duplicate-v1",
-                    decision_confidence=Decimal("0.99"),
-                    actor_reference="fixture:reviewer",
-                    authorization_reference="fixture:authorization",
-                    decided_at=NOW + timedelta(seconds=1),
-                    supersedes_decision_id=first_duplicate_decision,
-                ),
-                successor_duplicate_uow,
-            )
-            successor_duplicate_uow.commit()
-        except BaseException:
-            successor_duplicate_uow.rollback()
-            raise
-
-        stale_duplicate_uow = self.factory.begin()
-        try:
-            with self.assertRaises(ValueError):
-                duplicate_repository.append_decision(
-                    AppendDuplicateDecision(
-                        duplicate_candidate_id=duplicate_candidate_id,
-                        outcome=DuplicateDecisionOutcome.CONFIRMED_DUPLICATE,
-                        decision_reason="Stale synthetic decision.",
-                        decision_method="fixture-review",
-                        decision_policy_version="fixture-duplicate-v1",
-                        decision_confidence=Decimal("0.50"),
-                        actor_reference="fixture:reviewer",
-                        authorization_reference="fixture:authorization",
-                        decided_at=NOW + timedelta(seconds=2),
-                    ),
-                    stale_duplicate_uow,
-                )
-        finally:
-            stale_duplicate_uow.rollback()
 
         verification_uow = self.factory.begin()
         try:
