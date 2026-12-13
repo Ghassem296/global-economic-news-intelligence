@@ -520,7 +520,7 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 **Revision Note (v10.92):** Synchronizes GENI-DATA-003 v1.63, GENI-READY-016 v5.9 and GENI-ADR-011 v1.15; corrects the registry's self-inventory version and records the synchronized readiness/security/ProcessingStep contracts. The inspected documentation snapshot is `b65bb915b682e6026029de409d58a003839d3085`. No ADR approval or runtime capability activation is implied.
 
-**Revision Note (v10.93):** Corrects the authoritative Baseline Commit Inspected field to the exact documentation snapshot already identified in §12.1 and refreshes that section's controlled-document version inventory. The executable evidence remains pinned to `cb258297a4568e6eec2083a0803e36caf61198e1`; no new CI result or production qualification is implied.
+**Revision Note (v10.93):** Corrects the authoritative baseline commit field to the exact documentation snapshot already identified in §12.1 and refreshes that section's controlled-document version inventory. The executable evidence remains pinned to `cb258297a4568e6eec2083a0803e36caf61198e1`; no new CI result or production qualification is implied.
 
 **Revision Note (v10.94):** Synchronizes the ADR Registry index inventory to its current published v1.47 file version. No ADR decision status or architecture approval is changed.
 
