@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.5  
+**Version:** 2.6  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
@@ -18,7 +18,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The current `main` commit has successful exact-commit GitHub Actions results for Application CI, PostgreSQL persistence PoC, and Documentation Validation. Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 tests; the isolated PostgreSQL PoC passed 87 tests. The PoC now persists Article/ArticleRevision, fixture-only Evidence/locations, Analysis/inputs/evidence links, and Report/event/article/analysis/evidence/provenance links in separate UnitOfWork transactions; rollback assertions cover invalid Analysis and Report references.
+The current `main` commit `8768855b5f130b392fbd60dc5e65caabe298383c` has successful exact-commit Application CI (`49105833571`), Documentation Validation (`49105833634`), and PostgreSQL persistence PoC (`49105833619`). Application CI passed 328 tests with Ruff and mypy; Documentation Validation passed 23 validator tests; the isolated PostgreSQL 18.7 / Python 3.15 PoC passed 87 tests with no failures or errors. The PoC persists ArticleRevision, fixture-only Evidence/Analysis/Report aggregates, EventMatch candidate/decision history and gated Article/Event link lifecycle, and pairwise duplicate candidate/decision history. All candidate scores and decisions are synthetic supplied fixtures; no matching algorithm, clustering, production adapter, or application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -28,9 +28,9 @@ Core application source baseline remains `35682f4ee4ae26fab22bd46039cce3ad2b8216
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 49103798301 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 49103798309 | Success | 85 tests passed in 12.293 seconds; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16671957083`, SHA-256 `5069339792ba52292837ceb5a5a292918964754e3a0bb30742f1206e2c52b31a`. |
-| Documentation Validation | 49103798315 | Success | 23 validator tests and repository-wide document validation completed successfully. |
+| Application CI | 49105833571 | Success | 328 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 49105833619 | Success | 87 tests passed; disposable PostgreSQL 18.7 / Python 3.15 correctness/recovery PoC and evidence upload succeeded. Artifact `16672369178`, SHA-256 `110776488bbc644970e0396c04f211bf807f55df144707e30405213e489b03c1`. |
+| Documentation Validation | 49105833634 | Success | 23 validator tests and repository-wide document validation completed successfully. |
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
 `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`.
@@ -157,3 +157,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.5):** Refreshes exact-main code/test snapshot to `8768855b5f130b392fbd60dc5e65caabe298383c` and records successful Application CI run `49105833571` (328 tests, Ruff and mypy), Documentation Validation run `49105833634` (23 validator tests), and PostgreSQL 18.7 / Python 3.15 disposable PoC run `49105833619` (87 tests in 19.413 seconds; artifact `16672369178`, SHA-256 `110776488bbc644970e0396c04f211bf807f55df144707e30405213e489b03c1`). The PoC now includes EventMatch/duplicate-decision persistence and gated link lifecycle in addition to ArticleRevision/Evidence/Analysis/Report persistence. Scores and decisions are explicit synthetic inputs; no matching algorithm or production orchestration is implemented. No production qualification, ADR acceptance, rights authorization, or capability activation is implied.
+
+
+**Revision Note (v2.6):** Corrects the active exact-main verification table and executive finding to the verified `8768855b5f130b392fbd60dc5e65caabe298383c` snapshot. Records successful Application CI (`49105833571`, 328 tests), Documentation Validation (`49105833634`, 23 validator tests), and PostgreSQL 18.7 / Python 3.15 PoC (`49105833619`, 87 tests; artifact `16672369178`). Clarifies the bounded EventMatch and pairwise duplicate persistence proof and preserves the synthetic-fixture-only boundary. No matching algorithm, application-level orchestration, production qualification, ADR acceptance, or production capability activation is implied.
