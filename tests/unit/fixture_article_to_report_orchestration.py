@@ -5,19 +5,9 @@ UnitOfWork wrapper. It is not a production persistence adapter or publication wo
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Callable
-
-from global_economic_news_intelligence.application.article_revision_commands import (
-    PersistArticleRevisionCommand,
-)
-from global_economic_news_intelligence.application.article_revision_service import (
-    ArticleRevisionService,
-)
-from global_economic_news_intelligence.domain.contracts import (
-    CommandMetadata, CommitResult, UnitOfWork,
-)
 
 from fixture_report_slice import (
     AnalysisFixture,
@@ -25,6 +15,17 @@ from fixture_report_slice import (
     ReportRequest,
     ReportVersionFixture,
     build_fixture_report,
+)
+from global_economic_news_intelligence.application.article_revision_commands import (
+    PersistArticleRevisionCommand,
+)
+from global_economic_news_intelligence.application.article_revision_service import (
+    ArticleRevisionService,
+)
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata,
+    CommitResult,
+    UnitOfWork,
 )
 
 
