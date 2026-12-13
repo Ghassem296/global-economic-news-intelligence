@@ -226,16 +226,12 @@ class ArticleRevisionService:
         """
         if not isinstance(command, PersistArticleRevisionCommand):
             raise TypeError("command must be a PersistArticleRevisionCommand.")
-        if not isinstance(uow, UnitOfWork):
-            raise TypeError("uow must satisfy the UnitOfWork protocol.")
         metadata = command.metadata
         revision = command.revision
         resource_reference = self._resource_reference(command)
         self._require_authorization(metadata, resource_reference)
         self._require_content_rights(revision, metadata)
         request_fingerprint = self._request_fingerprint(command)
-        # Revalidate in the caller's transaction; policy and rights versions must
-        # remain stable through the caller's eventual commit or rollback.
         # Revalidate in the caller's transaction; policy and rights versions must
         # remain stable through the caller's eventual commit or rollback.
         self._require_authorization(metadata, resource_reference, uow=uow)
