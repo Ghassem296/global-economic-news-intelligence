@@ -14,6 +14,17 @@ from global_economic_news_intelligence.domain.article_revision_contracts import 
     SourceArticleIdentity,
 )
 from global_economic_news_intelligence.domain.contracts import Page, UnitOfWork
+from global_economic_news_intelligence.domain.duplicate_contracts import (
+    AppendDuplicateCandidate,
+    AppendDuplicateDecision,
+)
+from global_economic_news_intelligence.domain.event_match_contracts import (
+    ActivateArticleEventLink,
+    AppendEventMatchDecision,
+    CreateEventMatchCase,
+    DeactivateArticleEventLink,
+    EvaluateEventMatchCandidate,
+)
 from global_economic_news_intelligence.domain.source_contracts import SourceRecord
 
 ArticleT = TypeVar("ArticleT")
@@ -204,3 +215,74 @@ class ReportRepository(Protocol[ReportT, ReportSubjectT, AppendReportVersionT]):
         """Append one report version and its complete provenance links atomically."""
         ...
 
+
+
+
+@runtime_checkable
+class EventMatchRepository(Protocol):
+    """Transaction-bound EventMatch case, evaluation, decision, and link port."""
+
+    def create_case(self, command: CreateEventMatchCase, uow: UnitOfWork) -> str:
+        """Create a case scoped to one exact ArticleRevision."""
+        ...
+
+    def evaluate_candidate(
+        self, command: EvaluateEventMatchCandidate, uow: UnitOfWork
+    ) -> str:
+        """Append one immutable candidate evaluation; never decide a match."""
+        ...
+
+    def append_decision(
+        self, command: AppendEventMatchDecision, uow: UnitOfWork
+    ) -> str:
+        """Append a linear decision and update the effective case pointer atomically."""
+        ...
+
+    def activate_link(self, command: ActivateArticleEventLink, uow: UnitOfWork) -> str:
+        """Activate only from the effective MATCH decision and expected case version."""
+        ...
+
+    def deactivate_link(self, command: DeactivateArticleEventLink, uow: UnitOfWork) -> None:
+        """Append a deactivation from the effective successor decision."""
+        ...
+
+
+@runtime_checkable
+class DuplicateRepository(Protocol):
+    """Pairwise duplicate candidate and immutable decision-history port."""
+
+    def append_candidate(self, command: AppendDuplicateCandidate, uow: UnitOfWork) -> str:
+        """Append an immutable pairwise candidate evaluation; do not cluster or merge."""
+        ...
+
+    def append_decision(self, command: AppendDuplicateDecision, uow: UnitOfWork) -> str:
+        """Append a linear decision successor for exactly one candidate."""
+        ...
+
+
+@runtime_checkable
+class OperationIdempotencyRepository(Protocol):
+    """Generic atomic idempotency port for non-ArticleRevision application commands."""
+
+    def claim(
+        self,
+        *,
+        scope: str,
+        key: str,
+        request_fingerprint: str,
+        uow: UnitOfWork,
+    ) -> str | None:
+        """Claim a key or return the resource ID from an identical completed retry."""
+        ...
+
+    def complete(
+        self,
+        *,
+        scope: str,
+        key: str,
+        request_fingerprint: str,
+        resource_id: str,
+        uow: UnitOfWork,
+    ) -> None:
+        """Persist the resource ID in the same UnitOfWork as the operation."""
+        ...
