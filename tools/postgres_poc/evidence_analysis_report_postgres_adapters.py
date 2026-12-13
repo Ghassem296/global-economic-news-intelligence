@@ -15,6 +15,7 @@ from datetime import datetime
 from typing import Any, Protocol
 from uuid import UUID, uuid4
 
+from postgres_poc_uow import PostgreSQLUnitOfWork, PostgreSQLUnitOfWorkFactory
 from psycopg.types.json import Jsonb
 
 from global_economic_news_intelligence.domain.contracts import (
@@ -23,7 +24,6 @@ from global_economic_news_intelligence.domain.contracts import (
     UnitOfWork,
 )
 
-from postgres_poc_uow import PostgreSQLUnitOfWork, PostgreSQLUnitOfWorkFactory
 
 
 def _connection(uow: UnitOfWork) -> Any:
