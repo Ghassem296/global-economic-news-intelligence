@@ -475,22 +475,28 @@ class ArticleRevisionPostgreSQLServiceTests(unittest.TestCase):
         )
         self.assertTrue(manifest["publication_boundary"].startswith("Fixture report only;"))
 
-        counts = self.admin.execute(
-            """
-            SELECT
-                (SELECT count(*) FROM evidence_records),
-                (SELECT count(*) FROM evidence_locations),
-                (SELECT count(*) FROM analyses),
-                (SELECT count(*) FROM analysis_inputs),
-                (SELECT count(*) FROM analysis_evidence_links),
-                (SELECT count(*) FROM reports),
-                (SELECT count(*) FROM report_event_links),
-                (SELECT count(*) FROM report_article_links),
-                (SELECT count(*) FROM report_analysis_links),
-                (SELECT count(*) FROM report_evidence_links),
-                (SELECT count(*) FROM report_provenance_links)
-            """
-        ).fetchone()
+        counts_uow = self.factory.begin()
+        try:
+            counts = counts_uow.connection.execute(
+                """
+                SELECT
+                    (SELECT count(*) FROM evidence_records),
+                    (SELECT count(*) FROM evidence_locations),
+                    (SELECT count(*) FROM analyses),
+                    (SELECT count(*) FROM analysis_inputs),
+                    (SELECT count(*) FROM analysis_evidence_links),
+                    (SELECT count(*) FROM reports),
+                    (SELECT count(*) FROM report_event_links),
+                    (SELECT count(*) FROM report_article_links),
+                    (SELECT count(*) FROM report_analysis_links),
+                    (SELECT count(*) FROM report_evidence_links),
+                    (SELECT count(*) FROM report_provenance_links)
+                """
+            ).fetchone()
+            counts_uow.rollback()
+        except BaseException:
+            counts_uow.rollback()
+            raise
         self.assertEqual(counts, (1, 1, 3, 6, 3, 1, 1, 1, 3, 3, 1))
 
     def test_existing_article_append_advances_aggregate_and_revision_numbers(self) -> None:
