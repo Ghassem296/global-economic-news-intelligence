@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.63  
+**Version:** 5.64  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13  
-**Baseline:** Audited exact-main code snapshot `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa` (2026-12-13). Exact-commit Application CI `49110763966` passed 356 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49110763947` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `49110763950` passed 88 tests in 19.716 seconds and uploaded artifact `16674752028` (SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). The domain now includes descriptive Decimal calculations for sourced economic observations (absolute change, percentage change, and actual-versus-consensus surprise), with explicit missing/conflicting states and evidence lineage. These are arithmetic primitives only: no importance/relevance/impact methodology, source acquisition, production adapter, or end-to-end orchestrator is implemented. The PoC remains isolated experimental evidence, not production qualification.
+**Baseline:** Audited exact-main code/test snapshot `aae5e09fa7f567b1a046a9e1a92d16a05bb3244b` (2026-12-13). Exact-commit Application CI `49115918494` passed 382 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49115918451` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49115918630` succeeded and uploaded artifact `16676693310` (SHA-256 `c946bc91f1ae8b327be17c2fa5b7d51790c845e6b61af7ab5acddc8b5bb48996`). The local descriptive-metrics boundary additionally enforces the published decimal-string grammar, strict RFC-3339 timestamps with explicit offsets, duplicate-key rejection, and non-standard constant rejection. These are interchange/arithmetic safeguards only: no importance/relevance/impact methodology, source acquisition, production adapter, or end-to-end orchestrator is implemented. The PoC remains isolated experimental evidence, not production qualification.
 
 ---
 
@@ -29,7 +29,7 @@ A published file, passing documentation check, or merged change is not by itself
 
 **Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
 
-The audited exact-main repository/source snapshot is `e02e2971d8bf1e735f22e335d768b38749d96537`. Application CI (`49109231286`) passed 332 tests, Documentation Validation (`49109231263`) passed 23 validator tests, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49109231384`) passed 88 tests in 18.275 seconds (artifact `16674146857`, SHA-256 `da15c6878f9d14d5741680bbd959398d5f28de2903eb11156429e6ea80fc2965`). Application services now authorize/idempotently create EventMatch cases, append candidate evaluations, and append pairwise duplicate candidates. Candidate evaluation remains distinct from decisions; no matching algorithm, clustering, production source acquisition, production adapter, or full application orchestrator is implemented. All production readiness gates and Proposed ADR statuses remain unchanged.
+The audited exact-main code/test snapshot is `aae5e09fa7f567b1a046a9e1a92d16a05bb3244b`. Application CI (`49115918494`) passed 382 tests, Documentation Validation (`49115918451`) succeeded, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49115918630`) succeeded and uploaded artifact `16676693310` (SHA-256 `c946bc91f1ae8b327be17c2fa5b7d51790c845e6b61af7ab5acddc8b5bb48996`). The metrics JSON boundary now validates decimal lexemes against the published schema and requires RFC-3339 timestamps with explicit offsets. Application services authorize/idempotently create EventMatch cases, append candidate evaluations, and append pairwise duplicate candidates. Candidate evaluation remains distinct from decisions; no matching algorithm, clustering, production source acquisition, production adapter, or full application orchestrator is implemented. All production readiness gates and Proposed ADR statuses remain unchanged.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -737,3 +737,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.63):** Updates the audited code snapshot to `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`. Exact-commit Application CI `49110763966` passed 356 tests with Ruff and strict mypy; Documentation Validation `49110763947` passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `49110763950` passed 88 tests in 19.716 seconds and uploaded artifact `16674752028` (SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). Records descriptive economic observation arithmetic with explicit unavailable/conflicting states and evidence lineage. This does not implement economic impact assessment, accept GENI-ADR-019, authorize source acquisition, or change any production gate.
+
+
+**Revision Note (v5.64):** Refreshes the exact-main baseline to `aae5e09fa7f567b1a046a9e1a92d16a05bb3244b`. Application CI `49115918494` passed 382 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `49115918451` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49115918630` succeeded and uploaded artifact `16676693310` (SHA-256 `c946bc91f1ae8b327be17c2fa5b7d51790c845e6b61af7ab5acddc8b5bb48996`). Records strict decimal grammar and RFC-3339 input validation. The overall status remains FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation. No ADR acceptance, source-rights authorization, production qualification, or capability activation is implied.

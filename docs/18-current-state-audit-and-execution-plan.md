@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.13  
+**Version:** 2.14  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Audited exact-main code commit:** `4604e3ae6c5ab90a0df1dbbe8336c13ee1ea2af0`  
+**Audited exact-main code commit:** `aae5e09fa7f567b1a046a9e1a92d16a05bb3244b`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -18,13 +18,13 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The audited `main` code snapshot `4604e3ae6c5ab90a0df1dbbe8336c13ee1ea2af0` has successful exact-commit Application CI (`49115270471`), Documentation Validation (`49115270472`), and PostgreSQL persistence PoC (`49115270527`). Application CI passed 371 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed repository-wide validation; the isolated PostgreSQL 18.7 / Python 3.15 PoC completed successfully and uploaded artifact `16676542463` (SHA-256 `5115740d9926405768d7bb804217488b8d17b8d4070cae41bfb8f52da3ce4bcc`). The local descriptive-metrics JSON boundary now rejects duplicate object keys and non-standard JSON numeric constants, explicitly tests timezone-aware observations and cross-period consensus rejection, and publishes versioned JSON Schemas for both input and output. These schemas define the caller-supplied calculation interchange only; they do not enable source ingestion, evidence verification, economic assessment, persistence, or publication. The application still includes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate services. A new pure domain module calculates absolute period change, percentage change, and actual-versus-consensus surprise from explicitly supplied Decimal observations; unavailable/conflicting inputs remain non-calculable and every result preserves exact evidence references. These calculations are descriptive arithmetic only, not event-importance, relevance, impact, causality, or forecast assessments. A local-only, versioned JSON CLI now exposes these calculations for caller-supplied observations while preserving Decimal scale and evidence references; it does not acquire sources, verify evidence, persist data, or publish reports. No matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
+The audited `main` code snapshot `aae5e09fa7f567b1a046a9e1a92d16a05bb3244b` has successful exact-commit Application CI (`49115918494`), Documentation Validation (`49115918451`), and PostgreSQL persistence PoC (`49115918630`). Application CI passed 382 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation passed repository-wide validation; the isolated PostgreSQL 18.7 / Python 3.15 PoC completed successfully and uploaded artifact `16676693310` (SHA-256 `c946bc91f1ae8b327be17c2fa5b7d51790c845e6b61af7ab5acddc8b5bb48996`). The local descriptive-metrics JSON boundary rejects duplicate object keys, non-standard numeric constants, decimal lexemes outside the published JSON Schema grammar, and timestamps outside RFC-3339 with an explicit offset. Input/output JSON Schemas use stable URN identifiers. The schemas define caller-supplied calculation interchange only; they do not enable source ingestion, evidence verification, economic assessment, persistence, or publication. The application still includes authorized/idempotent EventMatch case/candidate and pairwise duplicate-candidate services. A new pure domain module calculates absolute period change, percentage change, and actual-versus-consensus surprise from explicitly supplied Decimal observations; unavailable/conflicting inputs remain non-calculable and every result preserves exact evidence references. These calculations are descriptive arithmetic only, not event-importance, relevance, impact, causality, or forecast assessments. A local-only, versioned JSON CLI now exposes these calculations for caller-supplied observations while preserving Decimal scale and evidence references; it does not acquire sources, verify evidence, persist data, or publish reports. No matching algorithm, clustering, production adapter, rights-aware acquisition, or complete application-level orchestration is implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-The audited exact-main repository/source snapshot is `e02e2971d8bf1e735f22e335d768b38749d96537` (2026-12-13). Exact-commit Application CI (`49109231286`) passed 332 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation (`49109231263`) passed 23 validator tests; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49109231384`) passed 88 tests in 18.275 seconds and uploaded artifact `16674146857` (SHA-256 `da15c6878f9d14d5741680bbd959398d5f28de2903eb11156429e6ea80fc2965`). The latest application services add authorized/idempotent EventMatch case creation and candidate evaluation plus pairwise duplicate-candidate evaluation. All writes recheck authorization within their UnitOfWork; candidate evaluation remains separate from decisions and does not infer a match or cluster. No production adapters or source acquisition were added.
+The audited exact-main code/test snapshot is `aae5e09fa7f567b1a046a9e1a92d16a05bb3244b` (2026-12-13). Exact-commit Application CI (`49115918494`) passed 382 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation (`49115918451`) passed repository-wide validation; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49115918630`) completed successfully and uploaded artifact `16676693310` (SHA-256 `c946bc91f1ae8b327be17c2fa5b7d51790c845e6b61af7ab5acddc8b5bb48996`). The economic-metrics JSON boundary now enforces the published decimal grammar and RFC-3339 timestamp shape, in addition to duplicate-key and non-standard-constant rejection. The latest application services still provide authorized/idempotent EventMatch case creation and candidate evaluation plus pairwise duplicate-candidate evaluation; candidate evaluation remains separate from decisions and does not infer a match or cluster. No production adapters or source acquisition were added.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
@@ -72,14 +72,33 @@ The repository README and readiness/ADR documents explicitly preserve these boun
 
 These absences must remain visible in CLI capability reporting, docs, and runtime enforcement. Do not silently substitute SQLite, in-memory persistence, permissive rights defaults, mock production integrations, or unapproved providers.
 
-## 5. Governance and open GitHub work
+## 5. Phase completion status
+
+The requested completion of all project phases is tracked against the repository's actual approval and readiness gates, not inferred from code volume.
+
+| Phase / track | Current status | Remaining closure condition |
+|---|---|---|
+| Repository foundation and CI | Implemented and verified | Continue routine maintenance and exact-commit verification. |
+| Descriptive economic-metrics interchange | Implemented as a local-only calculation boundary | Economic interpretation, methodology, evidence verification, persistence, and report integration remain separate capabilities. |
+| Synthetic ArticleRevision-to-report persistence proof | Partial PoC only | Complete approved field-level DTO/query schemas and application-level orchestration tests; keep PoC adapters isolated. |
+| Event identity, matching, and duplicate evaluation | Candidate/decision foundations exist; automated policy is not implemented | Resolve matching/identity ADRs and policy contracts before enabling algorithms or automated decisions. |
+| Production persistence and operations | Not production-qualified | Accept applicable ADRs; approve workload thresholds; qualify migrations, security, backup/restore, recovery, key custody, and operations. |
+| Source acquisition, rights, privacy, and provider processing | Disabled / gated | Obtain operation- and source-specific authorization, implement authoritative rights/privacy controls, and qualify revocation/retention handling. |
+| Economic analysis and production reporting | Not implemented end-to-end | Approve methodology and uncertainty/assessment DTOs; implement evidence-grounded analysis, report generation, persistence, and provenance tests. |
+| Review, publication, and delivery | Disabled / gated | Approve publication/review authority, eligibility policy, rights, security, delivery contracts, and operational controls. |
+| Production release | Not ready | Close every in-scope gate, pass release qualification, and obtain explicit owner approvals. |
+
+Passing local tests or a disposable PostgreSQL PoC is evidence of development correctness only. It is not a substitute for any approval, rights grant, production qualification, or release decision.
+
+## 6. Governance and open GitHub work
+
 
 - The ADR registry/readiness material identifies the relevant ADRs as Proposed; no CI result changes that status.
 - GENI-ADR-005 and GENI-ADR-016 remain Proposed. PostgreSQL is the Project Owner-selected target, but production qualification and formal ADR acceptance remain separate gates.
 - PR #13, “PoC: enforce content rights and retained-content lifecycle”, was closed as superseded after branch comparison. The content-rights adapter and migrations 012/013 had identical blob SHAs on main; the main retained-content adapter/migration and service tests contain later shared-content-object deletion guards and broader regression coverage. Its 31-ahead/63-behind branch was not merged to avoid reintroducing older code.
 - The documentation registry and readiness report now record the exact-main verification above, with exact commit/run references and a clear separation between PoC evidence and production qualification.
 
-## 6. Ordered execution plan
+## 7. Ordered execution plan
 
 ### Track A — Close repository hygiene gaps
 
@@ -108,7 +127,7 @@ These absences must remain visible in CLI capability reporting, docs, and runtim
 
 A release candidate requires an exact-commit green CI set, complete synthetic/authorized-fixture end-to-end evidence, reviewed security/privacy/content-rights controls, production-qualified persistence and recovery, operational runbooks/observability, and explicit Project Owner approvals for all in-scope ADRs and capabilities.
 
-## 7. Operating rules for future work
+## 8. Operating rules for future work
 
 - For this delegated execution, commit directly to `main` as explicitly instructed by the Project Owner; do not create pull requests. Keep each commit small and include the relevant tests and documentation.
 - Do not force-push or rewrite shared history.
@@ -119,13 +138,13 @@ A release candidate requires an exact-commit green CI set, complete synthetic/au
 - Keep production credentials and secrets out of source, logs, fixtures, and reports.
 - Record exact commit SHAs, workflow run IDs, environment versions, and artifacts for all qualification claims.
 
-## 8. Audit limitations
+## 9. Audit limitations
 
 This audit is based on GitHub repository contents, commit history, open PR/issue search, and exact-commit GitHub Actions runs/logs available at inspection time. It does not inspect a developer's local working tree, external infrastructure, cloud accounts, production secrets, or live news-source permissions. No production deployment or external side effect was attempted.
 
 ---
 
-**Conclusion:** GENI has a healthy, green-tested development foundation and a meaningful PostgreSQL correctness PoC. The next safe milestone is repository/workflow hygiene followed by a fully evidenced, fixture-only first vertical slice. Production ingestion and publication remain explicitly out of scope until their independent gates are satisfied.
+**Conclusion:** GENI has a green-tested development foundation, a useful isolated PostgreSQL correctness PoC, and a hardened local descriptive-metrics interchange. It does not yet have a complete application-level vertical slice or a production news-intelligence service. The phase table above is the current closure ledger; production ingestion, economic assessment, publication, and delivery remain gated until their independent contracts, approvals, and qualifications are satisfied.
 
 
 **Revision Note (v1.1):** Updates the audit after merging PR #15, records PR #13's closure as superseded following exact blob/diff comparison with main, and records the verified Node.js 24 upload-artifact v7.0.2 SHA in the maintenance work. The workflow upgrade remains pending exact-commit CI verification; no production capability or ADR status changes.
@@ -182,3 +201,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.13):** Exact-main audit refreshed to `4604e3ae6c5ab90a0df1dbbe8336c13ee1ea2af0`. The strict local economic-metrics JSON boundary now rejects duplicate object keys and non-standard numeric constants; tests cover timezone awareness and period compatibility; versioned JSON Schemas document the input and output interchange. Exact-commit Application CI run `49115270471` passed 371 tests with Ruff and strict mypy; Documentation Validation run `49115270472` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49115270527` succeeded and uploaded artifact `16676542463` (SHA-256 `5115740d9926405768d7bb804217488b8d17b8d4070cae41bfb8f52da3ce4bcc`). No source rights, production capability, ADR acceptance, or publication authority is implied.
+
+
+**Revision Note (v2.14):** Refreshes exact-main verification to code/test snapshot `aae5e09fa7f567b1a046a9e1a92d16a05bb3244b`: Application CI `49115918494` passed 382 tests with Ruff and strict mypy; Documentation Validation `49115918451` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49115918630` succeeded and uploaded artifact `16676693310` (SHA-256 `c946bc91f1ae8b327be17c2fa5b7d51790c845e6b61af7ab5acddc8b5bb48996`). Records strict decimal lexical and RFC-3339 timestamp validation, stable URN schema identifiers, and a phase-by-phase completion ledger. No production qualification, source rights, ADR acceptance, or publication authority is implied.
