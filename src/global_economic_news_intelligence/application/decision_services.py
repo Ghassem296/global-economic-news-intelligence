@@ -26,11 +26,16 @@ from global_economic_news_intelligence.domain.contracts import (
     UnitOfWork,
     UnitOfWorkFactory,
 )
-from global_economic_news_intelligence.domain.duplicate_contracts import AppendDuplicateDecision
+from global_economic_news_intelligence.domain.duplicate_contracts import (
+    AppendDuplicateCandidate,
+    AppendDuplicateDecision,
+)
 from global_economic_news_intelligence.domain.event_match_contracts import (
     ActivateArticleEventLink,
     AppendEventMatchDecision,
     DeactivateArticleEventLink,
+    CreateEventMatchCase,
+    EvaluateEventMatchCandidate,
 )
 from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 
