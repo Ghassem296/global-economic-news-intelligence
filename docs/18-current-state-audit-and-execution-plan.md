@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.17  
+**Version:** 2.18  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `3134010e8829a082b1001def6867752a3c19119b`
+**Inspected exact-main repository commit:** `39e17d2c3c6d23c31587fe066d99d98898fc176e`
 **Audited executable code/test commit:** `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -19,19 +19,19 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The inspected `main` repository HEAD is `3134010e8829a082b1001def6867752a3c19119b`; its executable source/test baseline is `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435`, followed only by documentation synchronization commits. All three push-triggered workflows on HEAD `3134010e8829a082b1001def6867752a3c19119b` succeeded: Application CI (`49118524308`) passed 383 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation (`49118524302`) passed repository-wide validation; PostgreSQL persistence PoC (`49118524367`) passed 88 tests and uploaded artifact `16677877333` (SHA-256 `b9cbb0114eb002fea324d1f7e082ded9e9802f12d82c9052b4a27b2272168a04`). The code/test behavior is unchanged from `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435`; the latest HEAD reruns confirm the synchronized repository state. The economic-metrics input schema now enforces the domain invariant that `OBSERVED` observations carry a decimal string and all non-`OBSERVED` states carry null; a regression test guards the schema condition. The output schema continues to require exactly one absolute-change metric and exactly one percentage-change metric, permits at most one consensus-surprise metric, and preserves output status/value consistency. The local metrics interface remains caller-supplied descriptive arithmetic only; it does not enable source ingestion, evidence verification, economic assessment, persistence, or publication. Existing authorized/idempotent candidate-evaluation foundations remain bounded and do not implement matching algorithms or clustering. No production adapters, rights-aware acquisition, or complete application-level orchestration are implied.
+The inspected `main` repository HEAD is `39e17d2c3c6d23c31587fe066d99d98898fc176e`. Its latest code/test changes expand the economic-metrics CLI regression suite to cover every non-observed status: `UNAVAILABLE`, `CONFLICTING`, `NOT_ESTABLISHED`, and `NOT_APPLICABLE` must carry null values and remain non-calculable; `OBSERVED` rejects null. On this exact HEAD, Application CI (`49119592397`) passed 392 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation (`49119592398`) passed repository-wide validation; PostgreSQL persistence PoC (`49119592422`) passed and uploaded artifact `16678885534` (SHA-256 `b21769fdc213710efad43408485b24bf9c3928bcf68ee3214512d72210b7b9a0`). This is validation hardening of the descriptive interchange boundary only; no source acquisition, evidence verification, economic assessment, production persistence, or publication capability is enabled. The output schema continues to require exactly one absolute-change metric and exactly one percentage-change metric, permits at most one consensus-surprise metric, and preserves output status/value consistency. The local metrics interface remains caller-supplied descriptive arithmetic only; it does not enable source ingestion, evidence verification, economic assessment, persistence, or publication. Existing authorized/idempotent candidate-evaluation foundations remain bounded and do not implement matching algorithms or clustering. No production adapters, rights-aware acquisition, or complete application-level orchestration are implied.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-The inspected repository HEAD is `3134010e8829a082b1001def6867752a3c19119b`; the executable code/test snapshot is `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435`. On the inspected HEAD, Application CI (`49118524308`) passed 383 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation (`49118524302`) passed repository-wide validation; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49118524367`) passed 88 tests and uploaded artifact `16677877333` (SHA-256 `b9cbb0114eb002fea324d1f7e082ded9e9802f12d82c9052b4a27b2272168a04`). The input schema now conditionally requires a decimal string for `OBSERVED` and null for all other observation statuses, aligned with the domain constructor; a regression test checks that contract is present. The output schema retains exact metric-kind cardinality and status/value consistency.
+The inspected repository HEAD is `39e17d2c3c6d23c31587fe066d99d98898fc176e`. Application CI (`49119592397`) passed 392 tests, lockfile verification, Ruff, and strict mypy; Documentation Validation (`49119592398`) passed; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49119592422`) passed and uploaded artifact `16678885534` (SHA-256 `b21769fdc213710efad43408485b24bf9c3928bcf68ee3214512d72210b7b9a0`). Economic-metrics tests now cover the complete observed/non-observed status-to-value invariant in addition to the schema condition and output metric cardinality/status-value constraints.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 49118524308 | Success | 383 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 49118524367 | Success | 88 tests passed; artifact `16677877333` (SHA-256 `b9cbb0114eb002fea324d1f7e082ded9e9802f12d82c9052b4a27b2272168a04`). |
-| Documentation Validation | 49118524302 | Success | Repository-wide documentation validation passed. |
+| Application CI | 49119592397 | Success | 392 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 49119592422 | Success | PoC passed; artifact `16678885534` (SHA-256 `b21769fdc213710efad43408485b24bf9c3928bcf68ee3214512d72210b7b9a0`). |
+| Documentation Validation | 49119592398 | Success | Repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -215,3 +215,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.17):** Refreshes the repository inspection to exact `main` HEAD `3134010e8829a082b1001def6867752a3c19119b` and distinguishes it from the unchanged executable code/test snapshot `eced3083b5fccd7be57ad92d7ae59f0a8bcf3435`. Records successful HEAD-triggered Application CI (`49118524308`, 383 tests), Documentation Validation (`49118524302`), and PostgreSQL disposable PoC (`49118524367`, 88 tests; artifact `16677877333`, SHA-256 `b9cbb0114eb002fea324d1f7e082ded9e9802f12d82c9052b4a27b2272168a04`). No ADR acceptance, production qualification, rights authorization, or capability activation is implied.
+
+
+**Revision Note (v2.18):** Refreshes exact-main verification to `39e17d2c3c6d23c31587fe066d99d98898fc176e`; records 392 passing Application CI tests (including complete observed/non-observed economic observation status-value coverage), successful Documentation Validation, and successful PostgreSQL PoC with artifact `16678885534` (SHA-256 `b21769fdc213710efad43408485b24bf9c3928bcf68ee3214512d72210b7b9a0`). No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
