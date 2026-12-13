@@ -171,7 +171,10 @@ def calculate_percent_change(
     if current.period_reference == previous.period_reference:
         raise ValueError("period-change observations must refer to distinct periods.")
     formula = "((current.value - previous.value) / previous.value) * 100"
-    if current.status is not ObservationStatus.OBSERVED or previous.status is not ObservationStatus.OBSERVED:
+    if (
+        current.status is not ObservationStatus.OBSERVED
+        or previous.status is not ObservationStatus.OBSERVED
+    ):
         return _not_calculable(
             MetricKind.PERCENT_CHANGE,
             unit="percent",
