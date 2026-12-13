@@ -170,7 +170,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.43 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
 | GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.63 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-13 | No architectural approval implied |
-| GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.8 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published | Project Owner | 2026-11-29 | No ADR approval implied |
+| GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.8 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published on main | Project Owner | 2026-12-13 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
 
@@ -413,7 +413,7 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-13  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `e02e2971d8bf1e735f22e335d768b38749d96537`
+**Baseline Commit Inspected:** `88d27778c80a1e17c87619c0b29e1ae53727ab69`
 
 This repository-only snapshot reflects audited `main` code commit `882f2cd979bbcc720b8876b36a20c5a7e9c9eefa`. Application CI run `49110763966` passed 356 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation run `49110763947` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49110763950` passed 88 tests in 19.716 seconds (artifact `16674752028`, SHA-256 `be8ea1cfa0f7d451b6e74e994bc299d66b7fe175924b2e7de049d1e993d60bd1`). The domain now includes descriptive economic observation calculations with finite Decimal values, explicit unavailable/conflicting states, and evidence lineage. These are arithmetic primitives only, not event-importance, relevance, impact, causality, or forecast assessments. No production source acquisition, production adapter, full orchestration, publication, or delivery is implemented. These are development/PoC results, not production qualification, capacity evidence, legal approval, or ADR acceptance. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` v2.11, readiness report `docs/16-implementation-readiness-and-release-gates.md` v5.63, and executable foundation `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` v3.8 record current scope and gates.
 
