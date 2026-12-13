@@ -59,6 +59,11 @@ from global_economic_news_intelligence.application.article_revision_commands imp
 from global_economic_news_intelligence.application.article_revision_service import (
     ArticleRevisionService,
 )
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata,
+    PageRequest,
+    UnitOfWork,
+)
 from global_economic_news_intelligence.domain.article_revision_contracts import (
     ContentAvailability,
     PersistArticleRevision,
@@ -77,11 +82,6 @@ from global_economic_news_intelligence.domain.event_match_contracts import (
     EvaluateEventMatchCandidate,
 )
 from global_economic_news_intelligence.domain.workflows.lifecycle import EventMatchOutcome
-from global_economic_news_intelligence.domain.contracts import (
-    CommandMetadata,
-    PageRequest,
-    UnitOfWork,
-)
 from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 
 DATABASE_URL = os.environ.get("GENI_POC_DATABASE_URL", "")
