@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.25  
+**Version:** 2.26  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322`
-**Audited executable code/test commit:** `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322`  
+**Inspected exact-main repository commit:** `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`
+**Audited executable code/test commit:** `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The inspected `main` HEAD is `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322`. Exact-HEAD Application CI (`49128331194`) passed 413 tests with Ruff and strict mypy; Documentation Validation (`49128331158`) succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC (`49128331191`) passed 88 tests and uploaded artifact `16682276331` (SHA-256 `a65a2d7dd85834b2f8c6380b89c3ef7a13eb72f3194173a0bac68098c0badadb`). The new synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. Tests cover identical replay, request/report conflicts, stale versions, and fail-closed authorization. Issue #20 is closed with this evidence. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
+The inspected `main` HEAD is `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`. Exact-HEAD Application CI (`52093955791`) passed 415 tests with Ruff and strict mypy; Documentation Validation (`52093955801`) succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC (`52093955906`) passed 88 tests in 18.748 seconds and uploaded artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -29,9 +29,9 @@ The current exact-HEAD verification is the three successful runs recorded in §1
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 49128331194 | Success | 413 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 49128331191 | Success | 88 tests passed; artifact `16682276331` (SHA-256 `a65a2d7dd85834b2f8c6380b89c3ef7a13eb72f3194173a0bac68098c0badadb`). |
-| Documentation Validation | 49128331158 | Success | Repository-wide documentation validation passed. |
+| Application CI | 52093955791 | Success | 415 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52093955906 | Success | 88 tests passed in 18.748 seconds; artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). |
+| Documentation Validation | 52093955801 | Success | Repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -54,7 +54,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 - A pure `domain/economic_metrics.py` module that computes descriptive absolute changes, percentage changes, and actual-versus-consensus surprises from explicit, finite Decimal observations. It preserves observation availability/conflict states and evidence lineage; it does not infer economic significance, impact, causality, or forecast probability, and does not resolve GENI-ADR-019.
 - A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
-- A bounded synthetic application orchestration service now composes ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and in-transaction revalidation, exact provenance closure, idempotency recording, one commit on success, and full rollback on injected failures. Tests cover identical replay, same-key/different-request conflict, changed report-input replay conflict, stale versions, and fail-closed authorization. This closes the approved fixture-only application-orchestration tranche; it does not enable production adapters or external side effects.
+- A bounded synthetic application orchestration service now composes ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and in-transaction revalidation, exact provenance closure, idempotency recording, one commit on success, and full rollback on injected failures. Tests cover identical replay, same-key/different-request conflict, changed report-input replay conflict, changed Evidence/Analysis argument rejection, stale versions, and fail-closed authorization. This closes the approved fixture-only application-orchestration tranche; it does not enable production adapters or external side effects.
 - Automated application CI and documentation validation.
 
 ## 4. Explicitly absent or not production-qualified
@@ -238,3 +238,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.25):** Refreshes the exact-main audit to `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322` (2026-12-27). Exact-HEAD Application CI `49128331194` passed 413 tests with Ruff and strict mypy; Documentation Validation `49128331158` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49128331191` passed 88 tests and uploaded artifact `16682276331` (SHA-256 `a65a2d7dd85834b2f8c6380b89c3ef7a13eb72f3194173a0bac68098c0badadb`). Records the completed bounded synthetic ArticleRevision-to-Report application orchestration and closure of issue #20. No production capability, ADR acceptance, source/content permission, provider egress, or release qualification is implied.
+
+
+**Revision Note (v2.26):** Refreshes exact-main audit and verification to `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`. Application CI `52093955791` passed 415 tests with Ruff and strict mypy; Documentation Validation `52093955801` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52093955906` passed 88 tests in 18.748 seconds and uploaded artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). Records the follow-up replay-input consistency guard and its Evidence/Analysis regression tests. No production capability, ADR acceptance, rights authorization, provider egress, or release qualification is implied.
