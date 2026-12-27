@@ -109,3 +109,208 @@ def test_append_dtos_are_application_contracts_not_test_definitions() -> None:
     )
     assert AnalysisAppendDTO.__module__ == EvidenceAppendDTO.__module__
     assert ReportAppendDTO.__module__ == EvidenceAppendDTO.__module__
+
+
+from global_economic_news_intelligence.application.synthetic_report_service import (
+    SyntheticReportAppendService,
+)
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata,
+    CommitResult,
+    UnitOfWork,
+)
+from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
+
+
+class _AtomicUow:
+    def __init__(self) -> None:
+        self.committed = False
+        self.rolled_back = False
+        self._undo = []
+
+    def add_undo(self, callback) -> None:
+        self._undo.append(callback)
+
+    def commit(self) -> CommitResult:
+        self.committed = True
+        self._undo.clear()
+        return CommitResult()
+
+    def rollback(self) -> None:
+        if not self.rolled_back and not self.committed:
+            for callback in reversed(self._undo):
+                callback()
+            self._undo.clear()
+        self.rolled_back = True
+
+
+class _AtomicUowFactory:
+    def __init__(self) -> None:
+        self.items = []
+
+    def begin(self) -> _AtomicUow:
+        item = _AtomicUow()
+        self.items.append(item)
+        return item
+
+
+class _TransactionalStore:
+    def __init__(self, fail_on: str | None = None) -> None:
+        self.evidence = {}
+        self.analyses = {}
+        self.reports = {}
+        self.fail_on = fail_on
+        self.calls = []
+
+    @staticmethod
+    def _append(target, key, value, uow: _AtomicUow) -> None:
+        if key in target:
+            raise ValueError(f"duplicate fixture record: {key}")
+        target[key] = value
+        uow.add_undo(lambda: target.pop(key, None))
+
+    def append_evidence(self, command, *, uow: UnitOfWork):
+        assert isinstance(uow, _AtomicUow)
+        self.calls.append(("evidence", uow))
+        self._append(self.evidence, command.evidence.evidence_id, command.evidence, uow)
+        return command.evidence
+
+    def append_analysis(self, command, *, uow: UnitOfWork):
+        assert isinstance(uow, _AtomicUow)
+        self.calls.append(("analysis", uow))
+        if self.fail_on == "analysis":
+            raise RuntimeError("injected analysis append failure")
+        self._append(self.analyses, command.analysis.analysis_id, command.analysis, uow)
+        return command.analysis
+
+    def append_report(self, command, *, uow: UnitOfWork):
+        assert isinstance(uow, _AtomicUow)
+        self.calls.append(("report", uow))
+        if self.fail_on == "report":
+            raise RuntimeError("injected report append failure")
+        self._append(self.reports, command.report.report_id, command.report, uow)
+        return command.report
+
+
+class _Authorization:
+    def __init__(self, allowed: bool = True) -> None:
+        self.allowed = allowed
+        self.calls = []
+
+    def is_authorized(self, metadata, *, action, resource_reference, uow):
+        self.calls.append((action, resource_reference, uow))
+        return self.allowed
+
+
+class _Idempotency:
+    def __init__(self) -> None:
+        self.entries = {}
+
+    def claim(self, *, scope, key, request_fingerprint, uow: _AtomicUow):
+        identity = (scope, key)
+        previous = self.entries.get(identity)
+        if previous is None:
+            self.entries[identity] = (request_fingerprint, None)
+            uow.add_undo(lambda: self.entries.pop(identity, None))
+            return None
+        if previous[0] != request_fingerprint:
+            raise ValueError("idempotency key payload conflict")
+        return previous[1]
+
+    def complete(self, *, scope, key, request_fingerprint, resource_id, uow):
+        identity = (scope, key)
+        previous = self.entries[identity]
+        self.entries[identity] = (request_fingerprint, resource_id)
+        uow.add_undo(lambda: self.entries.__setitem__(identity, previous))
+
+
+def _append_service(*, fail_on=None, allowed=True):
+    evidence, analysis, report = _fixtures()
+    store = _TransactionalStore(fail_on=fail_on)
+    authorization = _Authorization(allowed=allowed)
+    idempotency = _Idempotency()
+    factory = _AtomicUowFactory()
+    service = SyntheticReportAppendService(
+        evidence=store,
+        analyses=store,
+        reports=store,
+        authorization=authorization,
+        idempotency=idempotency,
+        unit_of_work_factory=factory,
+    )
+    metadata = CommandMetadata(
+        command_id="fixture-batch-1",
+        schema_version="fixture-command-v1",
+        actor_reference="fixture-actor",
+        authorization_reference="fixture-authz",
+        correlation_id="fixture-correlation",
+        idempotency_scope="synthetic-report-fixture",
+        idempotency_key="fixture-key-1",
+    )
+    return service, store, authorization, idempotency, factory, metadata, (
+        EvidenceAppendDTO(evidence),
+    ), (AnalysisAppendDTO(analysis),), ReportAppendDTO(report)
+
+
+def test_synthetic_append_service_commits_all_aggregates_in_one_transaction() -> None:
+    service, store, authorization, idempotency, factory, metadata, evidence, analyses, report = _append_service()
+    result = service.execute(
+        metadata=metadata, evidence=evidence, analyses=analyses, report=report
+    )
+
+    assert result.batch_id == metadata.command_id
+    assert result.evidence_ids == (evidence[0].evidence.evidence_id,)
+    assert result.analysis_ids == (analyses[0].analysis.analysis_id,)
+    assert result.report_id == report.report.report_id
+    assert factory.items[0].committed
+    assert not factory.items[0].rolled_back
+    assert len({id(uow) for _, uow in store.calls}) == 1
+    assert len(authorization.calls) == 2
+    assert authorization.calls[0][2] is None
+    assert authorization.calls[1][2] is factory.items[0]
+    assert idempotency.entries[("synthetic-report-fixture", "fixture-key-1")][1] == metadata.command_id
+
+
+def test_synthetic_append_service_rolls_back_every_child_on_report_failure() -> None:
+    service, store, _, idempotency, factory, metadata, evidence, analyses, report = _append_service(fail_on="report")
+
+    with pytest.raises(RuntimeError, match="injected report append failure"):
+        service.execute(
+            metadata=metadata, evidence=evidence, analyses=analyses, report=report
+        )
+
+    assert factory.items[0].rolled_back
+    assert not factory.items[0].committed
+    assert store.evidence == {}
+    assert store.analyses == {}
+    assert store.reports == {}
+    assert idempotency.entries == {}
+
+
+def test_synthetic_append_service_denies_before_opening_transaction() -> None:
+    service, store, _, _, factory, metadata, evidence, analyses, report = _append_service(allowed=False)
+
+    with pytest.raises(GeniError) as exc:
+        service.execute(
+            metadata=metadata, evidence=evidence, analyses=analyses, report=report
+        )
+
+    assert exc.value.code is ErrorCode.AUTHORIZATION_DENIED
+    assert factory.items == []
+    assert store.evidence == store.analyses == store.reports == {}
+
+
+def test_synthetic_append_service_replay_does_not_duplicate_child_records() -> None:
+    service, store, _, _, factory, metadata, evidence, analyses, report = _append_service()
+    first = service.execute(
+        metadata=metadata, evidence=evidence, analyses=analyses, report=report
+    )
+    replay = service.execute(
+        metadata=metadata, evidence=evidence, analyses=analyses, report=report
+    )
+
+    assert replay == first
+    assert len(factory.items) == 2
+    assert factory.items[0].committed
+    assert factory.items[1].rolled_back
+    assert len(store.evidence) == len(store.analyses) == len(store.reports) == 1
