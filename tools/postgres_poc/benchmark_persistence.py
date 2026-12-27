@@ -99,9 +99,8 @@ def _write_partition(
             batch_end = min(batch_start + batch_size, end)
             batch = [_synthetic_row(row_id, observed_at) for row_id in range(batch_start, batch_end)]
             started = time.perf_counter_ns()
-            with connection.transaction():
-                with connection.cursor() as cursor:
-                    cursor.executemany(INSERT_SQL, batch)
+            with connection.transaction(), connection.cursor() as cursor:
+                cursor.executemany(INSERT_SQL, batch)
             latencies_ms.append((time.perf_counter_ns() - started) / 1_000_000)
             written += len(batch)
     return latencies_ms, written
