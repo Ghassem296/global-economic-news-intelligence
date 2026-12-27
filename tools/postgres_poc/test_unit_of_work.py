@@ -5,7 +5,7 @@ import unittest
 import uuid
 from pathlib import Path
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import psycopg
 from postgres_poc_uow import PostgreSQLUnitOfWork, PostgreSQLUnitOfWorkFactory
@@ -146,6 +146,22 @@ class PostgreSQLUnitOfWorkPoCTests(unittest.TestCase):
 
 
 class PostgreSQLUnitOfWorkFailureTests(unittest.TestCase):
+    def test_factory_setup_failure_is_not_masked_by_close_failure(self) -> None:
+        connection = Mock()
+        connection.execute.side_effect = RuntimeError("search path setup failed")
+        connection.close.side_effect = OSError("close failed")
+        factory = PostgreSQLUnitOfWorkFactory(
+            database_url="postgresql://unused",
+            schema="poc_test",
+        )
+
+        with patch("postgres_poc_uow.psycopg.connect", return_value=connection):
+            with self.assertRaisesRegex(RuntimeError, "search path setup failed"):
+                factory.begin()
+
+        connection.execute.assert_called_once()
+        connection.close.assert_called_once_with()
+
     def test_commit_failure_remains_rollbackable_and_closes_connection(self) -> None:
         connection = Mock()
         connection.commit.side_effect = RuntimeError("commit failed")
