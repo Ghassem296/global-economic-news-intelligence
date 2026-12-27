@@ -118,10 +118,8 @@ class SyntheticReportAppendService:
                 uow=uow,
             )
             if replayed_resource is not None:
-                if replayed_resource != metadata.command_id:
-                    raise ValueError("synthetic idempotency result points to another batch")
                 uow.rollback()
-                return self._result(metadata.command_id, evidence, analyses, report)
+                return self._result(replayed_resource, evidence, analyses, report)
 
             for evidence_item in evidence:
                 self._evidence.append_evidence(evidence_item, uow=uow)
