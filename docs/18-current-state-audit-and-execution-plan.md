@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.44  
+**Version:** 2.45  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `3df2c0629c12d7f82e8e6697a316c6349e066d40`
+**Inspected exact-main repository commit:** `effc2d44c9432fab839965b0c28158744c3a600b`
 **Audited executable code/test commit:** `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -19,19 +19,19 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The inspected executable code/test snapshot is `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. On the exact current `main` HEAD `3df2c0629c12d7f82e8e6697a316c6349e066d40` (a documentation-only commit over that executable snapshot), Application CI `52104820132` passed 415 tests in 0.75 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52104820098` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC `52104820102` succeeded and uploaded artifact `17974268101`. The unchanged executable snapshot includes migration 022 and recovery-worker tests 52–53, test 54 for lease heartbeat during a slow provider lookup, and test 55 proving a stale worker returns `LEASE_LOST` and records no outcome after fencing takeover. Migrations 020–021 provide atomic lease claim, renewal, release, monotonic fencing-token takeover, and the mandatory reconciliation transition for expired `IN_PROGRESS` operations. The backup-retention planner normalizes aware timestamps to UTC before elapsed-time, immutability, future-date, and ordering comparisons; regression tests cover Europe's repeated daylight-saving hour and reject immutable deadlines that are earlier as instants despite later wall-clock labels. The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. Replay checks bind supplied Evidence and Analysis arguments to the stored report request. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
+The inspected executable code/test snapshot is `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. On exact `main` HEAD `effc2d44c9432fab839965b0c28158744c3a600b` (a documentation-only commit over that executable snapshot), Application CI `52105332327` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52105332321` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52105332337` passed 105 tests in 20.771 seconds and uploaded artifact `17973779397` (SHA-256 `b9e963abf6a18e57ef7487442af243acf830b81cebbae2eb2a7946b64f890b62`). The PoC includes migration-upgrade preservation (test 14), concurrent logical backup plus isolated restore and authenticated-encryption tamper checks (test 15), restart/process-kill recovery (tests 16 and 41), cluster-global role restore into a clean pinned instance (test 19), separate least-privilege backup/restore identities (test 20), migration rollback/idempotency/concurrent-runner tests (22–24), and recovery-worker heartbeat/fencing behavior (52–55). These remain disposable synthetic experiments. Migrations 020–021 provide atomic lease claim, renewal, release, monotonic fencing-token takeover, and the mandatory reconciliation transition for expired `IN_PROGRESS` operations. The backup-retention planner normalizes aware timestamps to UTC before elapsed-time, immutability, future-date, and ordering comparisons; regression tests cover Europe's repeated daylight-saving hour and reject immutable deadlines that are earlier as instants despite later wall-clock labels. The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. Replay checks bind supplied Evidence and Analysis arguments to the stored report request. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-The current exact-HEAD verification is the three successful runs recorded in §1. The immediately preceding baseline `9658faad475fe08db57a6c8a93c17b97c3372916` is historical only. The new synthetic orchestration test suite verifies atomicity and replay behavior at the application layer; the PostgreSQL PoC remains an independent disposable test environment.
+The current exact-HEAD verification is the three successful push-triggered runs below. The executable code/test baseline remains `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`; HEAD `effc2d44c9432fab839965b0c28158744c3a600b` is documentation-only. The PostgreSQL PoC remains an independent disposable test environment.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 52104820132 | Success | 415 tests passed in 0.75 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 52104820102 | Success | Successful exact-HEAD run; executable snapshot unchanged from `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`; artifact `17974268101`. |
-| Documentation Validation | 52104820098 | Success | 23 validator tests and repository-wide documentation validation passed. |
+| Application CI | 52105332327 | Success | 415 tests passed in 0.80 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52105332337 | Success | 105 tests passed in 20.771 seconds on PostgreSQL 18.7 / Python 3.15.3; artifact `17973779397`, SHA-256 `b9e963abf6a18e57ef7487442af243acf830b81cebbae2eb2a7946b64f890b62`. |
+| Documentation Validation | 52105332321 | Success | 23 validator tests and repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -113,9 +113,9 @@ Passing local tests or a disposable PostgreSQL PoC is evidence of development co
 ### Track B — Complete production persistence qualification evidence
 
 1. Keep the existing PoC isolated under `tools/postgres_poc`; do not promote its adapters or migrations into production paths.
-2. Define a versioned workload profile. Unknown values remain explicitly unset; do not invent throughput, retention, availability, or recovery targets.
-3. Extend evidence for clean install/upgrade, backup/restore, crash recovery, concurrency, connection lifecycle, and failure/reconciliation paths against approved requirements.
-4. Design and review production adapter/migration/UnitOfWork contracts, key custody, object-store deletion, shared-object accounting, and recovery operations.
+2. A versioned workload-profile worksheet is now recorded in GENI-OPS-013 §8.1. Every workload, capacity, availability, retention, RPO and RTO value remains UNSET pending explicit owner decisions; no capacity claim is permitted.
+3. The current disposable PoC has exact-main evidence for migration upgrade preservation, concurrent logical backup/restore, authenticated-envelope tamper checks, least-privilege backup/restore identities, cluster-global role restore into a clean pinned instance, process-kill recovery, migration rollback/idempotency/concurrency, and recovery-worker fencing. Extend these experiments only against an approved profile; do not treat them as production qualification.
+4. Design and review production adapter/migration/UnitOfWork contracts, key custody, off-site/immutable storage, object-store deletion, shared-object accounting, privacy-ledger reconciliation, monitoring and recovery operations.
 5. Record a recommendation for the Project Owner; do not change ADR-005/016 from Proposed or activate production persistence without the required formal decision and qualification evidence.
 
 ### Track C — Build the first safe vertical slice
@@ -296,3 +296,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.44):** Refreshes the repository snapshot to exact `main` HEAD `3df2c0629c12d7f82e8e6697a316c6349e066d40` and distinguishes it from the unchanged executable code/test baseline `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. All three workflows succeeded on exact HEAD: Application CI `52104820132` passed 415 tests, Documentation Validation `52104820098` passed 23 validator tests and repository-wide checks, and PostgreSQL PoC `52104820102` succeeded with artifact `17974268101`. Tests 54–55 verify recovery lease renewal and stale-worker fencing behavior. No production capability, ADR acceptance, or production qualification is implied.
+
+
+**Revision Note (v2.45):** Refreshes the exact-main audit to `effc2d44c9432fab839965b0c28158744c3a600b` and records all three successful exact-HEAD workflows: Application CI `52105332327` (415 tests), Documentation Validation `52105332321` (23 validator tests and repository-wide checks), and PostgreSQL PoC `52105332337` (105 tests in 20.771 seconds; artifact `17973779397`, SHA-256 `b9e963abf6a18e57ef7487442af243acf830b81cebbae2eb2a7946b64f890b62`). Distinguishes the current disposable backup/restore, migration and crash-recovery evidence from production qualification, and points to the versioned workload-profile worksheet in GENI-OPS-013 §8.1; all workload and SLO values remain UNSET.

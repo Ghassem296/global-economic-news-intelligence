@@ -4,9 +4,9 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.32
+**Version:** 1.33
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-27
 
 ---
 
@@ -298,7 +298,7 @@ Defines verification layers, dataset governance, metric definitions, AI evaluati
 **File:** 13-deployment-operations-and-observability.md  
 **Document ID:** GENI-OPS-013
 
-Defines environment separation, runtime responsibilities, deployment controls, observability, recovery, capacity, runbooks, and readiness gates.
+Defines environment separation, runtime responsibilities, deployment controls, observability, recovery, capacity, runbooks, and readiness gates. Version 1.11 records exact-main disposable PostgreSQL backup/restore and recovery evidence and adds a versioned workload-profile worksheet; all workload and service-objective values remain unset pending Project Owner decisions.
 
 ## 3.14 Data Protection and Privacy Specification
 
@@ -732,3 +732,6 @@ A documentation baseline should be approved only after these checks have been co
 
 
 **Revision Note (v1.32):** Adds GENI-GATE-019 to the documentation tree and index as a draft Project Owner decision aid. No architectural approval or capability activation is implied.
+
+
+**Revision Note (v1.33):** Refreshes the index date and records GENI-OPS-013 v1.11's current exact-main PostgreSQL PoC evidence boundary and the owner-fillable workload-profile worksheet. No workload target, ADR, production capability or release gate is approved by this index update.

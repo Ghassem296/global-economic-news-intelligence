@@ -2,10 +2,10 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-OPS-013  
-**Version:** 1.10  
+**Version:** 1.11  
 **Status:** Draft — Under Architecture Review  
 **Owner:** Project Owner  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-27
 
 ---
 
@@ -68,11 +68,57 @@ A failed or interrupted restore must not be treated as successful because the da
 
 ### 7.3 Current PostgreSQL PoC evidence boundary
 
-The isolated PostgreSQL PoC exercises a full logical database backup during concurrent activity, isolated database restore, migration-history/application-invariant verification, private file permissions, and an experimental encrypted/authenticated envelope. POC-19 additionally restores user-defined roles and role membership from `pg_dumpall --globals-only --no-role-passwords` into a clean PostgreSQL 18.7 instance, retaining the destination bootstrap administrator and verifying role attributes and membership. POC-20 verifies two distinct identities: a dedicated backup login inheriting `pg_read_all_data` can create a full logical database dump with file mode `0600` but cannot write application rows; a separate restore login owns only the isolated target database, restores the dump there, and is denied writes to the source database. Both identities lack superuser, CREATEDB, and CREATEROLE privileges. The restore verifies synthetic application rows and migration history. POC-21 is covered by four standalone unit tests, independent of PostgreSQL service availability, and exercises a pure retention planner using synthetic fixtures: it requires an explicit policy, preserves the minimum verified-copy count, legal holds, and active immutability windows, excludes unverified artifacts from automatic deletion, and returns oldest-first candidates. The planner also rejects malformed/future-dated metadata, checks exact immutability expiry boundaries, and returns deterministic order for tied timestamps. It does not delete, schedule, or enforce retention; its example values are not production policy. POC-22 injects a failure after partial migration DDL and verifies transactional rollback removes the schema change and leaves no applied-migration record. This is a PoC runner test, not approval of production migration tooling or rollback procedures. POC-23 reruns already-applied migrations and confirms the migration history and original timestamps do not change. The latest verified development-branch PostgreSQL PoC additionally passed 77 test methods across 14 PoC-only migrations on commit `4d70696fa08981bf100d71f15a0a100c8dde5137` (run `46822325423`, artifact `15575044723`). The retained-content lifecycle tranche registers an outbox/ledger row in the same ArticleRevision transaction, schedules expiry and rights-change deletion work, and uses expiring claim leases with database-clock fencing. This is not an object-storage deletion worker: no bytes are deleted by the PoC, and `confirm_deleted` must only follow externally verified deletion. Shared-object reference counting, derived-artifact invalidation, retry/reconciliation against real object storage, production retention policy, and operational monitoring remain unimplemented. The same code was later ported to main, but exact-main CI and PoC results remain unconfirmed. These are correctness experiments on synthetic data only. The ephemeral test passphrase is not a key-management design. The tests do not establish production backup encryption, KMS/HSM custody, production credential provisioning/rotation/revocation, separate restore authorization, off-site storage, immutability, retention enforcement, separate restore-identity authorization, tablespace/configuration recovery, full cluster recovery, role-password/secret recovery, privacy-ledger reconciliation, or an approved RPO/RTO. Those controls remain release gates under GENI-ADR-005 and this document.
+The latest verified exact-main PostgreSQL 18.7 / Python 3.15.3 disposable PoC ran on repository HEAD `effc2d44c9432fab839965b0c28158744c3a600b`; the executable code/test baseline is `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2` (the intervening main commit is documentation-only). PostgreSQL PoC run `52105332337` passed **105 tests in 20.771 seconds** and uploaded artifact `17973779397` (SHA-256 `b9e963abf6a18e57ef7487442af243acf830b81cebbae2eb2a7946b64f890b62`). On the same exact HEAD, Application CI `52105332327` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52105332321` passed 23 validator tests and repository-wide checks.
+
+The current PoC evidence includes:
+- POC-14: migration upgrade from the initial schema preserves existing source, article, and decision rows.
+- POC-15: a logical database dump runs during concurrent application activity; a 50,000-row synthetic payload is restored into an isolated database, and application rows plus migration history are verified. The test exercises a disposable encrypted/authenticated backup envelope, file permissions, wrong-key rejection, and ciphertext-tampering detection.
+- POC-16 and POC-41: a fresh process observes committed state after restart; a hard-killed worker's uncommitted claim/effect rolls back, after which a fresh worker safely retries.
+- POC-19: user-defined roles and memberships are restored into a clean instance of the pinned PostgreSQL image while retaining its bootstrap administrator.
+- POC-20: separate least-privilege backup and restore identities are tested; the backup identity can dump but cannot write application rows, and the restore identity is scoped to the isolated target.
+- POC-22 through POC-24: failed migration DDL and history roll back together, migration reapplication preserves history/timestamps, and concurrent migration runners serialize correctly.
+- POC-52 through POC-55: recovery outcomes, provider-error safety, heartbeat renewal, and stale-worker fencing are exercised.
+
+These results are isolated, synthetic PoC evidence only. They do not qualify production backup encryption or KMS/HSM custody, key rotation/revocation, off-site or immutable storage, production credential provisioning, restore authorization, tablespace/configuration recovery, full-cluster recovery, privacy-ledger reconciliation, real object-store deletion, production recovery scheduling, monitoring, operator procedures, or an approved RPO/RTO. The ephemeral test passphrase is not a production key-management design. Production persistence and operational activation remain gated by GENI-ADR-005/016 and the applicable owner, security, privacy, and operational approvals.
 
 ## 8. Capacity and Cost
 
 Measure source count/poll frequency, throughput, payload size, concurrency, database growth, indexing/embedding workload, LLM tokens/cost, provider quotas, and delivery volume. Start with bounded concurrency, queue limits, per-source/provider limits, request-size limits, deadlines, and budgets. Scale out only when evidence shows the simpler deployment cannot meet an approved objective.
+
+### 8.1 Versioned workload profile worksheet
+
+**Profile ID:** GENI-WORKLOAD-001  
+**Profile version:** 0.1  
+**Status:** Draft worksheet — no workload or capacity targets approved  
+**Owner:** Project Owner  
+**Prepared:** 2026-12-27  
+**Scope:** Future production workload definition; not a deployment authorization
+
+The fields below are deliberately unset. CI test counts, test durations, synthetic row counts, and disposable-PoC throughput are not substitutes for owner-approved workload assumptions. Do not infer values or convert the PoC into capacity claims.
+
+| Dimension | Required definition / unit | Current value | Decision status |
+|---|---|---|---|
+| Enabled service scope | Capabilities included in the first production workload | UNSET | Owner decision required |
+| Active sources | Count, source classes, and jurisdiction/region | UNSET | Owner decision required; collection disabled |
+| Collection schedule | Poll frequency, burst and backfill policy | UNSET | Owner decision required; collection disabled |
+| Article intake | Average and peak articles per day; burst window | UNSET | Owner decision required |
+| Payload size | Average, p95 and maximum metadata/content bytes | UNSET | Owner decision required |
+| Event/evidence volume | New and updated records per day | UNSET | Owner decision required |
+| Analysis/report volume | Runs and immutable report versions per day | UNSET | Owner decision required; production analysis/reporting disabled |
+| Read/write profile | Operation mix, average rate and peak rate | UNSET | Owner decision required |
+| Concurrency | Simultaneous API clients, transactions and workers | UNSET | Owner decision required |
+| Data growth | Initial database size and expected daily/monthly growth | UNSET | Owner decision required |
+| Retention | Per-category retention, legal holds and deletion lag | UNSET | Rights/privacy policy and owner decision required |
+| Availability | Service objective, measurement window and exclusions | UNSET | Owner decision required |
+| Recovery point | RPO and the data-loss measurement boundary | UNSET | Owner decision required |
+| Recovery time | RTO, service restoration boundary and verification steps | UNSET | Owner decision required |
+| Backup policy | Frequency, copy count, retention, off-site and immutability requirements | UNSET | Owner decision required |
+| Restore exercise | Frequency, target environment and integrity criteria | UNSET | Owner decision required |
+| Data location | Hosting region, residency and transfer boundaries | UNSET | Owner/security/privacy review required |
+| Cost envelope | Infrastructure, storage, backup and provider budget limits | UNSET | Owner decision required |
+| Evidence window | Representative observation period, dataset and provenance | UNSET | Owner decision required |
+
+Before a capacity experiment can be interpreted, the owner-approved profile must define the workload, the benchmark must record exact commit/image/dependency/configuration and test-data shape, and results must report distributions (including tail latency), errors, resource use and limitations. Any proposed acceptance threshold must be recorded with rationale and approval before the corresponding qualification run. Until then, measurements are exploratory only and all capacity, availability, RPO and RTO claims remain unset.
 
 ## 9. Runbooks and Incident Management
 
@@ -138,3 +184,5 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 **Revision Note (v1.10):** Records the 77-method/14-migration development-branch PoC evidence for the retained-content lifecycle ledger, expiry and rights-change queueing, and database-clock lease fencing. Explicitly distinguishes the database outbox from actual object-storage deletion and records missing shared-object reference counting, derived-artifact invalidation, and production worker/reconciliation controls. Exact-main CI/PoC verification and production qualification remain open.
 
 **End of Document**
+
+**Revision Note (v1.11):** Refreshes exact-main PostgreSQL PoC evidence to commit `effc2d44c9432fab839965b0c28158744c3a600b` (executable baseline `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`): 105 PostgreSQL tests passed in 20.771 seconds (run `52105332337`, artifact `17973779397`, SHA-256 `b9e963abf6a18e57ef7487442af243acf830b81cebbae2eb2a7946b64f890b62`); Application CI `52105332327` passed 415 tests and Documentation Validation `52105332321` passed 23 validator tests and repository-wide checks. Documents the current migration, backup/restore, least-privilege, cluster-global restore, crash-recovery and lease-fencing PoC evidence without implying production qualification. Adds the versioned workload-profile worksheet with all operational targets explicitly UNSET pending owner decisions.
