@@ -1163,6 +1163,7 @@ Such measurements must be established through representative datasets and evalua
 | 1.5 | 2026-11-18 | Proposed | Removed lifecycle states from the assessment outcome enum, clarified canonical uncertainty semantics, and aligned all authority references with the Project Owner role. | AI Architecture Assistant |
 | 1.6 | 2026-11-18 | Proposed | Replaced remaining legacy MIXED/INCONCLUSIVE outcome wording with canonical DISPUTED/UNRESOLVED semantics. | AI Architecture Assistant |
 | 1.7 | 2026-11-18 | Proposed | Separated publisher/source relationships from article-origin provenance and clarified ORIGINAL_REPORTING as an evidence/source role. | AI Architecture Assistant |
+| 1.8 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 ---
 
