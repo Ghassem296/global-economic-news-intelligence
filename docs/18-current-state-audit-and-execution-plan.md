@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.50  
+**Version:** 2.51  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `270035b29ce5fffffa9ab5001462bcaa8d1c5d19`
-**Audited executable code/test commit:** `6e5796f3177ca15e0cc69b348baa90c1892bec9b` (verified by exact-HEAD CI)  
+**Inspected exact-main repository commit:** `72483fc2bd372981878d7049ab641c4e157003ad`
+**Audited executable code/test commit:** `72483fc2bd372981878d7049ab641c4e157003ad` (fresh CI validation pending)  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -314,3 +314,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.50):** Removes the duplicate SourceArticleIdentity definition discovered during the post-implementation architecture review and strengthens ArticleRepository tests for normalization-version scoping and canonical-URL independence. Fresh CI validation is pending on this correction commit.
+
+
+**Revision Note (v2.51):** Records the correction that removes the duplicate SourceArticleIdentity type and makes repository contract tests assert normalization-version scoping and canonical-URL independence. Exact-HEAD validation of this correction is pending; prior green evidence remains pinned to its recorded snapshot.
