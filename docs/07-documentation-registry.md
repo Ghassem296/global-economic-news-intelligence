@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.78
+**Version:** 16.79
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -168,8 +168,8 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-EVAL-012 | Testing and Evaluation Strategy | `docs/12-testing-and-evaluation-strategy.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.15 | Draft — Under Architecture Review | Published on main | Project Owner | 2026-12-27 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
-| GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.46 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 6.07 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-27 | No architectural approval implied |
+| GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.47 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 6.08 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-27 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.10 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published on main | Project Owner | 2026-12-13 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -179,8 +179,8 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.78 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
-| GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.40 | Draft — Under Documentation Review | Published on main | Project Owner | 2026-12-27 | Pending documentation review |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.79 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
+| GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.41 | Draft — Under Documentation Review | Published on main | Project Owner | 2026-12-27 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.56 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.57 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
 | GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.2 | Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only | Published on main | Project Owner | 2026-12-13 | Project Owner instruction recorded in §8; production gates remain open |
@@ -1258,3 +1258,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.78):** Synchronizes controlled versions for GENI-GOV-005 v1.10 and GENI-READY-016 v6.07, and refreshes the registry self-version. The inventory records all twenty ADRs as Accepted while retaining separate production and capability gates.
+
+
+**Revision Note (v16.79):** Synchronizes GENI-IMPL-015 v4.47, GENI-READY-016 v6.08, and documentation index v1.41, and refreshes the registry self-version. All twenty ADRs remain Accepted; production and operational qualification gates remain separate.

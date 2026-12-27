@@ -2,10 +2,10 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.46  
+**Version:** 4.47  
 **Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
 **Owner:** Project Owner  
-**Last Updated:** 2026-12-13
+**Last Updated:** 2026-12-27
 
 ---
 
@@ -445,7 +445,7 @@ Before implementation of these contracts:
 ### Gate B — Technology proof and implementation selection
 
 Before persistence adapters are selected:
-- GENI-ADR-005 must be formally Accepted only after PostgreSQL qualification under GENI-ADR-005-POC-001 has an approved workload profile, predeclared thresholds, all mandatory correctness/failure gates, reproducible raw evidence, and a reviewed qualification recommendation. PostgreSQL is already the owner-selected target; the protocol itself is not evidence of a passing PoC.
+- GENI-ADR-005 is Accepted as the PostgreSQL target decision. Production persistence adapter selection and activation remain blocked until PostgreSQL qualification under GENI-ADR-005-POC-001 has an approved workload profile, predeclared thresholds, all mandatory correctness/failure gates, reproducible raw evidence, and a reviewed qualification recommendation. The protocol itself is not evidence of a passing PoC.
 - Exact PostgreSQL version, driver, query/ORM layer, migration tool, async strategy, transaction isolation/locking, connection lifecycle, deployment topology, and backup/restore procedure are recorded in the Accepted ADR and synchronized implementation baseline.
 - GENI-ADR-016 is accepted before durable lease, fencing, idempotency and recovery behavior is treated as approved implementation policy.
 
@@ -1167,7 +1167,7 @@ The following remain open and must be resolved before production report generati
 
 ### 10.16 Article duplicate candidate and decision contracts (tranche v1.8)
 
-This tranche closes the missing first-slice repository and logical DTO boundary for article deduplication, using GENI-ADR-002, Document 02 §§4.4/4.4.1, Document 03 §§5.8–5.9 and §16, and Document 08 §5.2. It does not approve a matching algorithm, score scale, threshold, physical schema, or human-review workflow. GENI-ADR-002 remains Proposed and its approval gate applies before production duplicate decisions are enabled.
+This tranche closes the missing first-slice repository and logical DTO boundary for article deduplication, using GENI-ADR-002, Document 02 §§4.4/4.4.1, Document 03 §§5.8–5.9 and §16, and Document 08 §5.2. It does not approve a matching algorithm, score scale, threshold, physical schema, or human-review workflow. GENI-ADR-002 is Accepted; production duplicate decisions remain gated by representative evaluation, authorization, persistence, and operational qualification.
 
 #### 10.16.1 AppendDuplicateCandidate
 
@@ -1458,7 +1458,7 @@ At minimum, integration and failure-injection tests must prove:
 - Backup restore re-applies tombstones before data is exposed or reprocessed.
 - Every state transition and operator override has immutable actor, reason, policy/version, correlation, attempt, and verification provenance without storing restricted payloads.
 
-Provider selection, source-specific retention/deletion rules, legal holds, exact retry/escalation thresholds, object identity format, production schema, worker deployment, credentials/key custody, external processor capabilities, and formal acceptance of GENI-ADR-013/016 remain open. Until those gates and the tests above pass, the existing PostgreSQL lifecycle remains an isolated PoC outbox and no production deletion guarantee may be claimed.
+Provider selection, source-specific retention/deletion rules, legal holds, exact retry/escalation thresholds, object identity format, production schema, worker deployment, credentials/key custody, external processor capabilities, and production qualification and source-specific authorization under the accepted GENI-ADR-013/016 decisions remain open. Until those gates and the tests above pass, the existing PostgreSQL lifecycle remains an isolated PoC outbox and no production deletion guarantee may be claimed.
 
 
 ## 11. Related documents
@@ -1478,9 +1478,9 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 ---
 
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.46  
-**Status:** Proposed — Pending Project Owner Approval  
-**Last Updated:** 2026-11-28
+**Version:** 4.47  
+**Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
+**Last Updated:** 2026-12-27
 
 **Revision Note (v2.8):** Tightened provider-backed analysis provenance by requiring each provider request to create an LLMUsageRecord linked to the exact Analysis/ProcessingRun and to preserve privacy, purpose, data-category, region, transfer and content-rights decision references. Added the explicit privacy-processing authorization permission to the PersistAnalysis crosswalk. No provider egress is authorized by this contract.
 
@@ -1630,3 +1630,6 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 
 
 **Revision Note (v4.46):** Strengthens ArticleRepository contract tests to require the identity tuple `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is only a mutable secondary lookup hint. Removes a duplicate SourceArticleIdentity definition so the ArticleRevision and repository ports share one canonical domain type.
+
+
+**Revision Note (v4.47):** Aligns first-slice contracts with the Project Owner's accepted status for all twenty ADRs. Replaces the obsolete ADR-005 pre-acceptance blocker with its still-open PostgreSQL qualification gate, updates ADR-002 implementation gating, and synchronizes footer metadata. No production adapter, source-rights authorization, privacy authorization, provider egress, or publication/delivery capability is enabled by this document update.

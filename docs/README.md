@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.40
+**Version:** 1.41
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -726,7 +726,7 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.40  
+**Version:** 1.41  
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -756,3 +756,6 @@ A documentation baseline should be approved only after these checks have been co
 
 
 **Revision Note (v1.40):** Updates the documentation index after the Project Owner's 2026-12-27 approval of all twenty ADRs. The ADR registry and individual decision records are authoritative for approval status; this index does not imply implementation completion or production authorization.
+
+
+**Revision Note (v1.41):** Synchronizes the first-slice implementation contract inventory to GENI-IMPL-015 v4.47 and records that all twenty ADRs have been accepted by the Project Owner. Production qualification and capability activation remain independently gated.
