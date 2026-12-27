@@ -316,6 +316,7 @@ External legal review, provider measurements, market-data coverage measurements,
 | 1.1 | 2026-11-18 | Proposed | Clarified editorial inclusion versus Event Importance and Economic Impact to align with GENI-ADR-019. | AI Architecture Assistant |
 | 1.2 | 2026-11-18 | Proposed | Standardized decision authority terminology to Project Owner, consistent with GENI-GOV-005. | AI Architecture Assistant |
 | 1.3 | 2026-11-18 | Proposed | Aligned decision and review authority terminology with the Project Owner role defined in GENI-GOV-005. | AI Architecture Assistant |
+| 1.4 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 **End of ADR**
 
