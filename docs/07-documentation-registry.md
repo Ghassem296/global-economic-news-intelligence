@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.70
+**Version:** 16.71
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -166,7 +166,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-SRC-010 | Source Credibility and Independence Specification | `docs/10-source-credibility-and-independence.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-TAX-011 | Economic Taxonomy Specification | `docs/11-economic-taxonomy-specification.md` | 1.0 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-EVAL-012 | Testing and Evaluation Strategy | `docs/12-testing-and-evaluation-strategy.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
-| GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.11 | Draft — Under Architecture Review | Published on main | Project Owner | 2026-12-27 | No approval recorded |
+| GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.12 | Draft — Under Architecture Review | Published on main | Project Owner | 2026-12-27 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.46 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
 | GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 6.02 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-27 | No architectural approval implied |
@@ -1234,3 +1234,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.70):** Synchronizes GENI-AUDIT-018 v2.53 and GENI-READY-016 v6.02, refreshes the inspected baseline to `e27f5a068967dda4d19750513d452c5042f79342`, and records successful exact-HEAD verification: Application CI 417 tests, Documentation Validation 23 validator tests, and PostgreSQL PoC 105 tests (artifact `17975728312`). No ADR acceptance or production capability is implied.
+
+
+**Revision Note (v16.71):** Registers GENI-OPS-013 v1.12 and the manually dispatched PostgreSQL synthetic benchmark workflow. The benchmark is exploratory and non-gating; no workload or SLO values are inferred.

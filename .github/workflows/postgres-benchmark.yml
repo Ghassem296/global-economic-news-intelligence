@@ -1,0 +1,78 @@
+name: PostgreSQL synthetic benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: Synthetic rows to insert
+        required: true
+        type: number
+      batch_size:
+        description: Rows per committed write batch
+        required: true
+        type: number
+      concurrency:
+        description: Independent concurrent writer connections
+        required: true
+        type: number
+      lookup_samples:
+        description: Indexed source-identity lookups after insert
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-benchmark-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: PostgreSQL 18.7 synthetic non-gating benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.7@sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3
+        env:
+          POSTGRES_DB: geni_poc
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: poc_only_ephemeral
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d geni_poc"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      GENI_POC_DATABASE_URL: postgresql://postgres:poc_only_ephemeral@localhost:5432/geni_poc
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.15"
+      - name: Install isolated PoC dependency
+        run: python -m pip install --disable-pip-version-check --requirement tools/postgres_poc/requirements.txt
+      - name: Capture PostgreSQL image digest
+        run: |
+          image_id="$(docker image inspect postgres:18.7@sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3 --format '{{.Id}}')"
+          echo "GENI_POC_POSTGRES_IMAGE_DIGEST=$(docker image inspect "$image_id" --format '{{index .RepoDigests 0}}')" >> "$GITHUB_ENV"
+      - name: Run exploratory synthetic benchmark
+        run: |
+          python tools/postgres_poc/benchmark_persistence.py \
+            --rows "\${{ inputs.rows }}" \
+            --batch-size "\${{ inputs.batch_size }}" \
+            --concurrency "\${{ inputs.concurrency }}" \
+            --lookup-samples "\${{ inputs.lookup_samples }}"
+      - name: Upload benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postgres-benchmark-\${{ github.sha }}
+          path: tools/postgres_poc/results/benchmark-results.json
+          if-no-files-found: warn
+          retention-days: 30

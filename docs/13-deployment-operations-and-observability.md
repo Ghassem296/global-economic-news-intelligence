@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-OPS-013  
-**Version:** 1.11  
+**Version:** 1.12  
 **Status:** Draft — Under Architecture Review  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27
@@ -120,6 +120,14 @@ The fields below are deliberately unset. CI test counts, test durations, synthet
 
 Before a capacity experiment can be interpreted, the owner-approved profile must define the workload, the benchmark must record exact commit/image/dependency/configuration and test-data shape, and results must report distributions (including tail latency), errors, resource use and limitations. Any proposed acceptance threshold must be recorded with rationale and approval before the corresponding qualification run. Until then, measurements are exploratory only and all capacity, availability, RPO and RTO claims remain unset.
 
+### 8.2 Exploratory synthetic PostgreSQL benchmark
+
+The repository provides a separate, manually dispatched workflow named PostgreSQL synthetic benchmark. It runs only against a fresh disposable PostgreSQL 18.7 service database and creates a uniquely named temporary schema. The operator must explicitly supply the synthetic row count, write batch size, writer concurrency, and indexed lookup sample count; there are no production-derived defaults or pass/fail performance thresholds.
+
+The run reports the commit, Python/psycopg/PostgreSQL versions, pinned image digest, dataset parameters, committed write-batch p50/p95/p99/mean latency, aggregate write throughput, indexed source-identity lookup p50/p95/p99/mean latency, database-wide size before/after, and schema/table/index size. It also records errors and schema-cleanup outcome in a machine-readable JSON artifact. The temporary schema is dropped after measurements. Database-wide growth is contextual only because it can include objects outside the benchmark schema.
+
+This benchmark is exploratory and non-gating. It is not a production workload profile, capacity forecast, latency SLO, database-selection decision, or qualification result. A run must record its exact parameters and environment; comparisons are meaningful only when those conditions are sufficiently comparable. Project Owner workload, retention, availability, RPO/RTO, and cost decisions remain UNSET until explicitly supplied and approved.
+
 ## 9. Runbooks and Incident Management
 
 Maintain runbooks for provider/source failure and credential rotation; queue backlog/stuck workflow; backup/restore/migration/integrity; LLM outage/budget exhaustion; publication timeout/duplicate risk/reconciliation; rights revocation/deletion; security incident; and release rollback.
@@ -186,3 +194,6 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 **End of Document**
 
 **Revision Note (v1.11):** Refreshes exact-main PostgreSQL PoC evidence to commit `effc2d44c9432fab839965b0c28158744c3a600b` (executable baseline `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`): 105 PostgreSQL tests passed in 20.771 seconds (run `52105332337`, artifact `17973779397`, SHA-256 `b9e963abf6a18e57ef7487442af243acf830b81cebbae2eb2a7946b64f890b62`); Application CI `52105332327` passed 415 tests and Documentation Validation `52105332321` passed 23 validator tests and repository-wide checks. Documents the current migration, backup/restore, least-privilege, cluster-global restore, crash-recovery and lease-fencing PoC evidence without implying production qualification. Adds the versioned workload-profile worksheet with all operational targets explicitly UNSET pending owner decisions.
+
+
+**Revision Note (v1.12):** Adds a manually dispatched, non-gating synthetic PostgreSQL benchmark with explicit workload parameters, latency/throughput and storage-growth measurements, machine-readable evidence, and temporary-schema cleanup. No production workload or performance threshold is assumed.
