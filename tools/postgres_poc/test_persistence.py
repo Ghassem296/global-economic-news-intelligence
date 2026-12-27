@@ -3365,5 +3365,137 @@ asyncio.run(main())
         )
         self.assertEqual(await lease.fetchone(), winners[0][:2])
 
+
+    async def _prepare_recovery_candidate(self) -> uuid.UUID:
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            "INSERT INTO external_operations (operation_id, operation_kind, status) "
+            "VALUES (%s, 'PUBLICATION', 'PENDING')",
+            (operation_id,),
+        )
+        first = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'executor-a', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await first.fetchone())[:2], ("executor-a", 1))
+        await self.connection.execute(
+            "UPDATE external_operation_leases SET expires_at = "
+            "clock_timestamp() - interval '1 second' WHERE operation_id = %s",
+            (operation_id,),
+        )
+        takeover = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'takeover-b', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await takeover.fetchone())[:2], ("takeover-b", 2))
+        await self.connection.execute(
+            "UPDATE external_operation_leases SET expires_at = "
+            "clock_timestamp() - interval '1 second' WHERE operation_id = %s",
+            (operation_id,),
+        )
+        await self.connection.commit()
+        return operation_id
+
+    async def test_poc_52_recovery_worker_reconciles_applied_and_not_applied(self) -> None:
+        from external_operation_recovery_worker import (
+            ExternalOperationRecoveryWorker,
+            RecoveryResult,
+            ReconciliationOutcome,
+        )
+
+        class FixedReconciler:
+            def __init__(self, outcome: ReconciliationOutcome) -> None:
+                self.outcome = outcome
+                self.calls = 0
+
+            async def reconcile(self, operation_id: uuid.UUID) -> ReconciliationOutcome:
+                self.calls += 1
+                return self.outcome
+
+        applied_id = await self._prepare_recovery_candidate()
+        applied_provider = FixedReconciler(ReconciliationOutcome.CONFIRMED_APPLIED)
+        applied_worker = ExternalOperationRecoveryWorker(
+            self.connection, applied_provider, owner_id="recovery-applied"
+        )
+        self.assertEqual(await applied_worker.run_once(), RecoveryResult.RECONCILED_APPLIED)
+        self.assertEqual(applied_provider.calls, 1)
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (applied_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "SUCCEEDED")
+
+        not_applied_id = await self._prepare_recovery_candidate()
+        not_applied_provider = FixedReconciler(ReconciliationOutcome.CONFIRMED_NOT_APPLIED)
+        not_applied_worker = ExternalOperationRecoveryWorker(
+            self.connection, not_applied_provider, owner_id="recovery-not-applied"
+        )
+        self.assertEqual(
+            await not_applied_worker.run_once(),
+            RecoveryResult.RECONCILED_NOT_APPLIED,
+        )
+        self.assertEqual(not_applied_provider.calls, 1)
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (not_applied_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "PENDING")
+        lease = await self.connection.execute(
+            "SELECT expires_at <= clock_timestamp() FROM external_operation_leases "
+            "WHERE operation_id = %s",
+            (not_applied_id,),
+        )
+        self.assertTrue((await lease.fetchone())[0])
+        await self.connection.commit()
+
+    async def test_poc_53_recovery_worker_keeps_unknown_and_provider_errors_safe(self) -> None:
+        from external_operation_recovery_worker import (
+            ExternalOperationRecoveryWorker,
+            RecoveryResult,
+            ReconciliationOutcome,
+        )
+
+        class FixedReconciler:
+            def __init__(self, outcome: ReconciliationOutcome | None = None) -> None:
+                self.outcome = outcome
+
+            async def reconcile(self, operation_id: uuid.UUID) -> ReconciliationOutcome:
+                if self.outcome is None:
+                    raise RuntimeError("provider lookup unavailable")
+                return self.outcome
+
+        unknown_id = await self._prepare_recovery_candidate()
+        unknown_worker = ExternalOperationRecoveryWorker(
+            self.connection,
+            FixedReconciler(ReconciliationOutcome.INDETERMINATE),
+            owner_id="recovery-unknown",
+        )
+        self.assertEqual(await unknown_worker.run_once(), RecoveryResult.INDETERMINATE)
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (unknown_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "RECONCILIATION_REQUIRED")
+        await self.connection.commit()
+
+        error_id = await self._prepare_recovery_candidate()
+        error_worker = ExternalOperationRecoveryWorker(
+            self.connection, FixedReconciler(), owner_id="recovery-error"
+        )
+        with self.assertRaisesRegex(RuntimeError, "provider lookup unavailable"):
+            await error_worker.run_once()
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (error_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "RECONCILIATION_REQUIRED")
+        attempts = await self.connection.execute(
+            "SELECT count(*) FROM external_attempts WHERE operation_id = %s",
+            (error_id,),
+        )
+        self.assertEqual((await attempts.fetchone())[0], 0)
+        await self.connection.commit()
+
+
 if __name__ == "__main__":
     unittest.main()
