@@ -332,8 +332,8 @@ def validate_persistence_poc_alignment() -> None:
         if "GENI-ADR-005-POC-001" not in document and name != "ADR registry":
             fail(f"{name} does not reference the persistence PoC protocol")
 
-    if "formally Accepted" not in contracts or "formally Accepted" not in readiness:
-        fail("Persistence implementation gates must require formal ADR-005 acceptance")
+    if "PostgreSQL qualification" not in contracts or "production qualification" not in readiness:
+        fail("Persistence implementation gates must preserve production qualification after architectural ADR acceptance")
     if "PostgreSQL is the Project Owner-selected target relational engine" not in protocol:
         fail("The PoC protocol must preserve the owner-selected PostgreSQL target")
     if "SQLite comparison runs are out of scope" not in protocol:
