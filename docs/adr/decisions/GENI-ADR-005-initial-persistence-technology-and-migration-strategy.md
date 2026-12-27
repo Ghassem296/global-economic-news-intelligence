@@ -4,7 +4,7 @@
 **ADR ID:** GENI-ADR-005  
 **Title:** Initial Persistence Technology and Migration Strategy  
 **Status:** Accepted
-**Version:** 4.7
+**Version:** 4.8
 **Date:** 2026-11-18
 **Last Updated:** 2026-12-27
 **Decision Owner:** Project Owner  
@@ -240,7 +240,7 @@ The latest verified exact-main executable baseline is `f8ed6d63ef0d1dfeb1ac9f657
 
 This exact-main result supersedes the older development-branch-only evidence previously cited in this section. All adapters/migrations remain isolated PoC experiments, not production schema or production infrastructure. The evidence does not establish an approved representative workload profile or numeric thresholds, production key custody/rotation, production retention enforcement, shared-object reference counting, derived-artifact invalidation, off-site/immutable protection, restore authorization, full cluster/tablespace/configuration/secret recovery, formal security review, or production toolchain approval. The ADR is Accepted; production qualification remains open.
 
-The PoC must test the persistence semantics required by GENI-ADR-016, including atomic idempotency state, lease ownership, fencing, unknown-outcome recovery, and stale-worker rejection. GENI-ADR-016 is separately Accepted; production qualification remains a separate gate: the PoC may validate candidate-engine behavior against the proposed contract, but it does not accept ADR-016 or authorize production durable execution.
+The PoC tests the persistence semantics required by GENI-ADR-016, including atomic idempotency state, lease ownership, fencing, unknown-outcome recovery, and stale-worker rejection. GENI-ADR-016 is Accepted; the PoC provides implementation evidence against its requirements but does not authorize production durable execution or establish production qualification.
 
 The evidence package must include raw results and failed runs, exact versions/configuration, workload profile, commit SHA, migration and backup/restore logs, and a reproducible qualification analysis. A narrative statement that a test passed without reproducible artifacts is insufficient.
 
@@ -375,6 +375,7 @@ External legal review, provider measurements, market-data coverage measurements,
 | 4.5 | 2026-12-27 | Proposed | Synchronizes the internal evidence reference to PoC protocol v1.42 and the latest exact-main 88-test / 18-migration PostgreSQL run `52094170988` (artifact `17969039258`), replacing stale development-branch-only evidence. All production qualification and formal acceptance gates remain open. | AI Architecture Assistant |
 | 4.6 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 | 4.7 | 2026-12-27 | Accepted | Removes stale proposal/pre-acceptance wording from the current ADR body and distinguishes accepted PostgreSQL target direction from independent production qualification and activation gates. | AI Architecture Assistant |
+| 4.8 | 2026-12-27 | Accepted | Aligns the GENI-ADR-016 cross-reference with its Accepted status and clarifies that PoC evidence does not authorize production durable execution. | AI Architecture Assistant |
 
 
 ### Approval Record
