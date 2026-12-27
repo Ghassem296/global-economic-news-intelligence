@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.43
+**Version:** 1.44
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -726,7 +726,7 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.43  
+**Version:** 1.44  
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -765,3 +765,6 @@ A documentation baseline should be approved only after these checks have been co
 
 
 **Revision Note (v1.43):** Synchronizes the registry self-reference to GENI-GOV-007 v16.81 and preserves GENI-AUDIT-018 v2.58 as the current verified audit snapshot. Footer metadata is aligned with the document header.
+
+
+**Revision Note (v1.44):** Synchronizes the controlled index version after the registry update to GENI-GOV-007 v16.82. The exact-main audit and verified workflow evidence remain recorded in GENI-AUDIT-018 v2.58.
