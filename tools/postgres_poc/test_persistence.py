@@ -666,6 +666,114 @@ class PostgreSQLPersistencePoCTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual((await count.fetchone())[0], 1)
 
+    async def test_poc_41_process_kill_rolls_back_uncommitted_claim_and_effect(self) -> None:
+        """A hard worker-process exit must release its transaction for safe retry."""
+        await self.connection.commit()
+        key = f"process-crash-{uuid.uuid4()}"
+        child_environment = os.environ.copy()
+        child_environment["GENI_POC_SCHEMA"] = self.schema
+        child_environment["GENI_POC_IDEMPOTENCY_KEY"] = key
+        child_script = """
+import asyncio
+import os
+import sys
+import psycopg
+
+async def main():
+    connection = await psycopg.AsyncConnection.connect(
+        os.environ["GENI_POC_DATABASE_URL"]
+    )
+    schema = os.environ["GENI_POC_SCHEMA"]
+    await connection.execute(f'SET search_path TO "{schema}"')
+    key = os.environ["GENI_POC_IDEMPOTENCY_KEY"]
+    await connection.execute(
+        """
+        INSERT INTO idempotency_records
+            (operation_scope, idempotency_key, request_fingerprint, state, completed_at)
+        VALUES ('article.persist', %s, 'same-request', 'CLAIMED', NULL)
+        """,
+        (key,),
+    )
+    await connection.execute(
+        "UPDATE counters SET value = value + 1 WHERE counter_name = 'writes'"
+    )
+    sys.stdout.write("READY\\n")
+    sys.stdout.flush()
+    await asyncio.Event().wait()
+
+asyncio.run(main())
+"""
+        worker = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            child_script,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env=child_environment,
+        )
+        try:
+            self.assertIsNotNone(worker.stdout)
+            ready = await asyncio.wait_for(worker.stdout.readline(), timeout=15)
+            self.assertEqual(ready, b"READY\\n")
+            # This is an OS-level process termination, not a Python exception or
+            # graceful connection close; PostgreSQL must roll back its open tx.
+            worker.kill()
+            await asyncio.wait_for(worker.wait(), timeout=15)
+        finally:
+            if worker.returncode is None:
+                worker.kill()
+                await worker.wait()
+            if worker.stderr is not None:
+                await worker.stderr.read()
+
+        persisted_claim = await self.connection.execute(
+            """
+            SELECT 1 FROM idempotency_records
+            WHERE operation_scope = 'article.persist' AND idempotency_key = %s
+            """,
+            (key,),
+        )
+        self.assertIsNone(await persisted_claim.fetchone())
+        counter = await self.connection.execute(
+            "SELECT value FROM counters WHERE counter_name = 'writes'"
+        )
+        self.assertEqual((await counter.fetchone())[0], 0)
+
+        result_id = uuid.uuid4()
+        async with self.connection.transaction():
+            retry_state, retry_result = await claim_idempotency(
+                self.connection,
+                operation_scope="article.persist",
+                idempotency_key=key,
+                request_fingerprint="same-request",
+            )
+            self.assertEqual(retry_state, "claimed")
+            self.assertIsNone(retry_result)
+            await self.connection.execute(
+                "UPDATE counters SET value = value + 1 WHERE counter_name = 'writes'"
+            )
+            await complete_idempotency(
+                self.connection,
+                operation_scope="article.persist",
+                idempotency_key=key,
+                request_fingerprint="same-request",
+                result_id=result_id,
+            )
+
+        replay_state, replayed_id = await claim_idempotency(
+            self.connection,
+            operation_scope="article.persist",
+            idempotency_key=key,
+            request_fingerprint="same-request",
+        )
+        self.assertEqual(replay_state, "replay")
+        self.assertEqual(replayed_id, result_id)
+        counter = await self.connection.execute(
+            "SELECT value FROM counters WHERE counter_name = 'writes'"
+        )
+        self.assertEqual((await counter.fetchone())[0], 1)
+        await self.connection.commit()
+
     async def test_poc_33_expired_lease_takeover_increments_fence_and_rejects_stale_worker(
         self,
     ) -> None:
