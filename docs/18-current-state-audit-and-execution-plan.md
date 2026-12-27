@@ -25,7 +25,7 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-The current exact-code-snapshot verification is the three successful push-triggered runs below. The executable code/test baseline is `ce3941cbee2ac8b8edd46acb11357afb367538ca`; the inspected repository snapshot `306a45d26a26ddf9fd993ac21a4a00c70280d1aa` adds documentation corrections only. The PostgreSQL PoC remains an independent disposable test environment.
+The current exact-code-snapshot verification is the three successful push-triggered runs below. The executable code/test baseline is `ce3941cbee2ac8b8edd46acb11357afb367538ca`; the inspected repository snapshot `7337b9e95dd70bd391c713f3afc43528b48548da` adds documentation corrections only. The PostgreSQL PoC remains an independent disposable test environment.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
