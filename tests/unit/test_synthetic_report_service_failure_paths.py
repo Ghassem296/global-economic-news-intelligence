@@ -53,12 +53,18 @@ class RecordingUnitOfWork:
 class UnitOfWorkFactory:
     def __init__(self, uow: RecordingUnitOfWork) -> None:
         self.uow = uow
+        self.begin_calls = 0
 
     def begin(self) -> RecordingUnitOfWork:
+        self.begin_calls += 1
         return self.uow
 
 
 class Authorization:
+    def __init__(self, *, deny_on_call: int | None = None) -> None:
+        self.deny_on_call = deny_on_call
+        self.calls = 0
+
     def is_authorized(
         self,
         metadata: CommandMetadata,
@@ -67,12 +73,14 @@ class Authorization:
         resource_reference: str,
         uow: object | None,
     ) -> bool:
-        return True
+        self.calls += 1
+        return self.calls != self.deny_on_call
 
 
 class Idempotency:
     def __init__(self, *, fail_complete: bool = False) -> None:
         self.fail_complete = fail_complete
+        self.claim_calls = 0
         self.complete_calls = 0
 
     def claim(
@@ -83,6 +91,7 @@ class Idempotency:
         request_fingerprint: str,
         uow: object,
     ) -> None:
+        self.claim_calls += 1
         return None
 
     def complete(
@@ -127,13 +136,14 @@ def make_service(
     uow: RecordingUnitOfWork,
     idempotency: Idempotency,
     fail_on_append: int | None = None,
+    authorization: Authorization | None = None,
 ) -> tuple[SyntheticReportAppendService, RecordingRepository]:
     repository = RecordingRepository(fail_on_call=fail_on_append)
     service = SyntheticReportAppendService(
         evidence=repository,  # type: ignore[arg-type]
         analyses=repository,  # type: ignore[arg-type]
         reports=repository,  # type: ignore[arg-type]
-        authorization=Authorization(),
+        authorization=authorization or Authorization(),
         idempotency=idempotency,
         unit_of_work_factory=UnitOfWorkFactory(uow),  # type: ignore[arg-type]
     )
@@ -204,5 +214,48 @@ def test_synthetic_report_service_rolls_back_when_idempotency_completion_fails()
 
     assert len(repository.calls) == 3
     assert idempotency.complete_calls == 1
+    assert uow.commit_calls == 0
+    assert uow.rollback_calls == 1
+
+
+
+def test_synthetic_report_service_rejects_preflight_authorization_before_opening_uow() -> None:
+    uow = RecordingUnitOfWork()
+    idempotency = Idempotency()
+    authorization = Authorization(deny_on_call=1)
+    service, repository = make_service(
+        uow=uow, idempotency=idempotency, authorization=authorization
+    )
+
+    from global_economic_news_intelligence.exceptions import GeniError
+
+    with pytest.raises(GeniError, match="not authorized"):
+        execute(service)
+
+    assert authorization.calls == 1
+    assert len(repository.calls) == 0
+    assert idempotency.claim_calls == 0
+    assert idempotency.complete_calls == 0
+    assert uow.commit_calls == 0
+    assert uow.rollback_calls == 0
+
+
+def test_synthetic_report_service_rolls_back_when_transactional_authorization_fails() -> None:
+    uow = RecordingUnitOfWork()
+    idempotency = Idempotency()
+    authorization = Authorization(deny_on_call=2)
+    service, repository = make_service(
+        uow=uow, idempotency=idempotency, authorization=authorization
+    )
+
+    from global_economic_news_intelligence.exceptions import GeniError
+
+    with pytest.raises(GeniError, match="not authorized"):
+        execute(service)
+
+    assert authorization.calls == 2
+    assert len(repository.calls) == 0
+    assert idempotency.claim_calls == 0
+    assert idempotency.complete_calls == 0
     assert uow.commit_calls == 0
     assert uow.rollback_calls == 1
