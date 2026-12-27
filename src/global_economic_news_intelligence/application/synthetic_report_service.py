@@ -6,6 +6,7 @@ derive assessments, call an LLM, publish reports, or deliver content.
 from __future__ import annotations
 
 import hashlib
+import json
 from contextlib import suppress
 from dataclasses import dataclass
 from typing import Protocol
@@ -112,7 +113,7 @@ class SyntheticReportAppendService:
         try:
             self._require_authorization(metadata, resource_reference, uow)
             replayed_resource = self._idempotency.claim(
-                scope=metadata.idempotency_scope,
+                scope=f"{self.ACTION}:{metadata.idempotency_scope}",
                 key=metadata.idempotency_key,
                 request_fingerprint=fingerprint,
                 uow=uow,
@@ -170,17 +171,19 @@ class SyntheticReportAppendService:
         analyses: tuple[AnalysisAppendDTO, ...],
         report: ReportAppendDTO,
     ) -> str:
-        value = "|".join(
+        value = json.dumps(
             (
                 "synthetic-report-batch-v1",
                 metadata.schema_version,
                 metadata.actor_reference,
                 metadata.authorization_reference,
-                metadata.expected_aggregate_version or "",
-                *(item.fingerprint for item in evidence),
-                *(item.fingerprint for item in analyses),
+                metadata.expected_aggregate_version,
+                tuple(item.fingerprint for item in evidence),
+                tuple(item.fingerprint for item in analyses),
                 report.fingerprint,
-            )
+            ),
+            ensure_ascii=False,
+            separators=(",", ":"),
         )
         return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
