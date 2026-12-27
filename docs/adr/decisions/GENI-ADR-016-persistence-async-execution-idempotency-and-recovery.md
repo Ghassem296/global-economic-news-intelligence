@@ -328,6 +328,7 @@ External legal, provider, and empirical evidence must be added during formal rev
 | 1.1 | 2026-11-18 | Proposed | Defined logical ExecutionLease fencing and scoped IdempotencyRecord contracts and aligned the data model with recovery requirements. | AI Architecture Assistant |
 | 1.2 | 2026-11-27 | Proposed | Clarifies that ADR-005 may validate the proposed persistence semantics in an isolated PoC without accepting ADR-016 or authorizing production durable execution. | AI Architecture Assistant |
 | 1.3 | 2026-12-27 | Proposed | Records exact-main PostgreSQL 18.7 / Python 3.15 disposable PoC evidence (88 tests) while preserving the Proposed status and all production execution/recovery gates. | AI Architecture Assistant |
+| 1.4 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 **End of ADR**
 
