@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.42  
+**Version:** 2.43  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `497588a931bdc94182098b84c0664ab5f4f4fe5c`
-**Audited executable code/test commit:** `497588a931bdc94182098b84c0664ab5f4f4fe5c`  
+**Inspected exact-main repository commit:** `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`
+**Audited executable code/test commit:** `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -290,3 +290,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.42):** Audits the lease-heartbeat improvement in exact-main executable commit `497588a931bdc94182098b84c0664ab5f4f4fe5c`. During provider reconciliation, the PoC worker renews the lease at one-third of the configured lease duration using the current owner and fencing token. If renewal fails, it reports `LEASE_LOST` and does not persist the provider result. New test 54 validates a 1.4-second provider lookup with a one-second lease. Application CI `52104435817` passed 415 tests; Documentation Validation `52104435860` passed 23 tests; PostgreSQL PoC `52104435797` passed 104 tests in 19.066 seconds (artifact `17973682964`, SHA-256 `4909dad5f62fe4d3355f34fe9f29471e14986dd256a6311685784363d5e2fec9`). This is still PoC-only; production scheduling, provider adapters, deployment, and external exactly-once guarantees remain absent.
+
+
+**Revision Note (v2.43):** Adds the stale-worker takeover test to the current audit. Test 55 forces a lease takeover through a second PostgreSQL connection while provider reconciliation is running; the original worker detects the changed fencing token, returns `LEASE_LOST`, and writes no reconciliation attempt. Exact-main executable commit `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. Application CI `52104665134` passed 415 tests; Documentation Validation `52104665146` passed 23 tests; PostgreSQL PoC `52104665141` passed 105 tests in 21.673 seconds (artifact `17974606192`, SHA-256 `793ed0277f731dad5ab3be46cd1562ed6c7361a59045a1af977cdb19201cf0ab`). The recovery worker remains a disposable PoC and is not a production service.
