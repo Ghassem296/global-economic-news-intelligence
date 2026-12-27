@@ -123,10 +123,10 @@ class SyntheticReportAppendService:
                 uow.rollback()
                 return self._result(metadata.command_id, evidence, analyses, report)
 
-            for item in evidence:
-                self._evidence.append_evidence(item, uow=uow)
-            for item in analyses:
-                self._analyses.append_analysis(item, uow=uow)
+            for evidence_item in evidence:
+                self._evidence.append_evidence(evidence_item, uow=uow)
+            for analysis_item in analyses:
+                self._analyses.append_analysis(analysis_item, uow=uow)
             self._reports.append_report(report, uow=uow)
             self._idempotency.complete(
                 scope=metadata.idempotency_scope,
