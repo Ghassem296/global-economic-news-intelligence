@@ -219,6 +219,7 @@ Reconsider if legal review changes the applicable roles/rights, provider capabil
 | 1.1 | 2026-11-18 | Proposed | Added immutable scoped privacy authorization decision and repository contract | AI Architecture Assistant |
 | 1.2 | 2026-11-24 | Proposed | Aligned section structure with the standard ADR template; added explicit alternative evaluation and a separate pending Final Decision gate without authorizing production processing. | AI Architecture Assistant |
 | 1.3 | 2026-11-27 | Proposed | Completes the standard consequences and impact subsections, separates related ADRs from affected documents, and records explicit component/data-contract impacts without authorizing production processing. | AI Architecture Assistant |
+| 1.4 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 **End of ADR**
 
