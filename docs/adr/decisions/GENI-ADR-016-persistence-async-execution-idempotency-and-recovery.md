@@ -4,8 +4,9 @@
 **ADR ID:** GENI-ADR-016  
 **Title:** Persistence, Async Execution, Idempotency, and Recovery  
 **Status:** Proposed  
-**Version:** 1.2  
-**Date:** 2026-11-18  
+**Version:** 1.3  
+**Date:** 2026-11-18
+**Last Updated:** 2026-12-27  
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
 **Approved By:** Not yet approved  
@@ -172,6 +173,8 @@ A recommendation is not an approval. The Project Owner must explicitly accept or
 - Any temporary implementation assumption must be reversible and documented with a review trigger.
 - GENI-ADR-005 may validate candidate PostgreSQL lease/idempotency/transaction behavior in an isolated PoC-only environment; this does not accept ADR-016, authorize production durable execution, or permit production dependencies.
 
+**PoC evidence update (2026-12-27):** Exact-main PostgreSQL 18.7 / Python 3.15 disposable PoC run `52093955906` passed 88 tests on executable commit `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` and uploaded artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). The suite exercises candidate idempotency, leases/fencing, transaction atomicity, unknown-outcome reconciliation, cancellation, migration/recovery, and rights/authorization serialization. This is evidence against selected persistence semantics in a disposable PoC only; it does not select production workflow infrastructure, define workload/recovery objectives, or accept this ADR.
+
 ## 8. Consequences and Trade-Offs
 
 ### 8.1 Positive Consequences
@@ -324,5 +327,6 @@ External legal, provider, and empirical evidence must be added during formal rev
 | 1.0 | 2026-11-18 | Proposed | Expanded ADR proposal prepared for architecture review | AI Architecture Assistant |
 | 1.1 | 2026-11-18 | Proposed | Defined logical ExecutionLease fencing and scoped IdempotencyRecord contracts and aligned the data model with recovery requirements. | AI Architecture Assistant |
 | 1.2 | 2026-11-27 | Proposed | Clarifies that ADR-005 may validate the proposed persistence semantics in an isolated PoC without accepting ADR-016 or authorizing production durable execution. | AI Architecture Assistant |
+| 1.3 | 2026-12-27 | Proposed | Records exact-main PostgreSQL 18.7 / Python 3.15 disposable PoC evidence (88 tests) while preserving the Proposed status and all production execution/recovery gates. | AI Architecture Assistant |
 
 **End of ADR**
