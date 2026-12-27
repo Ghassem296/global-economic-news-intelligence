@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.58  
+**Version:** 2.59  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `76e0f313b2c6809bc831c6f60e2059a00b654799`
-**Audited executable code/test commit:** `f11de79964efdbabe90f69020c11692eea0a8bff` (validated on exact HEAD) (verified by exact-HEAD CI)  
+**Inspected exact-main repository commit:** `306a45d26a26ddf9fd993ac21a4a00c70280d1aa`
+**Audited executable code/test commit:** `ce3941cbee2ac8b8edd46acb11357afb367538ca` (verified by exact-commit CI)  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work while preserving implementation, legal, security, operational, and production qualification gates.
 
@@ -19,19 +19,19 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-On exact `main` HEAD `76e0f313b2c6809bc831c6f60e2059a00b654799`, Application CI `52116033827` passed 419 tests in 0.61 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52116033832` passed 25 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC `52116033782` passed 113 tests in 20.694 seconds and uploaded artifact `17978512480` (SHA-256 `0832c03bb02b1a630f6b28e1a33be56282f1160593493550def0eb8bbe36495c`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged. All twenty ADRs were explicitly accepted by the Project Owner on 2026-12-27.
+On executable commit `ce3941cbee2ac8b8edd46acb11357afb367538ca`, Application CI `52120633121` passed 432 tests in 0.81 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52120633077` passed 25 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC `52120633078` passed 113 tests in 26.312 seconds and uploaded artifact `17981030852` (SHA-256 `e5065c5740c6cec583a98e6015d8dbe4d703b65eef9e26290c0dbe218b7ae4a4`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged. All twenty ADRs were explicitly accepted by the Project Owner on 2026-12-27.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-The current exact-HEAD verification is the three successful push-triggered runs below. The executable code/test baseline remains `f11de79964efdbabe90f69020c11692eea0a8bff`; inspected HEAD `76e0f313b2c6809bc831c6f60e2059a00b654799` is documentation-only. The PostgreSQL PoC remains an independent disposable test environment.
+The current exact-code-snapshot verification is the three successful push-triggered runs below. The executable code/test baseline is `ce3941cbee2ac8b8edd46acb11357afb367538ca`; the inspected repository snapshot `306a45d26a26ddf9fd993ac21a4a00c70280d1aa` adds documentation corrections only. The PostgreSQL PoC remains an independent disposable test environment.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 52116033827 | Success | 419 tests passed in 0.61 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 52116033782 | Success | 113 tests passed in 20.694 seconds on PostgreSQL 18.7 / Python 3.15; artifact `17978512480`, SHA-256 `0832c03bb02b1a630f6b28e1a33be56282f1160593493550def0eb8bbe36495c`. |
-| Documentation Validation | 52116033832 | Success | 25 validator tests and repository-wide documentation validation passed. |
+| Application CI | 52120633121 | Success | 432 tests passed in 0.81 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52120633078 | Success | 113 tests passed in 26.312 seconds on PostgreSQL 18.7 / Python 3.15; artifact `17981030852`, SHA-256 `e5065c5740c6cec583a98e6015d8dbe4d703b65eef9e26290c0dbe218b7ae4a4`. |
+| Documentation Validation | 52120633077 | Success | 25 validator tests and repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -338,3 +338,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.58):** Refreshes the exact-main audit snapshot to `76e0f313b2c6809bc831c6f60e2059a00b654799` and records successful exact-HEAD Application CI (`52116033827`, 419 tests), Documentation Validation (`52116033832`, 25 validator tests and repository-wide checks), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`52116033782`, 113 tests in 20.694 seconds; artifact `17978512480`, SHA-256 `0832c03bb02b1a630f6b28e1a33be56282f1160593493550def0eb8bbe36495c`). The executable code/test baseline remains `f11de79964efdbabe90f69020c11692eea0a8bff`; all twenty ADRs remain Accepted while production qualification, DTO closure, grants, rights, privacy, and capability gates remain independent. The manual benchmark remains undispatched; no performance measurement or production qualification is claimed.
+
+
+**Revision Note (v2.59):** Refreshes the audited executable snapshot to `ce3941cbee2ac8b8edd46acb11357afb367538ca` and records successful Application CI `52120633121` (432 tests), Documentation Validation `52120633077` (25 validator tests and repository-wide checks), and PostgreSQL 18.7 / Python 3.15 disposable PoC `52120633078` (113 tests in 26.312 seconds; artifact `17981030852`, SHA-256 `e5065c5740c6cec583a98e6015d8dbe4d703b65eef9e26290c0dbe218b7ae4a4`). The audit also corrects the accepted PostgreSQL ADR status in the README and ADR body while preserving separate production qualification gates. The PoC remains disposable evidence, not production qualification.
