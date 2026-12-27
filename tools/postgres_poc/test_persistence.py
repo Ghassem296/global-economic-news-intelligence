@@ -166,7 +166,7 @@ class PostgreSQLPersistencePoCTests(unittest.IsolatedAsyncioTestCase):
         self.connection = await connect_to_schema(DATABASE_URL, self.schema)
         await apply_migrations(
             self.connection,
-            ("001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql"),
+            ("001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql"),
         )
         self.source_id = "source-test"
         self.article_id = uuid.uuid4()
@@ -2985,6 +2985,100 @@ asyncio.run(main())
                 ("RECONCILE", "RECONCILED_NOT_APPLIED"),
                 ("EXECUTE", "CONFIRMED_SUCCESS"),
             ],
+        )
+        await self.connection.commit()
+
+
+    async def test_poc_45_external_operation_lease_fences_stale_worker(self) -> None:
+        """A superseded worker cannot record an outcome after lease takeover."""
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            """
+            INSERT INTO external_operations (operation_id, operation_kind, status)
+            VALUES (%s, 'PUBLICATION', 'PENDING')
+            """,
+            (operation_id,),
+        )
+        await self.connection.execute(
+            """
+            UPDATE external_operations
+            SET status = 'IN_PROGRESS', version = version + 1
+            WHERE operation_id = %s AND status = 'PENDING'
+            """,
+            (operation_id,),
+        )
+        await self.connection.execute(
+            """
+            INSERT INTO external_operation_leases
+                (operation_id, owner_id, fencing_token, expires_at)
+            VALUES (%s, 'worker-a', 1, clock_timestamp() - interval '1 second')
+            """,
+            (operation_id,),
+        )
+        takeover = await self.connection.execute(
+            """
+            INSERT INTO external_operation_leases
+                (operation_id, owner_id, fencing_token, expires_at)
+            VALUES (%s, 'worker-b', 2, clock_timestamp() + interval '5 minutes')
+            ON CONFLICT (operation_id) DO UPDATE
+            SET owner_id = EXCLUDED.owner_id,
+                fencing_token = external_operation_leases.fencing_token + 1,
+                expires_at = EXCLUDED.expires_at
+            WHERE external_operation_leases.expires_at <= clock_timestamp()
+            RETURNING owner_id, fencing_token
+            """,
+            (operation_id,),
+        )
+        self.assertEqual(await takeover.fetchone(), ("worker-b", 2))
+
+        # Worker A still holds token 1 locally. Its late success must be rejected.
+        with self.assertRaises(CheckViolation):
+            async with self.connection.transaction():
+                await self.connection.execute(
+                    """
+                    INSERT INTO external_attempts
+                        (attempt_id, operation_id, attempt_number, attempt_type,
+                         outcome, fencing_token)
+                    VALUES (%s, %s, 1, 'EXECUTE', 'CONFIRMED_SUCCESS', 1)
+                    """,
+                    (uuid.uuid4(), operation_id),
+                )
+
+        # The current owner records an unknown outcome and reconciles it without
+        # repeating the side effect. Both writes are bound to token 2.
+        await self.connection.execute(
+            """
+            INSERT INTO external_attempts
+                (attempt_id, operation_id, attempt_number, attempt_type,
+                 outcome, fencing_token)
+            VALUES (%s, %s, 1, 'EXECUTE', 'OUTCOME_UNKNOWN', 2)
+            """,
+            (uuid.uuid4(), operation_id),
+        )
+        await self.connection.execute(
+            """
+            INSERT INTO external_attempts
+                (attempt_id, operation_id, attempt_number, attempt_type,
+                 outcome, fencing_token)
+            VALUES (%s, %s, 2, 'RECONCILE', 'RECONCILED_SUCCESS', 2)
+            """,
+            (uuid.uuid4(), operation_id),
+        )
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "SUCCEEDED")
+        attempts = await self.connection.execute(
+            """
+            SELECT attempt_type, outcome, fencing_token
+            FROM external_attempts WHERE operation_id = %s ORDER BY attempt_number
+            """,
+            (operation_id,),
+        )
+        self.assertEqual(
+            await attempts.fetchall(),
+            [("EXECUTE", "OUTCOME_UNKNOWN", 2), ("RECONCILE", "RECONCILED_SUCCESS", 2)],
         )
         await self.connection.commit()
 
