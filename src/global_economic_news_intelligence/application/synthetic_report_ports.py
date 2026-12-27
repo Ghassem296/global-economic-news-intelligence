@@ -80,6 +80,8 @@ class EvidenceAppendDTO:
         _required_text(source, "source_reference")
         _required_text(origin, "origin")
         _required_text(rights, "rights_assessment_reference")
+        if not isinstance(source, str) or not isinstance(rights, str):
+            raise ValueError("synthetic evidence provenance fields must be strings")
         if not source.startswith("synthetic://fixture/"):
             raise ValueError("source_reference must use synthetic://fixture/")
         if origin != "SYNTHETIC_FIXTURE":
