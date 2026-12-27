@@ -163,7 +163,7 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 ---
 
 **Document ID:** GENI-OPS-013  
-**Version:** 1.10  
+**Version:** 1.11  
 **Status:** Draft — Under Architecture Review  
 
 
