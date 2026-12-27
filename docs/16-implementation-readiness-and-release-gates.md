@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 6.04  
+**Version:** 6.05  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
-**Baseline:** Exact `main` HEAD and executable code/test snapshot `f11de79964efdbabe90f69020c11692eea0a8bff` (2026-12-27). On exact `main` HEAD `f11de79964efdbabe90f69020c11692eea0a8bff`, Application CI `52110226378` passed 417 tests in 0.72 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52110226200` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52110226170` passed 113 tests in 23.650 seconds and uploaded artifact `17976995548` (SHA-256 `eea2e44934b04f22bc116dbccb253375eb1c26903ec537c49ab08a9a9c12dff6`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, ADR, and capability gates remain unchanged.
+**Baseline:** Exact `main` HEAD `b913b72bd933572b48d7eebcb8ffe02e18d5bc98` (2026-12-27); executable code/test baseline `f11de79964efdbabe90f69020c11692eea0a8bff`. On exact `main` HEAD `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`, Application CI `52110501258` passed 417 tests in 1.06 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52110501254` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52110501262` passed 113 tests in 22.095 seconds and uploaded artifact `17977075312` (SHA-256 `ba7b807e322138ead932947953e32b07673e043da76ee77620991ebe5d9c012f`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, ADR, and capability gates remain unchanged.
 
 ---
 
@@ -860,3 +860,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v6.04):** Updates the synthetic benchmark lookup identity to the canonical three-part source key and records 113 passing PostgreSQL PoC tests. The manual benchmark remains unrun; no production workload, performance SLO, or capacity conclusion is approved.
+
+
+**Revision Note (v6.05):** Records the source-identity-aligned benchmark harness and exact-main validation (417 Application CI, 23 Documentation Validation, 113 PostgreSQL PoC tests). The manual benchmark has not been run; no workload or SLO is approved.
