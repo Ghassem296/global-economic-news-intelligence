@@ -326,3 +326,19 @@ def test_synthetic_append_service_replay_does_not_duplicate_child_records() -> N
     assert factory.items[0].committed
     assert factory.items[1].rolled_back
     assert len(store.evidence) == len(store.analyses) == len(store.reports) == 1
+
+
+def test_synthetic_append_service_replay_returns_original_batch_identifier() -> None:
+    service, store, _, _, factory, metadata, evidence, analyses, report = _append_service()
+    first = service.execute(
+        metadata=metadata, evidence=evidence, analyses=analyses, report=report
+    )
+    retry_metadata = replace(metadata, command_id="fixture-batch-retry")
+    replay = service.execute(
+        metadata=retry_metadata, evidence=evidence, analyses=analyses, report=report
+    )
+
+    assert replay == first
+    assert replay.batch_id == "fixture-batch-1"
+    assert len(factory.items) == 2
+    assert len(store.evidence) == len(store.analyses) == len(store.reports) == 1
