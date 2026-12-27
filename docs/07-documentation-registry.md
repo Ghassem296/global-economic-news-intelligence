@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.54
+**Version:** 16.55
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -169,7 +169,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.10 | Draft — Under Architecture Review | Published | Project Owner | 2026-12-02 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.43 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.87 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-27 | No architectural approval implied |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.89 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-27 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.10 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published on main | Project Owner | 2026-12-13 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -182,7 +182,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.52 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.32 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.55 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
-| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.38 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
+| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.40 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
 | GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.2 | Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only | Published on main | Project Owner | 2026-12-13 | Project Owner instruction recorded in §8; production gates remain open |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
 | N/A | Repository README / Project Entry Point | `README.md` | N/A | Entry-point document | Published | Not stated in file metadata | Not stated | Not applicable |
@@ -1186,3 +1186,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.54):** Registers GENI-AUDIT-018 v2.40 and GENI-READY-016 v5.89. Corrected both controlled documents to identify executable code/test baseline `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`; clarified that the newly implemented recovery worker is an isolated PoC component rather than a production recovery service. Application CI `52102674280`, Documentation Validation `52102674251`, and PostgreSQL PoC `52102674210` all passed on that code/test baseline; the PostgreSQL suite passed 103 tests and uploaded artifact `17973297336`. No production readiness or external exactly-once guarantee is implied.
+
+
+**Revision Note (v16.55):** Corrects the controlled-document inventory rows to GENI-READY-016 v5.89 and GENI-AUDIT-018 v2.40. The previous registry snapshot had stale inventory values despite the document headers and revision notes being updated; this revision brings the canonical table into sync. No implementation or readiness status changes.
