@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
-
 import pytest
 
 from global_economic_news_intelligence.application.synthetic_report_ports import (
