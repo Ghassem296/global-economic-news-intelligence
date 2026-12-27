@@ -344,6 +344,7 @@ External legal, provider, and empirical evidence must be added during formal rev
 | 1.4 | 2026-11-18 | Proposed | Aligned review-family scope with the six canonical typed subjects and publication correction workflows; retained Proposed status. | AI Architecture Assistant |
 | 1.5 | 2026-11-18 | Proposed | Defined REPORT_VERSION as the first-slice publication-review family and PUBLICATION_OPERATION as a separately deferred external-operation review type; aligned implementation gates and verification. | AI Architecture Assistant |
 | 1.6 | 2026-11-24 | Proposed | Clarified target first-slice review scope versus current enablement and aligned the activation gate with the ReviewRepository, ReviewContextLinkRepository, lifecycle, authorization, and integration-test blockers. | AI Architecture Assistant |
+| 1.7 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 **End of ADR**
 
