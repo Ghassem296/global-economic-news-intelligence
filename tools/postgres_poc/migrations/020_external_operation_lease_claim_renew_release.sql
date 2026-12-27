@@ -37,10 +37,10 @@ BEGIN
         RETURN;
     END IF;
 
-    SELECT owner_id, fencing_token, expires_at
+    SELECT lease.owner_id, lease.fencing_token, lease.expires_at
     INTO lease_owner, lease_token, lease_expiry
-    FROM external_operation_leases
-    WHERE operation_id = requested_operation_id
+    FROM external_operation_leases AS lease
+    WHERE lease.operation_id = requested_operation_id
     FOR UPDATE;
     lease_exists := FOUND;
 
