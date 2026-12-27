@@ -2646,7 +2646,7 @@ asyncio.run(main())
         child_environment["GENI_POC_SCHEMA"] = self.schema
         child_environment["GENI_POC_IDEMPOTENCY_KEY"] = key
         child_environment["GENI_POC_RESULT_ID"] = str(result_id)
-        child_script = r"""
+        child_script = r'''
 import asyncio
 import os
 import sys
@@ -2690,7 +2690,7 @@ async def main():
     await asyncio.Event().wait()
 
 asyncio.run(main())
-"""
+'''
         worker = await asyncio.create_subprocess_exec(
             sys.executable,
             "-c",
