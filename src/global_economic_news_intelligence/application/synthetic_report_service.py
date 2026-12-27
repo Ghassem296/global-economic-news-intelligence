@@ -128,7 +128,7 @@ class SyntheticReportAppendService:
                 self._analyses.append_analysis(analysis_item, uow=uow)
             self._reports.append_report(report, uow=uow)
             self._idempotency.complete(
-                scope=metadata.idempotency_scope,
+                scope=f"{self.ACTION}:{metadata.idempotency_scope}",
                 key=metadata.idempotency_key,
                 request_fingerprint=fingerprint,
                 resource_id=metadata.command_id,
