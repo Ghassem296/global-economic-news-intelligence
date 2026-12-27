@@ -210,6 +210,10 @@ class FixtureArticleToReportOrchestrator:
             )
             if replayed:
                 replay_request = report_request_factory(persisted.revision_id)
+                if replay_request.article_revision_ids != (persisted.revision_id,):
+                    raise ValueError("report must reference the exact persisted ArticleRevision")
+                if replay_request.evidence != evidence or replay_request.analyses != analyses:
+                    raise ValueError("report inputs must equal the child fixture writes")
                 existing = self._report_store.reports.get(replay_request.report_id)
                 if existing is None:
                     raise RuntimeError(
