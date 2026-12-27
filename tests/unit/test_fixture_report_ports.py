@@ -63,7 +63,7 @@ def test_append_dto_fingerprints_are_stable_and_payload_sensitive() -> None:
     first = EvidenceAppendDTO(evidence)
     assert first.fingerprint == EvidenceAppendDTO(evidence).fingerprint
     assert first.fingerprint != EvidenceAppendDTO(
-        replace(evidence, origin="SYNTHETIC_FIXTURE_VARIANT")
+        replace(evidence, source_reference="synthetic://fixture/contracts-variant")
     ).fingerprint
 
     analysis_dto = AnalysisAppendDTO(analysis)
