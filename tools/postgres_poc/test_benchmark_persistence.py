@@ -1,11 +1,24 @@
 from __future__ import annotations
 
 import unittest
+from datetime import UTC, datetime
 
-from benchmark_persistence import partition_ranges, percentile, validate_parameters
+from benchmark_persistence import (
+    _synthetic_row,
+    partition_ranges,
+    percentile,
+    validate_parameters,
+)
 
 
 class BenchmarkHelperTests(unittest.TestCase):
+    def test_synthetic_rows_use_the_source_scoped_identity_tuple(self) -> None:
+        row = _synthetic_row(7, datetime(2026, 12, 27, tzinfo=UTC))
+        self.assertEqual(row[0], "synthetic-source-07")
+        self.assertEqual(row[1], "synthetic-article-000000000007")
+        self.assertEqual(row[2], "source-id-v1")
+        self.assertEqual(row[3], "https://example.invalid/articles/000000000007")
+
     def test_percentile_uses_nearest_rank(self) -> None:
         self.assertEqual(percentile([4.0, 1.0, 3.0, 2.0], 50), 2.0)
         self.assertEqual(percentile([4.0, 1.0, 3.0, 2.0], 95), 4.0)

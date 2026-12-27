@@ -26,8 +26,9 @@ RESULTS = ROOT / "results" / "benchmark-results.json"
 DATABASE_URL = os.environ.get("GENI_POC_DATABASE_URL", "")
 INSERT_SQL = """
     INSERT INTO synthetic_articles
-        (source_id, external_id, title, body, observed_at, payload)
-    VALUES (%s, %s, %s, %s, %s, %s::jsonb)
+        (source_id, canonical_source_identifier, normalization_version,
+         canonical_url, title, body, observed_at, payload)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb)
 """
 
 
@@ -69,9 +70,13 @@ def validate_parameters(*, rows: int, batch_size: int, concurrency: int, lookup_
             raise ValueError(f"{name} must be a positive integer.")
 
 
-def _synthetic_row(row_id: int, observed_at: datetime) -> tuple[str, str, str, str, datetime, str]:
+def _synthetic_row(
+    row_id: int, observed_at: datetime
+) -> tuple[str, str, str, str, str, str, datetime, str]:
     source_id = f"synthetic-source-{row_id % 32:02d}"
-    external_id = f"synthetic-article-{row_id:012d}"
+    canonical_identifier = f"synthetic-article-{row_id:012d}"
+    normalization_version = "source-id-v1"
+    canonical_url = f"https://example.invalid/articles/{row_id:012d}"
     title = f"Synthetic economic headline {row_id:012d}"
     body = "Synthetic benchmark content only. " * 16
     payload = json.dumps(
@@ -79,7 +84,10 @@ def _synthetic_row(row_id: int, observed_at: datetime) -> tuple[str, str, str, s
         sort_keys=True,
         separators=(",", ":"),
     )
-    return source_id, external_id, title, body, observed_at, payload
+    return (
+        source_id, canonical_identifier, normalization_version, canonical_url,
+        title, body, observed_at, payload,
+    )
 
 
 def _write_partition(
@@ -187,12 +195,14 @@ def run_benchmark(
                 CREATE TABLE synthetic_articles (
                     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                     source_id text NOT NULL,
-                    external_id text NOT NULL,
+                    canonical_source_identifier text NOT NULL,
+                    normalization_version text NOT NULL,
+                    canonical_url text NOT NULL,
                     title text NOT NULL,
                     body text NOT NULL,
                     observed_at timestamptz NOT NULL,
                     payload jsonb NOT NULL,
-                    UNIQUE (source_id, external_id)
+                    UNIQUE (source_id, canonical_source_identifier, normalization_version)
                 )
                 """
             )
@@ -227,11 +237,16 @@ def run_benchmark(
                 for sample in range(lookup_samples):
                     row_id = 0 if lookup_samples == 1 else (sample * (rows - 1)) // (lookup_samples - 1)
                     source_id = f"synthetic-source-{row_id % 32:02d}"
-                    external_id = f"synthetic-article-{row_id:012d}"
+                    canonical_identifier = f"synthetic-article-{row_id:012d}"
                     query_started = time.perf_counter_ns()
                     found = reader.execute(
-                        "SELECT id FROM synthetic_articles WHERE source_id = %s AND external_id = %s",
-                        (source_id, external_id),
+                        """
+                        SELECT id FROM synthetic_articles
+                        WHERE source_id = %s
+                          AND canonical_source_identifier = %s
+                          AND normalization_version = %s
+                        """,
+                        (source_id, canonical_identifier, "source-id-v1"),
                     ).fetchone()
                     lookup_latencies.append((time.perf_counter_ns() - query_started) / 1_000_000)
                     if found is None:
