@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.27  
+**Version:** 2.28  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `4659555d057ec31395e3a5812d325b1d6d36af16`
-**Audited executable code/test commit:** `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`  
+**Inspected exact-main repository commit:** `6ea343f5576f4b2df0e30bf8a295c196028ec314`
+**Audited executable code/test commit:** `6ea343f5576f4b2df0e30bf8a295c196028ec314`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The inspected `main` HEAD is `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`. Exact-HEAD Application CI (`52093955791`) passed 415 tests with Ruff and strict mypy; Documentation Validation (`52093955801`) succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC (`52093955906`) passed 88 tests in 18.748 seconds and uploaded artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
+The inspected `main` HEAD is `6ea343f5576f4b2df0e30bf8a295c196028ec314`. Application CI `52094859542` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52094859477` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52094859544` passed 88 tests and uploaded artifact `17969944206` (SHA-256 `0af2b5c29057dd81c2c7c6d5ff055d361a7807ac2cb607dc73ca7c88d796ca80`). The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -29,9 +29,9 @@ The current exact-HEAD verification is the three successful runs recorded in §1
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 52093955791 | Success | 415 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 52093955906 | Success | 88 tests passed in 18.748 seconds; artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). |
-| Documentation Validation | 52093955801 | Success | Repository-wide documentation validation passed. |
+| Application CI | 52094859542 | Success | 415 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52094859544 | Success | 88 tests passed; artifact `17969944206` (SHA-256 `0af2b5c29057dd81c2c7c6d5ff055d361a7807ac2cb607dc73ca7c88d796ca80`). |
+| Documentation Validation | 52094859477 | Success | Repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -245,3 +245,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.27):** Advances the inspected documentation snapshot to exact `main` commit `4659555d057ec31395e3a5812d325b1d6d36af16`, while retaining executable/test baseline `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`. The documentation-only registry synchronization does not change application behavior or the verified 415-test Application CI, 88-test PostgreSQL PoC, or successful Documentation Validation evidence. Records that issue #20 is closed, PR #21 is merged, and no open issues or PRs remain at inspection time. No production approval or capability activation is implied.
+
+
+**Revision Note (v2.28):** Refreshes the audited repository and executable/test snapshot to exact `main` HEAD `6ea343f5576f4b2df0e30bf8a295c196028ec314`. Application CI `52094859542` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52094859477` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52094859544` passed 88 tests and uploaded artifact `17969944206` (SHA-256 `0af2b5c29057dd81c2c7c6d5ff055d361a7807ac2cb607dc73ca7c88d796ca80`). The three successful workflow runs target the same exact commit. The open-issue search returned no open issues; production adapters, legal/source-rights authorization, provider egress, economic methodology, publication, delivery, and production qualification remain gated. No ADR acceptance or capability activation is implied.
