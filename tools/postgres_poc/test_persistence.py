@@ -2634,5 +2634,113 @@ asyncio.run(main())
         self.assertEqual(stored_payload, result_payload)
         self.assertEqual(state, "COMPLETED")
 
+
+    async def test_poc_42_process_kill_after_commit_replays_without_duplicate_effect(
+        self,
+    ) -> None:
+        """A lost post-commit acknowledgement must replay, not execute twice."""
+        await self.connection.commit()
+        key = f"post-commit-crash-{uuid.uuid4()}"
+        result_id = uuid.uuid4()
+        child_environment = os.environ.copy()
+        child_environment["GENI_POC_SCHEMA"] = self.schema
+        child_environment["GENI_POC_IDEMPOTENCY_KEY"] = key
+        child_environment["GENI_POC_RESULT_ID"] = str(result_id)
+        child_script = r"""
+import asyncio
+import os
+import sys
+import uuid
+import psycopg
+
+async def main():
+    connection = await psycopg.AsyncConnection.connect(
+        os.environ["GENI_POC_DATABASE_URL"]
+    )
+    schema = os.environ["GENI_POC_SCHEMA"]
+    await connection.execute(f'SET search_path TO "{schema}"')
+    key = os.environ["GENI_POC_IDEMPOTENCY_KEY"]
+    result_id = uuid.UUID(os.environ["GENI_POC_RESULT_ID"])
+    await connection.execute(
+        """
+        INSERT INTO idempotency_records
+            (operation_scope, idempotency_key, request_fingerprint,
+             result_id, state, completed_at)
+        VALUES ('article.persist', %s, 'same-request', NULL, 'CLAIMED', NULL)
+        """,
+        (key,),
+    )
+    await connection.execute(
+        "UPDATE counters SET value = value + 1 WHERE counter_name = 'writes'"
+    )
+    await connection.execute(
+        """
+        UPDATE idempotency_records
+        SET result_id = %s, state = 'COMPLETED', completed_at = clock_timestamp()
+        WHERE operation_scope = 'article.persist'
+          AND idempotency_key = %s AND state = 'CLAIMED'
+        """,
+        (result_id, key),
+    )
+    await connection.commit()
+    # The durable commit has completed; this marker simulates the point after
+    # commit but before the caller can receive its success acknowledgement.
+    sys.stdout.write("COMMITTED\n")
+    sys.stdout.flush()
+    await asyncio.Event().wait()
+
+asyncio.run(main())
+"""
+        worker = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            child_script,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env=child_environment,
+        )
+        try:
+            self.assertIsNotNone(worker.stdout)
+            committed = await asyncio.wait_for(worker.stdout.readline(), timeout=15)
+            self.assertEqual(committed, b"COMMITTED\n")
+            # Hard-kill after the commit marker but before an acknowledgement.
+            worker.kill()
+            await asyncio.wait_for(worker.wait(), timeout=15)
+        finally:
+            if worker.returncode is None:
+                worker.kill()
+                await worker.wait()
+            if worker.stderr is not None:
+                await worker.stderr.read()
+
+        persisted = await self.connection.execute(
+            """
+            SELECT request_fingerprint, state, result_id
+            FROM idempotency_records
+            WHERE operation_scope = 'article.persist' AND idempotency_key = %s
+            """,
+            (key,),
+        )
+        self.assertEqual(
+            await persisted.fetchone(),
+            ("same-request", "COMPLETED", result_id),
+        )
+
+        async with self.connection.transaction():
+            retry_state, retry_result = await claim_idempotency(
+                self.connection,
+                operation_scope="article.persist",
+                idempotency_key=key,
+                request_fingerprint="same-request",
+            )
+            self.assertEqual(retry_state, "replay")
+            self.assertEqual(retry_result, result_id)
+
+        counter = await self.connection.execute(
+            "SELECT value FROM counters WHERE counter_name = 'writes'"
+        )
+        self.assertEqual((await counter.fetchone())[0], 1)
+        await self.connection.commit()
+
 if __name__ == "__main__":
     unittest.main()
