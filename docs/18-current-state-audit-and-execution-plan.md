@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.57  
+**Version:** 2.58  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`
+**Inspected exact-main repository commit:** `76e0f313b2c6809bc831c6f60e2059a00b654799`
 **Audited executable code/test commit:** `f11de79964efdbabe90f69020c11692eea0a8bff` (validated on exact HEAD) (verified by exact-HEAD CI)  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work while preserving implementation, legal, security, operational, and production qualification gates.
@@ -19,19 +19,19 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-On exact `main` HEAD `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`, Application CI `52110501258` passed 417 tests in 1.06 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52110501254` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52110501262` passed 113 tests in 22.095 seconds and uploaded artifact `17977075312` (SHA-256 `ba7b807e322138ead932947953e32b07673e043da76ee77620991ebe5d9c012f`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged. All twenty ADRs were explicitly accepted by the Project Owner on 2026-12-27.
+On exact `main` HEAD `76e0f313b2c6809bc831c6f60e2059a00b654799`, Application CI `52116033827` passed 419 tests in 0.61 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52116033832` passed 25 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC `52116033782` passed 113 tests in 20.694 seconds and uploaded artifact `17978512480` (SHA-256 `0832c03bb02b1a630f6b28e1a33be56282f1160593493550def0eb8bbe36495c`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged. All twenty ADRs were explicitly accepted by the Project Owner on 2026-12-27.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
 ## 2. Exact-commit verification
 
-The current exact-HEAD verification is the three successful push-triggered runs below. The executable code/test baseline remains `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`; HEAD `effc2d44c9432fab839965b0c28158744c3a600b` is documentation-only. The PostgreSQL PoC remains an independent disposable test environment.
+The current exact-HEAD verification is the three successful push-triggered runs below. The executable code/test baseline remains `f11de79964efdbabe90f69020c11692eea0a8bff`; inspected HEAD `76e0f313b2c6809bc831c6f60e2059a00b654799` is documentation-only. The PostgreSQL PoC remains an independent disposable test environment.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 52105332327 | Success | 415 tests passed in 0.80 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 52105332337 | Success | 105 tests passed in 20.771 seconds on PostgreSQL 18.7 / Python 3.15.3; artifact `17973779397`, SHA-256 `b9e963abf6a18e57ef7487442af243acf830b81cebbae2eb2a7946b64f890b62`. |
-| Documentation Validation | 52105332321 | Success | 23 validator tests and repository-wide documentation validation passed. |
+| Application CI | 52116033827 | Success | 419 tests passed in 0.61 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52116033782 | Success | 113 tests passed in 20.694 seconds on PostgreSQL 18.7 / Python 3.15; artifact `17978512480`, SHA-256 `0832c03bb02b1a630f6b28e1a33be56282f1160593493550def0eb8bbe36495c`. |
+| Documentation Validation | 52116033832 | Success | 25 validator tests and repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -120,7 +120,7 @@ Passing local tests or a disposable PostgreSQL PoC is evidence of development co
 
 ### Track C — Build the first safe vertical slice
 
-1. GENI-IMPL-015 v4.43 is approved for the bounded synthetic first-slice scope. Complete the remaining field-level DTO/query schemas and authorization grants/policy-administration contracts before their corresponding operations are implemented.
+1. GENI-IMPL-015 v4.47 is approved for bounded synthetic first-slice scope only. Before adding DTO-backed operations, close the remaining field-level decisions: Evidence origin vocabulary and metadata-only representation; exact rights-scope binding and EvidenceLocation locator semantics; Analysis structured-output/uncertainty schemas and input-reference vocabulary; Report content-block and generation-provenance schema details; bounded query ordering/cursor consistency; and final role-to-permission grants, grant administration, and policy-decision contracts. Do not infer defaults for any unresolved field or enum.
 2. Implement only against synthetic or explicitly authorized fixtures.
 3. The bounded synthetic application-level orchestration is implemented and verified in issue #20. Do not expand it into production source acquisition, automatic matching/duplicate decisions, provider egress, or publication until their separate DTO/query, authorization, rights, privacy, policy, and ADR gates are closed. Preserve transaction, idempotency, provenance, uncertainty, and fail-closed boundaries; keep the PoC adapters out of the production package.
 4. Add integration tests for duplicate identity races, append-only revision behavior, event/evidence/report aggregate atomicity, authorization/rights revocation races, rollback, and recovery.
@@ -335,3 +335,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.57):** Records the Project Owner's explicit approval dated 2026-12-27 for all twenty ADRs and synchronizes the current governance finding. The approval closes the ADR decision-status gate only. It does not change the audited executable baseline, readiness verdict, or production capability state. The latest exact-HEAD validation remains the previously recorded green baseline until this documentation-only approval commit is validated; the manual benchmark remains undispatched and no performance result is claimed.
+
+
+**Revision Note (v2.58):** Refreshes the exact-main audit snapshot to `76e0f313b2c6809bc831c6f60e2059a00b654799` and records successful exact-HEAD Application CI (`52116033827`, 419 tests), Documentation Validation (`52116033832`, 25 validator tests and repository-wide checks), and PostgreSQL 18.7 / Python 3.15 disposable PoC (`52116033782`, 113 tests in 20.694 seconds; artifact `17978512480`, SHA-256 `0832c03bb02b1a630f6b28e1a33be56282f1160593493550def0eb8bbe36495c`). The executable code/test baseline remains `f11de79964efdbabe90f69020c11692eea0a8bff`; all twenty ADRs remain Accepted while production qualification, DTO closure, grants, rights, privacy, and capability gates remain independent. The manual benchmark remains undispatched; no performance measurement or production qualification is claimed.
