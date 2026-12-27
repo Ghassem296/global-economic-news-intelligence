@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from retention_policy import BackupArtifact, BackupRetentionPolicy, plan_backup_deletions
 
@@ -72,6 +73,54 @@ class BackupRetentionPolicyTests(unittest.TestCase):
         future = BackupArtifact("future", self.now + timedelta(seconds=1), True)
         with self.assertRaises(ValueError):
             plan_backup_deletions((future,), self.policy, self.now)
+
+    def test_retention_uses_elapsed_utc_time_across_repeated_dst_hour(self) -> None:
+        berlin = ZoneInfo("Europe/Berlin")
+        first_0230 = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=0)
+        second_0230 = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=1)
+        recent = datetime(2026, 10, 25, 2, 20, tzinfo=berlin, fold=1)
+        policy = BackupRetentionPolicy(
+            retention_period=timedelta(minutes=30),
+            minimum_successful_backups=1,
+        )
+        artifacts = (
+            BackupArtifact(
+                "older-fold",
+                datetime(2026, 10, 25, 2, 0, tzinfo=berlin, fold=0),
+                True,
+                immutable_until=datetime(2026, 10, 25, 2, 45, tzinfo=berlin, fold=0),
+            ),
+            BackupArtifact("newer-fold", recent, True),
+        )
+
+        self.assertEqual(
+            plan_backup_deletions(artifacts, policy, second_0230),
+            ("older-fold",),
+        )
+        self.assertEqual(
+            plan_backup_deletions(
+                (
+                    BackupArtifact("first-fold", first_0230, True),
+                    BackupArtifact("second-fold", second_0230, True),
+                ),
+                BackupRetentionPolicy(
+                    retention_period=timedelta(minutes=30),
+                    minimum_successful_backups=1,
+                ),
+                second_0230,
+            ),
+            (),
+        )
+
+    def test_immutable_until_must_not_precede_created_in_utc(self) -> None:
+        berlin = ZoneInfo("Europe/Berlin")
+        with self.assertRaises(ValueError):
+            BackupArtifact(
+                "invalid-fold-order",
+                datetime(2026, 10, 25, 2, 0, tzinfo=berlin, fold=1),
+                True,
+                immutable_until=datetime(2026, 10, 25, 2, 15, tzinfo=berlin, fold=0),
+            )
 
     def test_retention_planner_is_deterministic_and_keeps_all_when_below_minimum(self) -> None:
         tied = self.now - timedelta(days=30)
