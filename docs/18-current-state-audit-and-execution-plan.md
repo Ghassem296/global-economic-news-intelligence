@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.38  
+**Version:** 2.39  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `51946f8a1cc95a36c0b6056f0cb909218aad7b45`
-**Audited executable code/test commit:** `51946f8a1cc95a36c0b6056f0cb909218aad7b45`  
+**Inspected exact-main repository commit:** `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`
+**Audited executable code/test commit:** `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -278,3 +278,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.38):** Records migration 021's safety correction for expired execution leases. An expired `IN_PROGRESS` operation is changed to `RECONCILIATION_REQUIRED` during atomic lease takeover, so the new owner cannot repeat a possibly completed external effect. Test 51 proves retry is gated on `RECONCILED_NOT_APPLIED`, lease release, and a new fencing token. Exact executable baseline `51946f8a1cc95a36c0b6056f0cb909218aad7b45`: Application CI `52101430643` passed 415 tests; Documentation Validation `52101430634` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `52101430666` passed 101 tests in 24.551 seconds and uploaded artifact `17972677745` (SHA-256 `16f62bda098cf7c4c3c2412996ef86c0c347613664e683bdda66689820fbb8b9`). The recovery behavior is still a database-backed PoC primitive, not a production worker or provider reconciliation integration.
+
+
+**Revision Note (v2.39):** Implements the next PoC recovery tranche: `external_operation_recovery_worker.py` introduces a provider-independent, injected reconciliation Protocol and one-operation recovery loop. It claims expired/unleased `RECONCILIATION_REQUIRED` work with the database lease/fencing function, performs provider lookup outside database locks, and persists outcomes only if its token is still current. Migration 022 fixes the reconciliation state trigger so `OUTCOME_UNKNOWN` from a reconciliation attempt is retained as a non-terminal observation instead of raising a CASE exception. Tests 52–53 cover applied, not-applied, indeterminate, and provider-exception behavior. Exact-main code/test commit: `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`. Application CI `52102674280` passed 415 tests; Documentation Validation `52102674251` passed 23 tests; PostgreSQL PoC `52102674210` passed 103 tests in 25.018 seconds (artifact `17973297336`, SHA-256 `42b27c21db9ba7a8f395a49c2247de7a9e4746a2f56c5970ba775c02e87154f5`). This remains an isolated disposable-database PoC. No real provider adapter, scheduler, heartbeat renewal, production recovery deployment, or external exactly-once guarantee is established.
