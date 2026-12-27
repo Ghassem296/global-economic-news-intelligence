@@ -62,7 +62,7 @@ uv run --locked python -m global_economic_news_intelligence version
 
 ## Persistence status
 
-PostgreSQL is the Project Owner-selected target relational database. No production database adapter, driver, ORM/query layer, or migration tool is configured yet. GENI-ADR-005 remains Proposed; the PostgreSQL proof-of-concept, workload/correctness/recovery qualification, and formal ADR acceptance are required before production persistence activation. The current foundation intentionally avoids creating a misleading in-memory or SQLite production implementation.
+PostgreSQL is the Project Owner-accepted target relational database under GENI-ADR-005. No production database adapter, driver, ORM/query layer, or migration tool is configured yet. The disposable PostgreSQL proof-of-concept demonstrates correctness and recovery behavior only; production persistence remains gated on an approved workload profile and thresholds, production tooling and migration strategy, key custody, backup/restore and recovery qualification, security review, and operational readiness. The current foundation intentionally avoids creating a misleading in-memory or SQLite production implementation.
 
 ## License and content
 
