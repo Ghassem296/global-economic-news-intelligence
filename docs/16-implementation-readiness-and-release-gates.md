@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.78  
+**Version:** 5.79  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
-**Baseline:** Exact-main executable commit `8ac8f066c845bbcf613952ece3a502a449d8ce98` (2026-12-27). Application CI `52095382841` passed 415 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095382885` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095382889` passed 88 tests in 13.298 seconds and uploaded artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). Additional replay regression coverage now rejects changed Evidence or Analysis arguments even when the report-request factory still returns the prior stored payload. The bounded synthetic ArticleRevision-to-Report orchestration remains fixture-only; production adapters, source acquisition, provider egress, production authorization, economic assessment, publication, delivery, and production qualification remain outside scope.
+**Baseline:** Exact-main executable commit `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95` (2026-12-27). Application CI `52095817235` passed 415 tests in 0.96 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095817161` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095817189` passed 90 tests in 14.060 seconds and uploaded artifact `17970592078` (SHA-256 `217f17fb4a8a92ac4f428cd017fb8694d6abc9b88413ad68c915d2eec6c62f10`). Additional replay regression coverage now rejects changed Evidence or Analysis arguments even when the report-request factory still returns the prior stored payload. The bounded synthetic ArticleRevision-to-Report orchestration remains fixture-only; production adapters, source acquisition, provider egress, production authorization, economic assessment, publication, delivery, and production qualification remain outside scope.
 
 ---
 
@@ -782,3 +782,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.78):** Refreshes the exact-main verification baseline to `8ac8f066c845bbcf613952ece3a502a449d8ce98`. Application CI `52095382841` passed 415 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095382885` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095382889` passed 88 tests in 13.298 seconds and uploaded artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). The successful runs verify development correctness and disposable PoC behavior only. Production adapters, production recovery qualification, source-rights authority, external processing, economic methodology, publication, delivery, and all applicable ADR approvals remain gated.
+
+
+**Revision Note (v5.79):** Records the PoC-only backup-retention UTC normalization and daylight-saving fold regression coverage at `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`. Application CI `52095817235` passed 415 tests in 0.96 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095817161` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095817189` passed 90 tests in 14.060 seconds and uploaded artifact `17970592078` (SHA-256 `217f17fb4a8a92ac4f428cd017fb8694d6abc9b88413ad68c915d2eec6c62f10`). The change corrects elapsed-time and ordering semantics without defining a production retention period or performing deletion. Production backup/restore qualification and all applicable ADR, rights, privacy, security, and operational gates remain open.
