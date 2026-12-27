@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.31  
+**Version:** 2.32  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `674f8db8eccf131bff69524a7d774c15e920b3e3`
+**Inspected exact-main repository commit:** `662d6aa8f5558d2a2786dc64a6fbd1c5ab15a557`
 **Audited executable code/test commit:** `674f8db8eccf131bff69524a7d774c15e920b3e3`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -257,3 +257,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.31):** Records the process-level crash-recovery regression at exact-main code/test commit `674f8db8eccf131bff69524a7d774c15e920b3e3`. Application CI `52096564552` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52096564516` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52096564592` passed 91 tests in 20.432 seconds and uploaded artifact `17971185915`. The new test kills a separate worker process with an open transaction, verifies rollback of both the claim and database effect, retries from the test process, and confirms one effect and exact idempotent replay. This is disposable PostgreSQL PoC evidence only; it does not qualify production crash recovery, external side-effect delivery, backup/restore, or operational RPO/RTO.
+
+
+**Revision Note (v2.32):** Distinguishes current documentation-only `main` HEAD `662d6aa8f5558d2a2786dc64a6fbd1c5ab15a557` from executable code/test baseline `674f8db8eccf131bff69524a7d774c15e920b3e3`. All three workflows succeeded on exact current HEAD: Application CI `52096824836` passed 415 tests, Documentation Validation `52096824873` succeeded, and PostgreSQL 18.7 / Python 3.15 disposable PoC `52096824882` passed 91 tests in 21.713 seconds and uploaded artifact `17971395460`. The documentation-only commits do not alter executable behavior. Process-kill recovery remains PoC evidence only and does not qualify production crash recovery, external side-effect exactly-once behavior, backup/restore, or operational RPO/RTO.
