@@ -181,3 +181,32 @@ def test_page_accepts_empty_immutable_result() -> None:
     page: Page[str] = Page(items=())
     assert page.items == ()
     assert page.next_cursor is None
+
+
+def test_command_metadata_is_immutable() -> None:
+    metadata = valid_metadata()
+    with pytest.raises(AttributeError):
+        metadata.command_id = "changed"  # type: ignore[misc]
+
+
+def test_page_request_is_immutable() -> None:
+    request = PageRequest(limit=10)
+    with pytest.raises(AttributeError):
+        request.limit = 20  # type: ignore[misc]
+
+
+def test_unit_of_work_contract_exposes_rollback() -> None:
+    class FakeUnitOfWork:
+        def __init__(self) -> None:
+            self.rolled_back = False
+
+        def commit(self) -> CommitResult:
+            return CommitResult()
+
+        def rollback(self) -> None:
+            self.rolled_back = True
+
+    transaction: UnitOfWork = FakeUnitOfWork()
+    transaction.rollback()
+    assert isinstance(transaction, FakeUnitOfWork)
+    assert transaction.rolled_back
