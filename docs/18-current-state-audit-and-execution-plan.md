@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.26  
+**Version:** 2.27  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`
+**Inspected exact-main repository commit:** `4659555d057ec31395e3a5812d325b1d6d36af16`
 **Audited executable code/test commit:** `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -98,6 +98,7 @@ Passing local tests or a disposable PostgreSQL PoC is evidence of development co
 - The ADR registry/readiness material identifies the relevant ADRs as Proposed; no CI result changes that status.
 - GENI-ADR-005 and GENI-ADR-016 remain Proposed. PostgreSQL is the Project Owner-selected target, but production qualification and formal ADR acceptance remain separate gates.
 - PR #13, “PoC: enforce content rights and retained-content lifecycle”, was closed as superseded after branch comparison. The content-rights adapter and migrations 012/013 had identical blob SHAs on main; the main retained-content adapter/migration and service tests contain later shared-content-object deletion guards and broader regression coverage. Its 31-ahead/63-behind branch was not merged to avoid reintroducing older code.
+- Issue #20 is closed after the bounded synthetic orchestration acceptance checks; PR #21 is merged and adds conflicting fixture-report replay rejection. Repository issue/PR searches show no remaining open issues or pull requests at this audit snapshot.
 - The documentation registry and readiness report now record the exact-main verification above, with exact commit/run references and a clear separation between PoC evidence and production qualification.
 
 ## 7. Ordered execution plan
@@ -241,3 +242,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.26):** Refreshes exact-main audit and verification to `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`. Application CI `52093955791` passed 415 tests with Ruff and strict mypy; Documentation Validation `52093955801` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52093955906` passed 88 tests in 18.748 seconds and uploaded artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). Records the follow-up replay-input consistency guard and its Evidence/Analysis regression tests. No production capability, ADR acceptance, rights authorization, provider egress, or release qualification is implied.
+
+
+**Revision Note (v2.27):** Advances the inspected documentation snapshot to exact `main` commit `4659555d057ec31395e3a5812d325b1d6d36af16`, while retaining executable/test baseline `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`. The documentation-only registry synchronization does not change application behavior or the verified 415-test Application CI, 88-test PostgreSQL PoC, or successful Documentation Validation evidence. Records that issue #20 is closed, PR #21 is merged, and no open issues or PRs remain at inspection time. No production approval or capability activation is implied.
