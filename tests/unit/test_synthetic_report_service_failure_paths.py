@@ -100,19 +100,25 @@ class Idempotency:
 
 
 class RecordingRepository:
-    def __init__(self) -> None:
+    def __init__(self, *, fail_on_call: int | None = None) -> None:
+        self.fail_on_call = fail_on_call
         self.calls: list[object] = []
 
-    def append_evidence(self, command: EvidenceAppendDTO, *, uow: object) -> object:
+    def _record(self, command: object) -> None:
         self.calls.append(command)
+        if len(self.calls) == self.fail_on_call:
+            raise RuntimeError(f"append {self.fail_on_call} failed")
+
+    def append_evidence(self, command: EvidenceAppendDTO, *, uow: object) -> object:
+        self._record(command)
         return command.evidence
 
     def append_analysis(self, command: AnalysisAppendDTO, *, uow: object) -> object:
-        self.calls.append(command)
+        self._record(command)
         return command.analysis
 
     def append_report(self, command: ReportAppendDTO, *, uow: object) -> object:
-        self.calls.append(command)
+        self._record(command)
         return command.report
 
 
@@ -120,8 +126,9 @@ def make_service(
     *,
     uow: RecordingUnitOfWork,
     idempotency: Idempotency,
+    fail_on_append: int | None = None,
 ) -> tuple[SyntheticReportAppendService, RecordingRepository]:
-    repository = RecordingRepository()
+    repository = RecordingRepository(fail_on_call=fail_on_append)
     service = SyntheticReportAppendService(
         evidence=repository,  # type: ignore[arg-type]
         analyses=repository,  # type: ignore[arg-type]
@@ -152,6 +159,25 @@ def execute(service: SyntheticReportAppendService) -> None:
         analyses=(AnalysisAppendDTO(AnalysisFixture()),),
         report=ReportAppendDTO(ReportFixture()),
     )
+
+
+@pytest.mark.parametrize("failed_append", [1, 2, 3])
+def test_synthetic_report_service_rolls_back_when_repository_append_fails(
+    failed_append: int,
+) -> None:
+    uow = RecordingUnitOfWork()
+    idempotency = Idempotency()
+    service, repository = make_service(
+        uow=uow, idempotency=idempotency, fail_on_append=failed_append
+    )
+
+    with pytest.raises(RuntimeError, match=f"append {failed_append} failed"):
+        execute(service)
+
+    assert len(repository.calls) == failed_append
+    assert idempotency.complete_calls == 0
+    assert uow.commit_calls == 0
+    assert uow.rollback_calls == 1
 
 
 def test_synthetic_report_service_rolls_back_when_commit_fails() -> None:
