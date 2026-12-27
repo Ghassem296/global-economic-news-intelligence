@@ -15,6 +15,7 @@ from global_economic_news_intelligence.application.synthetic_report_service impo
     SyntheticReportAppendService,
 )
 from global_economic_news_intelligence.domain.contracts import CommandMetadata
+from global_economic_news_intelligence.exceptions import GeniError
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,8 +227,6 @@ def test_synthetic_report_service_rejects_preflight_authorization_before_opening
     service, repository = make_service(
         uow=uow, idempotency=idempotency, authorization=authorization
     )
-
-    from global_economic_news_intelligence.exceptions import GeniError
 
     with pytest.raises(GeniError, match="not authorized"):
         execute(service)
