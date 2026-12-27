@@ -3546,6 +3546,11 @@ asyncio.run(main())
         operation_id = await self._prepare_recovery_candidate()
 
         class SupersedingReconciler:
+            def __init__(self, schema: str) -> None:
+                self.schema = schema
+                self.asserted_id: uuid.UUID | None = None
+                self.new_lease: tuple[str, int, Any] = ("", 0, None)
+
             async def reconcile(self, requested_id: uuid.UUID) -> ReconciliationOutcome:
                 self.asserted_id = requested_id
                 other = await connect_to_schema(DATABASE_URL, self.schema)
@@ -3568,8 +3573,7 @@ asyncio.run(main())
                 await asyncio.sleep(0.5)
                 return ReconciliationOutcome.CONFIRMED_APPLIED
 
-        provider = SupersedingReconciler()
-        provider.schema = self.schema
+        provider = SupersedingReconciler(self.schema)
         worker = ExternalOperationRecoveryWorker(
             self.connection,
             provider,
