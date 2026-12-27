@@ -1196,6 +1196,7 @@ Source-specific rights and legal requirements must be verified before production
 | 1.5 | 2026-11-18 | Proposed | Defined deterministic content-scope and rights-assessment fingerprints, upstream-rights revocation propagation, fail-closed reauthorization, and atomic persistence requirements. | AI Architecture Assistant |
 | 1.6 | 2026-11-18 | Proposed | Clarified exact immutable artifact-byte hashing for text and binary media, timestamp precision, and identifier canonicalization. | AI Architecture Assistant |
 | 1.7 | 2026-11-26 | Proposed | Recorded the Project Owner's selection of source-aware mixed retention (Alternative C) while preserving the formal ADR acceptance and source-specific legal/contractual permission gates. | Project Owner direction recorded by AI Architecture Assistant |
+| 1.8 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 ---
 
