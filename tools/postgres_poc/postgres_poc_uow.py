@@ -89,5 +89,7 @@ class PostgreSQLUnitOfWorkFactory:
             # commit; issuing an explicit BEGIN here would nest redundantly.
             return PostgreSQLUnitOfWork(connection)
         except BaseException:
-            connection.close()
+            # Preserve the setup failure if closing the unusable connection also fails.
+            with suppress(BaseException):
+                connection.close()
             raise
