@@ -309,6 +309,7 @@ External legal, provider, and measured performance evidence must be added where 
 |---|---|---|---|---|
 | 1.0 | 2026-11-18 | Proposed | Expanded ADR proposal prepared for architecture review | AI Architecture Assistant |
 | 1.1 | 2026-11-18 | Proposed | Clarified that the embedding prototype follows formal acceptance, consistent with the staged implementation roadmap. | AI Architecture Assistant |
+| 1.2 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 **End of ADR**
 
