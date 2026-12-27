@@ -182,6 +182,31 @@ class PostgreSQLUnitOfWorkFailureTests(unittest.TestCase):
         connection.rollback.assert_called_once_with()
         connection.close.assert_called_once_with()
 
+    def test_uow_rejects_cross_thread_connection_access_and_commit(self) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        connection = Mock()
+        uow = PostgreSQLUnitOfWork(connection)
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            connection_future = executor.submit(lambda: uow.connection)
+            commit_future = executor.submit(uow.commit)
+            with self.assertRaisesRegex(RuntimeError, "cannot cross execution threads"):
+                connection_future.result()
+            with self.assertRaisesRegex(RuntimeError, "cannot cross execution threads"):
+                commit_future.result()
+
+        self.assertEqual(uow.state, "ACTIVE")
+        connection.commit.assert_not_called()
+        connection.rollback.assert_not_called()
+        connection.close.assert_not_called()
+
+        uow.rollback()
+
+        self.assertEqual(uow.state, "ROLLED_BACK")
+        connection.rollback.assert_called_once_with()
+        connection.close.assert_called_once_with()
+
     def test_rollback_error_is_not_masked_by_connection_close_error(self) -> None:
         connection = Mock()
         connection.rollback.side_effect = RuntimeError("rollback failed")
