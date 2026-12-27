@@ -3536,5 +3536,62 @@ asyncio.run(main())
         await self.connection.commit()
 
 
+    async def test_poc_55_recovery_worker_refuses_result_after_fencing_takeover(self) -> None:
+        from external_operation_recovery_worker import (
+            ExternalOperationRecoveryWorker,
+            ReconciliationOutcome,
+            RecoveryResult,
+        )
+
+        operation_id = await self._prepare_recovery_candidate()
+
+        class SupersedingReconciler:
+            async def reconcile(self, requested_id: uuid.UUID) -> ReconciliationOutcome:
+                self.asserted_id = requested_id
+                other = await connect_to_schema(DATABASE_URL, self.schema)
+                try:
+                    async with other.transaction():
+                        await other.execute(
+                            "UPDATE external_operation_leases SET expires_at = "
+                            "clock_timestamp() - interval '1 second' "
+                            "WHERE operation_id = %s",
+                            (requested_id,),
+                        )
+                        claim = await other.execute(
+                            "SELECT * FROM claim_external_operation_lease(%s, 'new-owner', 30)",
+                            (requested_id,),
+                        )
+                        self.new_lease = await claim.fetchone()
+                finally:
+                    await other.close()
+                # Allow the old worker's heartbeat to observe the new token.
+                await asyncio.sleep(0.5)
+                return ReconciliationOutcome.CONFIRMED_APPLIED
+
+        provider = SupersedingReconciler()
+        provider.schema = self.schema
+        worker = ExternalOperationRecoveryWorker(
+            self.connection,
+            provider,
+            owner_id="old-owner",
+            lease_seconds=1,
+        )
+        self.assertEqual(await worker.run_once(), RecoveryResult.LEASE_LOST)
+        self.assertEqual(provider.asserted_id, operation_id)
+        self.assertEqual(provider.new_lease[:2], ("new-owner", 4))
+
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "RECONCILIATION_REQUIRED")
+        attempts = await self.connection.execute(
+            "SELECT count(*) FROM external_attempts WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await attempts.fetchone())[0], 0)
+        await self.connection.commit()
+
+
 if __name__ == "__main__":
     unittest.main()
