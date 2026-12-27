@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.43  
+**Version:** 4.44  
 **Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13
@@ -985,11 +985,11 @@ The following remain open and block the corresponding implementation detail:
 
 #### 10.12.6 Executable SourceRecord baseline
 
-The current executable foundation implements an immutable `SourceRecord` and a read-only `SourceRepository.get_by_id` port. The record represents source identity, descriptive/configuration metadata, an opaque configuration version, activation state, optional context, non-secret JSON collection configuration, and server-owned timestamps. Its basic HTTP(S) URL checks reject embedded credentials, fragments, invalid ports, credential-like query parameters, whitespace, control characters, and backslashes. These checks are structural only and do not replace Document 08's DNS/redirect/SSRF/egress controls. Obvious credential-like configuration keys are rejected as defense in depth, but adapter schemas and trusted secret-reference handling remain separate responsibilities.
+The current executable foundation implements immutable `SourceRecord` and `SourceArticleIdentity` value objects plus a read-only `SourceRepository.get_by_id` port. `SourceArticleIdentity` validates the required canonical source identifier and normalization-ruleset version and structurally validates an optional canonical HTTP(S) URL. The enclosing repository call supplies `source_id`; equal identifier values across different Sources are valid and are not globally unique. The record represents source identity, descriptive/configuration metadata, an opaque configuration version, activation state, optional context, non-secret JSON collection configuration, and server-owned timestamps. Its basic HTTP(S) URL checks reject embedded credentials, fragments, invalid ports, credential-like query parameters, whitespace, control characters, and backslashes. These checks are structural only and do not replace Document 08's DNS/redirect/SSRF/egress controls. Obvious credential-like configuration keys are rejected as defense in depth, but adapter schemas and trusted secret-reference handling remain separate responsibilities.
 
 This implementation does not close the open items above. In particular, no `UpdateSourceConfiguration` change-set or `SourceCollectionQuery` cursor/filter contract is inferred; no concrete persistence adapter or source acquisition path is enabled. The SourceRepository port is deliberately read-only until the field-level command/query DTOs, authorization policy, and use-time network controls are approved and testable.
 
-These gaps must remain explicit. They must not be filled by silently choosing a provider, URL policy, identity algorithm, page-size limit, or credential mechanism.
+The executable value object intentionally does not choose or perform canonicalization, external-ID precedence, redirect resolution, collision remediation, or normalization-version migration. Those remain explicit policy/adapter decisions. These gaps must remain explicit. They must not be filled by silently choosing a provider, URL policy, identity algorithm, page-size limit, or credential mechanism.
 
 
 ### 10.13 Authorization crosswalk for first-slice operations (tranche v1.5)
@@ -1621,3 +1621,6 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 
 
 **Revision Note (v4.43):** Adds application-layer `EventMatchDecisionService` and `DuplicateDecisionService` for decision writes and ArticleEventLink activation/deactivation. These services perform authorization preflight and transaction-bound rechecks, claim and complete generic idempotency records in the same UnitOfWork as the decision mutation, replay identical completed requests, and reject same-key/different-payload reuse. The PostgreSQL PoC integration test verifies authorization revocation between checks, exact replay, key-reuse conflict, stale decision predecessor rejection, stale case-version rejection, and append-only decision/link history. EventMatch case creation/candidate evaluation and DuplicateCandidate evaluation remain PoC repository operations without production rights-aware application services; no matching algorithm, automatic duplicate classifier, transitive grouping, production source acquisition, or production adapter is enabled.
+
+
+**Revision Note (v4.44):** Adds an immutable executable `SourceArticleIdentity` value object with required canonical source identifier and normalization version plus optional structurally validated canonical URL. Tests enforce immutability, URL credential hygiene, and source-scoped rather than global identity semantics. Canonicalization, redirect handling, collision policy, and normalization migration remain intentionally unresolved; no source acquisition is enabled.

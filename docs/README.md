@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.33
+**Version:** 1.34
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -735,3 +735,6 @@ A documentation baseline should be approved only after these checks have been co
 
 
 **Revision Note (v1.33):** Refreshes the index date and records GENI-OPS-013 v1.11's current exact-main PostgreSQL PoC evidence boundary and the owner-fillable workload-profile worksheet. No workload target, ADR, production capability or release gate is approved by this index update.
+
+
+**Revision Note (v1.34):** Reflects GENI-IMPL-015 v4.44 SourceArticleIdentity implementation and its explicit boundary: immutable identity metadata only; no source collection or canonicalization policy is activated.

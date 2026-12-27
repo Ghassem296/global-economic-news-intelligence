@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.46  
+**Version:** 2.47  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `c990ba7802d7d0441ea0df22da0f6707ee732289`
+**Inspected exact-main repository commit:** `7ad43c7a71e6774f0787f2c3ef8d9df953bd8319`
 **Audited executable code/test commit:** `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -302,3 +302,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.46):** Refreshes the exact-main audit snapshot to `c990ba7802d7d0441ea0df22da0f6707ee732289` while retaining executable code/test baseline `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. Records exact-HEAD Application CI `52106560067` (415 tests), Documentation Validation `52106560113` (23 validator tests and repository-wide checks), and PostgreSQL PoC `52106560083` (105 tests in 25.827 seconds; artifact `17974414397`, SHA-256 `1dae049cea066e97f34ba3a86870510927199a340041837d0e9afcf425323b5e`). All results remain development/PoC evidence; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
+
+
+**Revision Note (v2.47):** Records the executable SourceArticleIdentity domain contract and its unit coverage. The object validates only the documented identifier/version fields and optional URL syntax; it does not invent canonicalization, redirect, collision, or migration policy. Source acquisition and production adapter gates remain closed.
