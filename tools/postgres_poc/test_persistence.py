@@ -3399,8 +3399,8 @@ asyncio.run(main())
     async def test_poc_52_recovery_worker_reconciles_applied_and_not_applied(self) -> None:
         from external_operation_recovery_worker import (
             ExternalOperationRecoveryWorker,
-            RecoveryResult,
             ReconciliationOutcome,
+            RecoveryResult,
         )
 
         class FixedReconciler:
@@ -3451,8 +3451,8 @@ asyncio.run(main())
     async def test_poc_53_recovery_worker_keeps_unknown_and_provider_errors_safe(self) -> None:
         from external_operation_recovery_worker import (
             ExternalOperationRecoveryWorker,
-            RecoveryResult,
             ReconciliationOutcome,
+            RecoveryResult,
         )
 
         class FixedReconciler:
