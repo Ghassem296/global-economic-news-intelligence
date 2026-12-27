@@ -2742,5 +2742,162 @@ asyncio.run(main())
         self.assertEqual((await counter.fetchone())[0], 1)
         await self.connection.commit()
 
+
+    async def test_poc_43_crash_after_external_effect_requires_reconciliation(
+        self,
+    ) -> None:
+        """A committed simulated remote effect is reconciled, never blindly retried."""
+        operation_id = uuid.uuid4()
+        effect_id = uuid.uuid4()
+        await self.connection.execute(
+            """
+            CREATE TABLE poc_external_effects (
+                effect_id UUID PRIMARY KEY,
+                operation_id UUID NOT NULL,
+                external_reference TEXT NOT NULL
+            )
+            """
+        )
+        await self.connection.commit()
+
+        child_environment = os.environ.copy()
+        child_environment["GENI_POC_SCHEMA"] = self.schema
+        child_environment["GENI_POC_OPERATION_ID"] = str(operation_id)
+        child_environment["GENI_POC_EFFECT_ID"] = str(effect_id)
+        child_script = r'''
+import asyncio
+import os
+import sys
+import uuid
+import psycopg
+
+async def connect():
+    connection = await psycopg.AsyncConnection.connect(
+        os.environ["GENI_POC_DATABASE_URL"]
+    )
+    schema = os.environ["GENI_POC_SCHEMA"]
+    await connection.execute(f'SET search_path TO "{schema}"')
+    return connection
+
+async def main():
+    operation_id = uuid.UUID(os.environ["GENI_POC_OPERATION_ID"])
+    effect_id = uuid.UUID(os.environ["GENI_POC_EFFECT_ID"])
+
+    # Persist intent before crossing the synthetic external boundary.
+    internal = await connect()
+    await internal.execute(
+        """
+        INSERT INTO external_operations (operation_id, operation_kind, status)
+        VALUES (%s, 'PUBLICATION', 'PENDING')
+        """,
+        (operation_id,),
+    )
+    await internal.execute(
+        """
+        UPDATE external_operations
+        SET status = 'IN_PROGRESS', version = version + 1
+        WHERE operation_id = %s AND status = 'PENDING'
+        """,
+        (operation_id,),
+    )
+    await internal.commit()
+    await internal.close()
+
+    # A separate connection models a remote system that committed its effect.
+    remote = await connect()
+    await remote.execute(
+        """
+        INSERT INTO poc_external_effects (effect_id, operation_id, external_reference)
+        VALUES (%s, %s, 'synthetic://publication/accepted')
+        """,
+        (effect_id, operation_id),
+    )
+    await remote.commit()
+    await remote.close()
+
+    # Kill the worker after the external commit but before recording its outcome.
+    sys.stdout.write("EFFECT_COMMITTED\n")
+    sys.stdout.flush()
+    await asyncio.Event().wait()
+
+asyncio.run(main())
+'''
+        worker = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            child_script,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env=child_environment,
+        )
+        try:
+            self.assertIsNotNone(worker.stdout)
+            committed = await asyncio.wait_for(worker.stdout.readline(), timeout=15)
+            self.assertEqual(committed, b"EFFECT_COMMITTED\n")
+            worker.kill()
+            await asyncio.wait_for(worker.wait(), timeout=15)
+        finally:
+            if worker.returncode is None:
+                worker.kill()
+                await worker.wait()
+            if worker.stderr is not None:
+                await worker.stderr.read()
+
+        operation = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await operation.fetchone())[0], "IN_PROGRESS")
+        effect_count = await self.connection.execute(
+            "SELECT count(*) FROM poc_external_effects WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await effect_count.fetchone())[0], 1)
+        attempts = await self.connection.execute(
+            "SELECT count(*) FROM external_attempts WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await attempts.fetchone())[0], 0)
+
+        # Recovery must mark the ambiguous operation for reconciliation first.
+        async with self.connection.transaction():
+            updated = await self.connection.execute(
+                """
+                UPDATE external_operations
+                SET status = 'RECONCILIATION_REQUIRED', version = version + 1
+                WHERE operation_id = %s AND status = 'IN_PROGRESS'
+                """,
+                (operation_id,),
+            )
+            self.assertEqual(updated.rowcount, 1)
+            await self.connection.execute(
+                """
+                INSERT INTO external_attempts
+                    (attempt_id, operation_id, attempt_number, attempt_type, outcome)
+                VALUES (%s, %s, 1, 'RECONCILE', 'RECONCILED_SUCCESS')
+                """,
+                (uuid.uuid4(), operation_id),
+            )
+
+        operation = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await operation.fetchone())[0], "SUCCEEDED")
+        attempts = await self.connection.execute(
+            """
+            SELECT attempt_type, outcome FROM external_attempts
+            WHERE operation_id = %s ORDER BY attempt_number
+            """,
+            (operation_id,),
+        )
+        self.assertEqual(await attempts.fetchall(), [("RECONCILE", "RECONCILED_SUCCESS")])
+        effect_count = await self.connection.execute(
+            "SELECT count(*) FROM poc_external_effects WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await effect_count.fetchone())[0], 1)
+        await self.connection.commit()
+
 if __name__ == "__main__":
     unittest.main()
