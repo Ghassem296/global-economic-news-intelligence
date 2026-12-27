@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.24  
+**Version:** 2.25  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
-**Audit date:** 2026-12-13  
+**Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `9658faad475fe08db57a6c8a93c17b97c3372916`
-**Audited executable code/test commit:** `4d798126aaf1375f891760b6be9789906e4f64a0`  
+**Inspected exact-main repository commit:** `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322`
+**Audited executable code/test commit:** `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -17,7 +17,7 @@
 
 ## 1. Executive finding
 
-GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a partial synthetic ArticleRevision-to-report integration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
+GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
 The inspected `main` repository HEAD is `9658faad475fe08db57a6c8a93c17b97c3372916`; the executable code/test snapshot is `4d798126aaf1375f891760b6be9789906e4f64a0`, because the intervening HEAD commit only synchronizes documentation. The executable code hardens `DuplicateDecisionService`: actor and authorization references repeated in the immutable decision payload must match authenticated command metadata before authorization, idempotency, or repository writes. Regression tests cover actor mismatch, authorization-reference mismatch, successful matching provenance, and PostgreSQL fixture parity. All three push-triggered workflows on exact HEAD succeeded: Application CI (`49123568066`), Documentation Validation (`49123568065`), and PostgreSQL persistence PoC (`49123568097`) all completed successfully on exact HEAD. The executable code/test snapshot is unchanged from `4d798126aaf1375f891760b6be9789906e4f64a0`; the three commits since the prior audit snapshot modify documentation only. No new test count or production-qualification claim is inferred from these reruns. This is authorization-provenance integrity hardening within the bounded synthetic decision workflow; no automated duplicate classification, production authorization adapter, source acquisition, economic assessment, production persistence, or publication capability is enabled. The output schema continues to require exactly one absolute-change metric and exactly one percentage-change metric, permits at most one consensus-surprise metric, and preserves output status/value consistency. The local metrics interface remains caller-supplied descriptive arithmetic only; it does not enable source ingestion, evidence verification, economic assessment, persistence, or publication. Existing authorized/idempotent candidate-evaluation foundations remain bounded and do not implement matching algorithms or clustering. No production adapters, rights-aware acquisition, or complete application-level orchestration are implied.
 
@@ -25,13 +25,13 @@ Passing CI or a disposable PoC does not accept a Proposed ADR, qualify productio
 
 ## 2. Exact-commit verification
 
-The inspected repository HEAD is `92bc721ccded26b188b6feeee9f1486c6a22f105`, and the executable code/test snapshot is `4d798126aaf1375f891760b6be9789906e4f64a0`. Application CI (`49120521909`) passed 395 tests, Documentation Validation (`49120521939`) passed, and PostgreSQL 18.7 / Python 3.15 disposable PoC (`49120521957`) passed 88 tests in 15.340 seconds and uploaded artifact `16679300260` (SHA-256 `f0b1caabc26dd4ce1310212ccc72213d74b9a0195952171504a00257984d76e5`). The changes add explicit authorization-provenance parity enforcement to duplicate-decision application writes and retain the full economic-observation status/value regression coverage.
+The current exact-HEAD verification is the three successful runs recorded in §1. The immediately preceding baseline `9658faad475fe08db57a6c8a93c17b97c3372916` is historical only. The new synthetic orchestration test suite verifies atomicity and replay behavior at the application layer; the PostgreSQL PoC remains an independent disposable test environment.
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 49120329268 | Success | 395 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 49120329192 | Success | 88 tests passed; artifact `16679140370` (SHA-256 `ea89a946a6021c2753d90ff6221dbbd883baf21492fed4c51f34a117a51943af`). |
-| Documentation Validation | 49120329265 | Success | Repository-wide documentation validation passed. |
+| Application CI | 49128331194 | Success | 413 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 49128331191 | Success | 88 tests passed; artifact `16682276331` (SHA-256 `a65a2d7dd85834b2f8c6380b89c3ef7a13eb72f3194173a0bac68098c0badadb`). |
+| Documentation Validation | 49128331158 | Success | Repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -54,7 +54,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 - A pure `domain/economic_metrics.py` module that computes descriptive absolute changes, percentage changes, and actual-versus-consensus surprises from explicit, finite Decimal observations. It preserves observation availability/conflict states and evidence lineage; it does not infer economic significance, impact, causality, or forecast probability, and does not resolve GENI-ADR-019.
 - A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
 - Extensive architecture, security, privacy, source-rights, data-model, API, roadmap, ADR and readiness documentation.
-- A synthetic integration test connects ArticleRevisionService to PoC-only EventMatch, duplicate, Evidence, Analysis, and Report repositories. It persists event candidate evaluations and linear decisions, activates ArticleEventLink only from an effective MATCH decision, deactivates it only through a successor non-MATCH decision, persists pairwise duplicate decisions with linear supersession, and persists Evidence/Analysis/Report aggregates with provenance links. Stale versions/predecessors are rejected and append-only records are protected by database triggers. Candidate scores and decisions are supplied synthetic fixtures; the event is pre-seeded and report composition remains test support. This is a bounded persistence proof, not a production application workflow.
+- A bounded synthetic application orchestration service now composes ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and in-transaction revalidation, exact provenance closure, idempotency recording, one commit on success, and full rollback on injected failures. Tests cover identical replay, same-key/different-request conflict, changed report-input replay conflict, stale versions, and fail-closed authorization. This closes the approved fixture-only application-orchestration tranche; it does not enable production adapters or external side effects.
 - Automated application CI and documentation validation.
 
 ## 4. Explicitly absent or not production-qualified
@@ -68,7 +68,7 @@ The repository README and readiness/ADR documents explicitly preserve these boun
 5. No production authoritative rights-evidence/assessment adapter or complete rights-revocation propagation.
 6. No provider-backed LLM execution or external source-content egress.
 7. No completed economic-analysis workflow or production report generator/persistence. The fixture-only composer serializes supplied completed analyses into a typed manifest; it does not perform economic inference, persist reports, or authorize publication. Publication and delivery clients remain absent.
-8. No complete application-level vertical slice. The isolated PostgreSQL PoC now persists Article/ArticleRevision, EventMatch candidate/decision history, gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate/Decision history, Evidence/locations, Analysis/inputs/evidence links, and Report/provenance links. Stale case versions and stale decision predecessors are rejected; decision/evaluation/association records are append-only. Candidate scores and decisions are synthetic inputs, Event is pre-seeded fixture data, and report composition is test support. No automatic matching/classification algorithm, application orchestration service, or production adapter is implemented.
+8. The approved bounded synthetic ArticleRevision-to-Report application-orchestration tranche is now implemented and verified on main. The separate PostgreSQL PoC persists Article/ArticleRevision, EventMatch candidate/decision history, gated ArticleEventLink activation/deactivation, pairwise DuplicateCandidate/Decision history, Evidence/locations, Analysis/inputs/evidence links, and Report/provenance links. Candidate scores and decisions remain supplied synthetic inputs, Event is pre-seeded, and the PostgreSQL adapters remain PoC-only. No automatic matching/classification algorithm, production adapter, source acquisition, provider integration, or production workflow is implemented.
 9. No approved workload profile and predeclared numeric capacity/availability/RPO/RTO thresholds.
 10. No accepted open-source software license; public repository visibility is not a license.
 
@@ -82,7 +82,7 @@ The requested completion of all project phases is tracked against the repository
 |---|---|---|
 | Repository foundation and CI | Implemented and verified | Continue routine maintenance and exact-commit verification. |
 | Descriptive economic-metrics interchange | Implemented as a local-only calculation boundary | Economic interpretation, methodology, evidence verification, persistence, and report integration remain separate capabilities. |
-| Synthetic ArticleRevision-to-report persistence proof | Partial PoC only | Complete approved field-level DTO/query schemas and application-level orchestration tests; keep PoC adapters isolated. |
+| Synthetic ArticleRevision-to-Report orchestration | Bounded fixture-only application orchestration implemented and verified | Keep production adapters and external effects disabled; complete independent DTO/query, policy, rights, privacy, security, and release gates before expanding scope. |
 | Event identity, matching, and duplicate evaluation | Candidate/decision foundations exist; automated policy is not implemented | Resolve matching/identity ADRs and policy contracts before enabling algorithms or automated decisions. |
 | Production persistence and operations | Not production-qualified | Accept applicable ADRs; approve workload thresholds; qualify migrations, security, backup/restore, recovery, key custody, and operations. |
 | Source acquisition, rights, privacy, and provider processing | Disabled / gated | Obtain operation- and source-specific authorization, implement authoritative rights/privacy controls, and qualify revocation/retention handling. |
@@ -121,7 +121,7 @@ Passing local tests or a disposable PostgreSQL PoC is evidence of development co
 
 1. GENI-IMPL-015 v4.43 is approved for the bounded synthetic first-slice scope. Complete the remaining field-level DTO/query schemas and authorization grants/policy-administration contracts before their corresponding operations are implemented.
 2. Implement only against synthetic or explicitly authorized fixtures.
-3. Promote the bounded PoC proof into application-level orchestration only after remaining DTO/query schemas, authorization grants/policy-administration, and approved matching/duplicate evaluation policy are completed. Preserve transaction, idempotency, provenance, uncertainty, and fail-closed rights boundaries; keep the PoC adapters out of the production package.
+3. The bounded synthetic application-level orchestration is implemented and verified in issue #20. Do not expand it into production source acquisition, automatic matching/duplicate decisions, provider egress, or publication until their separate DTO/query, authorization, rights, privacy, policy, and ADR gates are closed. Preserve transaction, idempotency, provenance, uncertainty, and fail-closed boundaries; keep the PoC adapters out of the production package.
 4. Add integration tests for duplicate identity races, append-only revision behavior, event/evidence/report aggregate atomicity, authorization/rights revocation races, rollback, and recovery.
 5. Keep real source collection, LLM egress, automatic event creation/matching, material review actions, publication and delivery disabled until their specific ADR, rights, privacy, security, and operational gates pass.
 
@@ -146,7 +146,7 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 ---
 
-**Conclusion:** GENI has a green-tested development foundation, a useful isolated PostgreSQL correctness PoC, and a hardened local descriptive-metrics interchange. It does not yet have a complete application-level vertical slice or a production news-intelligence service. The phase table above is the current closure ledger; production ingestion, economic assessment, publication, and delivery remain gated until their independent contracts, approvals, and qualifications are satisfied.
+**Conclusion:** GENI now has a green-tested development foundation and a completed bounded synthetic ArticleRevision-to-Report application-orchestration tranche, alongside an isolated PostgreSQL correctness PoC and local descriptive-metrics interchange. This is not a production news-intelligence service. Production ingestion, economic assessment, provider processing, publication, and delivery remain gated until their independent contracts, approvals, and qualifications are satisfied.
 
 
 **Revision Note (v1.1):** Updates the audit after merging PR #15, records PR #13's closure as superseded following exact blob/diff comparison with main, and records the verified Node.js 24 upload-artifact v7.0.2 SHA in the maintenance work. The workflow upgrade remains pending exact-commit CI verification; no production capability or ADR status changes.
@@ -235,3 +235,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 **Revision Note (v2.23):** Refreshes the exact-main audit to `68de7672962cef8a48f900c030199430ae9067fa`. Application CI (`49121282036`), Documentation Validation (`49121282072`), and PostgreSQL persistence PoC (`49121281959`) all completed successfully on that exact HEAD. The three commits since the prior audit snapshot modify documentation only; the executable code/test snapshot remains `4d798126aaf1375f891760b6be9789906e4f64a0`. No new test count, ADR acceptance, rights authorization, production qualification, or capability activation is inferred.
 
 **Revision Note (v2.24):** Refreshes the inspected exact-main repository HEAD to `9658faad475fe08db57a6c8a93c17b97c3372916`. Application CI (`49123568066`), Documentation Validation (`49123568065`), and PostgreSQL persistence PoC (`49123568097`) all completed successfully on that exact HEAD. The commits since the executable baseline are documentation-only; executable code/tests remain at `4d798126aaf1375f891760b6be9789906e4f64a0`. The documentation-validator failure on the intermediate registry-stale commit was corrected before this verified HEAD. No new test count, ADR acceptance, rights authorization, production qualification, or capability activation is inferred.
+
+
+**Revision Note (v2.25):** Refreshes the exact-main audit to `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322` (2026-12-27). Exact-HEAD Application CI `49128331194` passed 413 tests with Ruff and strict mypy; Documentation Validation `49128331158` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49128331191` passed 88 tests and uploaded artifact `16682276331` (SHA-256 `a65a2d7dd85834b2f8c6380b89c3ef7a13eb72f3194173a0bac68098c0badadb`). Records the completed bounded synthetic ArticleRevision-to-Report application orchestration and closure of issue #20. No production capability, ADR acceptance, source/content permission, provider egress, or release qualification is implied.
