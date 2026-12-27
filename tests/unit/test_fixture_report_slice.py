@@ -205,3 +205,20 @@ def test_confidence_accepts_finite_numeric_values_without_calibration_assumption
         replace(request.analyses[0], confidence=float("nan"))
     with pytest.raises(ValueError, match="finite number or None"):
         replace(request.analyses[0], confidence=True)
+
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("source_reference", "https://publisher.example/article", "synthetic://fixture/"),
+        ("origin", "PUBLISHER_WEB", "SYNTHETIC_FIXTURE"),
+        ("rights_assessment_reference", "rights-assessment:real", "fixture-rights:"),
+    ],
+)
+def test_evidence_fixture_rejects_non_synthetic_provenance(
+    field: str, value: str, message: str
+) -> None:
+    evidence = _request().evidence[0]
+    with pytest.raises(ValueError, match=message):
+        replace(evidence, **{field: value})
