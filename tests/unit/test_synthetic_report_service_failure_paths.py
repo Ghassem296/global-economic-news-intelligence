@@ -79,8 +79,11 @@ class Authorization:
 
 
 class Idempotency:
-    def __init__(self, *, fail_complete: bool = False) -> None:
+    def __init__(
+        self, *, fail_complete: bool = False, replay_resource: str | None = None
+    ) -> None:
         self.fail_complete = fail_complete
+        self.replay_resource = replay_resource
         self.claim_calls = 0
         self.complete_calls = 0
 
@@ -93,7 +96,7 @@ class Idempotency:
         uow: object,
     ) -> None:
         self.claim_calls += 1
-        return None
+        return self.replay_resource
 
     def complete(
         self,
@@ -191,7 +194,30 @@ def test_synthetic_report_service_rolls_back_when_repository_append_fails(
     assert uow.rollback_calls == 1
 
 
-def test_synthetic_report_service_rolls_back_when_commit_fails() -> None:
+def test_synthetic_report_service_returns_verified_idempotency_replay_without_appends() -> None:
+    uow = RecordingUnitOfWork()
+    idempotency = Idempotency(replay_resource="command-original")
+    service, repository = make_service(uow=uow, idempotency=idempotency)
+
+    result = service.execute(
+        metadata=make_metadata(),
+        evidence=(EvidenceAppendDTO(EvidenceFixture()),),
+        analyses=(AnalysisAppendDTO(AnalysisFixture()),),
+        report=ReportAppendDTO(ReportFixture()),
+    )
+
+    assert result.batch_id == "command-original"
+    assert result.evidence_ids == ("evidence-1",)
+    assert result.analysis_ids == ("analysis-1",)
+    assert result.report_id == "report-1"
+    assert repository.calls == []
+    assert idempotency.claim_calls == 1
+    assert idempotency.complete_calls == 0
+    assert uow.commit_calls == 0
+    assert uow.rollback_calls == 1
+
+
+def test_synthetic_report_service_rolls_back_when_commit_fails() -> None
     uow = RecordingUnitOfWork(fail_commit=True)
     idempotency = Idempotency()
     service, repository = make_service(uow=uow, idempotency=idempotency)
