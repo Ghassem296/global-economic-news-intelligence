@@ -695,7 +695,7 @@ async def main():
     await connection.execute(
         "UPDATE counters SET value = value + 1 WHERE counter_name = 'writes'"
     )
-    sys.stdout.write("READY\\n")
+    sys.stdout.write("READY\n")
     sys.stdout.flush()
     await asyncio.Event().wait()
 
@@ -712,7 +712,7 @@ asyncio.run(main())
         try:
             self.assertIsNotNone(worker.stdout)
             ready = await asyncio.wait_for(worker.stdout.readline(), timeout=15)
-            self.assertEqual(ready, b"READY\\n")
+            self.assertEqual(ready, b"READY\n")
             # This is an OS-level process termination, not a Python exception or
             # graceful connection close; PostgreSQL must roll back its open tx.
             worker.kill()
