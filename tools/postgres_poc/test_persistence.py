@@ -673,7 +673,7 @@ class PostgreSQLPersistencePoCTests(unittest.IsolatedAsyncioTestCase):
         child_environment = os.environ.copy()
         child_environment["GENI_POC_SCHEMA"] = self.schema
         child_environment["GENI_POC_IDEMPOTENCY_KEY"] = key
-        child_script = """
+        child_script = r"""
 import asyncio
 import os
 import sys
