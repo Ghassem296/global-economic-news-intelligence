@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.32  
+**Version:** 2.33  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `662d6aa8f5558d2a2786dc64a6fbd1c5ab15a557`
-**Audited executable code/test commit:** `674f8db8eccf131bff69524a7d774c15e920b3e3`  
+**Inspected exact-main repository commit:** `579ecc923e0c24ce92b42af30202ca0e0ac4f8e5`
+**Audited executable code/test commit:** `579ecc923e0c24ce92b42af30202ca0e0ac4f8e5`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -260,3 +260,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.32):** Distinguishes current documentation-only `main` HEAD `662d6aa8f5558d2a2786dc64a6fbd1c5ab15a557` from executable code/test baseline `674f8db8eccf131bff69524a7d774c15e920b3e3`. All three workflows succeeded on exact current HEAD: Application CI `52096824836` passed 415 tests, Documentation Validation `52096824873` succeeded, and PostgreSQL 18.7 / Python 3.15 disposable PoC `52096824882` passed 91 tests in 21.713 seconds and uploaded artifact `17971395460`. The documentation-only commits do not alter executable behavior. Process-kill recovery remains PoC evidence only and does not qualify production crash recovery, external side-effect exactly-once behavior, backup/restore, or operational RPO/RTO.
+
+
+**Revision Note (v2.33):** Adds three crash-window regressions at exact-main executable commit `579ecc923e0c24ce92b42af30202ca0e0ac4f8e5`. Test 41 kills a worker before commit and verifies rollback/retry; test 42 kills the worker after commit but before acknowledgement and verifies the durable completed result is replayed with no duplicate local effect; test 43 kills a worker after a separate-transaction synthetic external effect but before outcome recording, then requires reconciliation to reach SUCCEEDED without repeating that effect. Application CI `52097749692` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52097749629` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `52097749660` passed 93 tests in 22.886 seconds and uploaded artifact `17971795353`. The external boundary is simulated within the disposable PostgreSQL test environment; it is not evidence of integration with a real provider or a distributed exactly-once guarantee. Production recovery, external provider reconciliation, backup/restore, and operational RPO/RTO remain unqualified.
