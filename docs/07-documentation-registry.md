@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.53
+**Version:** 16.54
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -1183,3 +1183,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.53):** Registers GENI-AUDIT-018 v2.39 and GENI-READY-016 v5.88 against executable commit `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`. The new PoC recovery worker claims eligible expired reconciliation work with a fencing token, invokes an injected read-only provider reconciliation interface, and safely records applied, not-applied, or indeterminate results. Migration 022 keeps indeterminate reconciliation non-terminal; tests 52–53 cover those outcomes and provider lookup exceptions. Application CI `52102674280` passed 415 tests; Documentation Validation `52102674251` passed 23 tests; PostgreSQL 18.7 / Python 3.15 PoC `52102674210` passed 103 tests in 25.018 seconds and uploaded artifact `17973297336` (SHA-256 `42b27c21db9ba7a8f395a49c2247de7a9e4746a2f56c5970ba775c02e87154f5`). The recovery worker remains a PoC component, not a production service or provider integration; no external exactly-once guarantee, production scheduler, or operational qualification is implied.
+
+
+**Revision Note (v16.54):** Registers GENI-AUDIT-018 v2.40 and GENI-READY-016 v5.89. Corrected both controlled documents to identify executable code/test baseline `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`; clarified that the newly implemented recovery worker is an isolated PoC component rather than a production recovery service. Application CI `52102674280`, Documentation Validation `52102674251`, and PostgreSQL PoC `52102674210` all passed on that code/test baseline; the PostgreSQL suite passed 103 tests and uploaded artifact `17973297336`. No production readiness or external exactly-once guarantee is implied.
