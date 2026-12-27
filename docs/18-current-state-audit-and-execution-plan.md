@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.47  
+**Version:** 2.48  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `7ad43c7a71e6774f0787f2c3ef8d9df953bd8319`
-**Audited executable code/test commit:** `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`  
+**Inspected exact-main repository commit:** `6e5796f3177ca15e0cc69b348baa90c1892bec9b`
+**Audited executable code/test commit:** `6e5796f3177ca15e0cc69b348baa90c1892bec9b` (fresh CI validation pending)  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -305,3 +305,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.47):** Records the executable SourceArticleIdentity domain contract and its unit coverage. The object validates only the documented identifier/version fields and optional URL syntax; it does not invent canonicalization, redirect, collision, or migration policy. Source acquisition and production adapter gates remain closed.
+
+
+**Revision Note (v2.48):** Refreshes the audited code/test snapshot to `6e5796f3177ca15e0cc69b348baa90c1892bec9b`, records the SourceArticleIdentity implementation and its tests, and explicitly leaves fresh CI validation pending. The previous fully green baseline remains separately recorded in v2.46; no new test success is claimed.

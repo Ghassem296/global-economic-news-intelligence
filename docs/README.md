@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.34
+**Version:** 1.35
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -726,7 +726,7 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.33  
+**Version:** 1.35  
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -738,3 +738,6 @@ A documentation baseline should be approved only after these checks have been co
 
 
 **Revision Note (v1.34):** Reflects GENI-IMPL-015 v4.44 SourceArticleIdentity implementation and its explicit boundary: immutable identity metadata only; no source collection or canonicalization policy is activated.
+
+
+**Revision Note (v1.35):** Synchronizes the documentation index footer and controlled registry entry with the current GENI-IMPL-015 source-identity contract and validation-pending snapshot.

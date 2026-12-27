@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.44  
+**Version:** 4.45  
 **Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13
@@ -1478,7 +1478,7 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 ---
 
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.43  
+**Version:** 4.45  
 **Status:** Proposed — Pending Project Owner Approval  
 **Last Updated:** 2026-11-28
 
@@ -1624,3 +1624,6 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 
 
 **Revision Note (v4.44):** Adds an immutable executable `SourceArticleIdentity` value object with required canonical source identifier and normalization version plus optional structurally validated canonical URL. Tests enforce immutability, URL credential hygiene, and source-scoped rather than global identity semantics. Canonicalization, redirect handling, collision policy, and normalization migration remain intentionally unresolved; no source acquisition is enabled.
+
+
+**Revision Note (v4.45):** Corrects the controlled footer version to match the document header and updates the source-identity contract documentation. No scope or approval status changes.
