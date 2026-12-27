@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.30  
+**Version:** 2.31  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`
-**Audited executable code/test commit:** `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`  
+**Inspected exact-main repository commit:** `674f8db8eccf131bff69524a7d774c15e920b3e3`
+**Audited executable code/test commit:** `674f8db8eccf131bff69524a7d774c15e920b3e3`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -49,7 +49,7 @@ The executable code baseline `cb554bfc591cf565cf276879bdfa714767dcf206` passed e
 - CLI with version/readiness and local descriptive-metrics commands, validated configuration, safe error primitives, allowlisted structured logging.
 - Pure domain lifecycle policies and dependency-boundary tests.
 - ArticleRevision payload/rights-scope fingerprints and a service-level application contract.
-- PostgreSQL-only disposable proof-of-concept adapters, migrations, and integration tests.
+- PostgreSQL-only disposable proof-of-concept adapters, migrations, and integration tests. A new process-level recovery regression (`test_poc_41_process_kill_rolls_back_uncommitted_claim_and_effect`) hard-kills a worker while its idempotency claim and local database effect are uncommitted, verifies PostgreSQL rollback, retries from a fresh worker process, and proves exactly one committed effect plus completed-result replay.
 - Technology-neutral EvidenceRepository, AnalysisRepository and ReportRepository ports with statically checked structural conformance tests; these define no unresolved DTO schemas or production adapters.
 - A pure `domain/economic_metrics.py` module that computes descriptive absolute changes, percentage changes, and actual-versus-consensus surprises from explicit, finite Decimal observations. It preserves observation availability/conflict states and evidence lineage; it does not infer economic significance, impact, causality, or forecast probability, and does not resolve GENI-ADR-019.
 - A deterministic report-composition helper in `tests/unit/fixture_report_slice.py`, tested with synthetic inputs only; it emits a structured report-content manifest with typed sections and exact ReportEvent/ArticleRevision/Analysis/Evidence lineage links, validates provenance scope closure, preserves independent assessment types, rejects duplicate/unreferenced evidence links, validates finite numeric confidence without calibration assumptions, and fingerprints template plus exact input lineage.
@@ -254,3 +254,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.30):** Records the UTC-instant retention fix and DST-fold regression coverage at exact-main commit `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`. Application CI `52095817235` passed 415 tests in 0.96 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095817161` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095817189` passed 90 tests in 14.060 seconds and uploaded artifact `17970592078` (SHA-256 `217f17fb4a8a92ac4f428cd017fb8694d6abc9b88413ad68c915d2eec6c62f10`). All three workflows succeeded on the same commit. The planner remains PoC-only and never deletes backups; no production retention policy, backup qualification, or capability activation is implied.
+
+
+**Revision Note (v2.31):** Records the process-level crash-recovery regression at exact-main code/test commit `674f8db8eccf131bff69524a7d774c15e920b3e3`. Application CI `52096564552` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52096564516` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52096564592` passed 91 tests in 20.432 seconds and uploaded artifact `17971185915`. The new test kills a separate worker process with an open transaction, verifies rollback of both the claim and database effect, retries from the test process, and confirms one effect and exact idempotent replay. This is disposable PostgreSQL PoC evidence only; it does not qualify production crash recovery, external side-effect delivery, backup/restore, or operational RPO/RTO.
