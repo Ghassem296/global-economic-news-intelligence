@@ -342,3 +342,33 @@ def test_synthetic_append_service_replay_returns_original_batch_identifier() -> 
     assert replay.batch_id == "fixture-batch-1"
     assert len(factory.items) == 2
     assert len(store.evidence) == len(store.analyses) == len(store.reports) == 1
+
+
+
+def test_synthetic_append_replay_is_bound_to_original_authorization_context() -> None:
+    service, _, authorization, idempotency, factory, metadata, evidence, analyses, report = (
+        _append_service()
+    )
+    service.execute(
+        metadata=metadata, evidence=evidence, analyses=analyses, report=report
+    )
+    retry_metadata = replace(metadata, command_id="fixture-batch-retry")
+    service.execute(
+        metadata=retry_metadata, evidence=evidence, analyses=analyses, report=report
+    )
+
+    assert authorization.calls[0][1] == authorization.calls[1][1]
+    assert (
+        idempotency.entries[(metadata.idempotency_scope, metadata.idempotency_key)][0]
+        == service._fingerprint(metadata, evidence, analyses, report)
+    )
+
+    different_actor = replace(retry_metadata, actor_reference="fixture-other-actor")
+    with pytest.raises(ValueError, match="idempotency key payload conflict"):
+        service.execute(
+            metadata=different_actor,
+            evidence=evidence,
+            analyses=analyses,
+            report=report,
+        )
+    assert factory.items[-1].rolled_back
