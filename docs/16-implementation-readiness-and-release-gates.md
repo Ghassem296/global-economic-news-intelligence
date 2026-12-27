@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.74  
+**Version:** 5.75  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
-**Last Updated:** 2026-12-13  
-**Baseline:** Inspected exact-main repository HEAD `9658faad475fe08db57a6c8a93c17b97c3372916`; executable code/test snapshot `4d798126aaf1375f891760b6be9789906e4f64a0`. On exact HEAD, Application CI `49123568066`, Documentation Validation `49123568065`, and PostgreSQL persistence PoC `49123568097` all completed successfully. The three commits since the prior audit snapshot modify documentation only; executable code/tests remain at `4d798126aaf1375f891760b6be9789906e4f64a0`. No new test count or production-qualification claim is inferred. Duplicate-decision application writes reject payload actor/authorization references that differ from authenticated command metadata. This is bounded integrity hardening only; no automated duplicate classifier, production authorization adapter, source acquisition, complete application orchestration, or production qualification is implied.
+**Last Updated:** 2026-12-27  
+**Baseline:** Inspected exact-main repository HEAD `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322` (2026-12-13). Application CI run `49128331194` passed Ruff, strict mypy, and 413 pytest tests; Documentation Validation run `49128331158` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC run `49128331191` passed 88 tests and uploaded artifact `16682276331` (SHA-256 `a65a2d7dd85834b2f8c6380b89c3ef7a13eb72f3194173a0bac68098c0badadb`). The bounded synthetic ArticleRevision-to-Report orchestration now participates in one caller-owned UnitOfWork, commits once on success, rolls back all writes on injected failures, verifies exact provenance closure, and rejects conflicting replay. This evidence closes only the synthetic fixture tranche; production adapters, source acquisition, provider egress, production authorization, economic assessment, publication, delivery, and production qualification remain outside scope.
 
 ---
 
@@ -27,11 +27,11 @@ A published file, passing documentation check, or merged change is not by itself
 
 ## 2. Assessment result
 
-**Overall status: FOUNDATION IMPLEMENTED; NOT READY for the complete first vertical slice or production operation.**
+**Overall status: FOUNDATION IMPLEMENTED; bounded synthetic ArticleRevision-to-Report orchestration verified; NOT READY for production operation or complete product capability.**
 
 The current inspected repository HEAD is `9658faad475fe08db57a6c8a93c17b97c3372916`; executable code/tests remain at `4d798126aaf1375f891760b6be9789906e4f64a0` because the latest HEAD-only change is documentation maintenance. All three push-triggered workflows passed on the exact HEAD: Application CI run `49123568066`, Documentation Validation run `49123568065`, and PostgreSQL disposable PoC run `49123568097`. The intervening commits are documentation-only; executable code/tests remain at `4d798126aaf1375f891760b6be9789906e4f64a0`. No new test count or qualification claim is inferred. These checks verify the repository snapshot, not production readiness.
 
-The inspected exact-main repository HEAD is `92bc721ccded26b188b6feeee9f1486c6a22f105`; executable code/test snapshot remains `4d798126aaf1375f891760b6be9789906e4f64a0` because the intervening commits synchronize documentation only. Exact-HEAD Application CI (`49120521909`) passed 395 tests, Documentation Validation (`49120521939`) succeeded, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49120521957`) passed 88 tests in 15.340 seconds with artifact `16679300260` (SHA-256 `f0b1caabc26dd4ce1310212ccc72213d74b9a0195952171504a00257984d76e5`). The executable baseline includes economic-observation status/value invariants and duplicate-decision actor/authorization provenance parity. These changes strengthen bounded synthetic and local-only capabilities; they do not complete production adapters, source acquisition, application orchestration, or production qualification. All production readiness gates and Proposed ADR statuses remain unchanged.
+The prior exact-main repository snapshot `92bc721ccded26b188b6feeee9f1486c6a22f105` is historical evidence and is superseded by the verified synthetic orchestration baseline above. Exact-HEAD Application CI (`49120521909`) passed 395 tests, Documentation Validation (`49120521939`) succeeded, and the PostgreSQL 18.7 / Python 3.15 disposable PoC (`49120521957`) passed 88 tests in 15.340 seconds with artifact `16679300260` (SHA-256 `f0b1caabc26dd4ce1310212ccc72213d74b9a0195952171504a00257984d76e5`). The executable baseline includes economic-observation status/value invariants and duplicate-decision actor/authorization provenance parity. These changes strengthen bounded synthetic and local-only capabilities; they do not complete production adapters, source acquisition, application orchestration, or production qualification. All production readiness gates and Proposed ADR statuses remain unchanged.
 
 The repository is no longer documentation-only. It now contains an installable Python package, a minimal CLI, pure domain lifecycle policies, unit tests, Ruff/mypy configuration, and a dedicated application CI workflow.
 
@@ -770,3 +770,6 @@ If new evidence changes readiness, update this document and the affected source-
 **Revision Note (v5.73):** Refreshes readiness evidence to exact-main HEAD `68de7672962cef8a48f900c030199430ae9067fa`; all three workflows succeeded (Application CI `49121282036`, Documentation Validation `49121282072`, PostgreSQL PoC `49121281959`). Executable code/tests remained at `4d798126aaf1375f891760b6be9789906e4f64a0`. No new test count or production qualification is inferred.
 
 **Revision Note (v5.74):** Refreshes readiness evidence to exact-main HEAD `9658faad475fe08db57a6c8a93c17b97c3372916`; Application CI `49123568066`, Documentation Validation `49123568065`, and PostgreSQL PoC `49123568097` all succeeded. The executable code/test snapshot remains `4d798126aaf1375f891760b6be9789906e4f64a0`; this documentation/registry maintenance does not close the first-slice DTO, authorization-policy, ADR, rights, privacy, security, or production-qualification gates. No ADR acceptance or capability activation is implied.
+
+
+**Revision Note (v5.75):** Refreshes readiness to exact-main commit `b3e2895e83b3b2cb76b30cb7ea145dc2e6995322`. Application CI `49128331194` passed 413 tests with Ruff and strict mypy; Documentation Validation `49128331158` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `49128331191` passed 88 tests and uploaded artifact `16682276331` (SHA-256 `a65a2d7dd85834b2f8c6380b89c3ef7a13eb72f3194173a0bac68098c0badadb`). Records completion of the bounded synthetic ArticleRevision-to-Report orchestration and closure of issue #20. This does not authorize real source acquisition, content retention, provider egress, production grants/adapters, economic methodology, publication, delivery, or deployment; all independent ADR and production gates remain unchanged.
