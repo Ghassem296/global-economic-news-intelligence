@@ -238,7 +238,7 @@ The PostgreSQL qualification test method, workload-profile template, mandatory c
 
 The latest verified exact-main executable baseline is `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` (2026-12-27). Application CI run `52093955791` passed 415 tests with lockfile verification, Ruff, and strict mypy. Documentation Validation run `52093955801` succeeded. PostgreSQL 18.7 / Python 3.15 disposable PoC run `52093955906` passed 88 tests in 18.748 seconds and uploaded artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). The exact-main PoC exercises migration, integrity, transaction, concurrency, idempotency, lease/fencing, authorization/rights revocation serialization, backup/restore, least-privilege roles, and recovery behaviors using synthetic data and a disposable database. Application CI independently verifies the Python application/test suite; it is not PostgreSQL production qualification.
 
-This exact-main result supersedes the older development-branch-only evidence previously cited in this section. All adapters/migrations remain isolated PoC experiments, not production schema or production infrastructure. The evidence does not establish an approved representative workload profile or numeric thresholds, production key custody/rotation, production retention enforcement, shared-object reference counting, derived-artifact invalidation, off-site/immutable protection, restore authorization, full cluster/tablespace/configuration/secret recovery, formal security review, production toolchain approval, or formal ADR acceptance. The ADR is Accepted; production qualification remains open.
+This exact-main result supersedes the older development-branch-only evidence previously cited in this section. All adapters/migrations remain isolated PoC experiments, not production schema or production infrastructure. The evidence does not establish an approved representative workload profile or numeric thresholds, production key custody/rotation, production retention enforcement, shared-object reference counting, derived-artifact invalidation, off-site/immutable protection, restore authorization, full cluster/tablespace/configuration/secret recovery, formal security review, or production toolchain approval. The ADR is Accepted; production qualification remains open.
 
 The PoC must test the persistence semantics required by GENI-ADR-016, including atomic idempotency state, lease ownership, fencing, unknown-outcome recovery, and stale-worker rejection. GENI-ADR-016 is separately Accepted; production qualification remains a separate gate: the PoC may validate candidate-engine behavior against the proposed contract, but it does not accept ADR-016 or authorize production durable execution.
 
@@ -257,10 +257,10 @@ The PoC may use a separately documented, disposable experimental stack to execut
 - Measure operation-class throughput/latency, lock contention, async behavior, resource use, migration, backup/restore, crash recovery, and operational effort under controlled and recorded configurations.
 - Retain raw outputs, failed runs, exact environment/configuration, commit SHA, and a reproducible analysis; do not report unrun tests as passing.
 - Document PostgreSQL-specific constraints and migration implications; PostgreSQL is the owner-selected target, while qualification and production acceptance remain pending.
-- Permit provisional PostgreSQL/driver/query-layer/migration/async candidates only inside a disposable, separately scoped PoC environment; record exact versions and evidence, and do not promote them to production dependencies or architecture before formal ADR acceptance.
+- Permit provisional PostgreSQL/driver/query-layer/migration/async candidates only inside a disposable, separately scoped PoC environment; record exact versions and evidence, and do not promote them to production dependencies or architecture without separate production-tooling approval and qualification.
 
 ### 10.2 Migration or Compatibility Requirements
-Existing data and implementation choices must be inspected before migration is designed. No production migration is claimed by this proposal. Any schema or interface migration must preserve historical traceability and must be tested from the current baseline.
+Existing data and implementation choices must be inspected before migration is designed. No production migration is claimed by this ADR. Any schema or interface migration must preserve historical traceability and must be tested from the current baseline.
 
 ### 10.3 Dependencies
 - GENI-ADR-016 — Defines persistence consistency, async execution, idempotency, and recovery.
@@ -294,7 +294,7 @@ Implementation verification remains deferred subject to the documented implement
 | AC-05 | Backup and restore procedures are tested. | Recovery exercise |
 | AC-06 | Portability claims are limited to behavior proven by repository contract tests. | Architecture review |
 | AC-07 | The PostgreSQL qualification PoC is executed with an approved workload profile, predeclared thresholds, raw reproducible evidence, and all mandatory correctness gates. | Review of GENI-ADR-005 PoC-001 artifacts |
-| AC-08 | The exact PostgreSQL version, driver, query/ORM layer, migration/async strategy, transaction model, and operational procedures are explicitly recorded only after formal ADR acceptance. | Accepted ADR and synchronized implementation baseline |
+| AC-08 | The exact PostgreSQL version, driver, query/ORM layer, migration/async strategy, transaction model, and operational procedures are explicitly recorded only after separate production-tooling selection and qualification. | Accepted ADR plus approved production-tooling record |
 
 Any quantitative threshold must be grounded in representative datasets, operational measurements, contractual requirements, or formal policy review.
 
@@ -323,9 +323,9 @@ The references below are internal project documents used to establish the curren
 |---|---|---|
 | `docs/02-component-architecture-and-interfaces.md` | Internal | Defines repository and workflow boundaries. |
 | `docs/03-data-model-and-storage-design.md` | Internal | Defines relational entities, integrity constraints, and transactions. |
-| `docs/04-implementation-plan-and-roadmap.md` | Internal | Records PostgreSQL as the owner-selected target, subject to qualification and formal ADR acceptance. |
+| `docs/04-implementation-plan-and-roadmap.md` | Internal | Records PostgreSQL as the accepted target, subject to production qualification and separate tooling approval. |
 | `GENI-ADR-016` | Internal | Defines persistence and recovery behaviors that constrain engine selection. |
-| `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | Internal evidence protocol and partial results | GENI-ADR-005-POC-001 v1.42 defines the reproducible workload, correctness/failure matrix, measurement controls, and required decision artifacts. Its latest exact-main run passed 88 tests on executable source/test baseline `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` (run `52094170988`, artifact `17969039258`) using 18 PoC-only migrations. The evidence remains disposable correctness/recovery proof, not full production qualification; workload/performance, production security/operations, and formal ADR acceptance remain open. |
+| `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | Internal evidence protocol and partial results | GENI-ADR-005-POC-001 v1.42 defines the reproducible workload, correctness/failure matrix, measurement controls, and required decision artifacts. The latest exact-main PoC run passed 113 tests on executable baseline `ce3941cbee2ac8b8edd46acb11357afb367538ca` (run `52120633078`, artifact `17981030852`) using the isolated disposable PostgreSQL 18.7 / Python 3.15 environment. The evidence remains correctness/recovery proof, not production qualification; workload/performance, production security/operations, and operational readiness remain open. |
 
 External legal review, provider measurements, market-data coverage measurements, and model-quality benchmarks remain outstanding wherever relevant.
 
