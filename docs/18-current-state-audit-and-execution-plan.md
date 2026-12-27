@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.51  
+**Version:** 2.52  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `72483fc2bd372981878d7049ab641c4e157003ad`
-**Audited executable code/test commit:** `72483fc2bd372981878d7049ab641c4e157003ad` (fresh CI validation pending)  
+**Inspected exact-main repository commit:** `84236539b361e1d4f46fc5bfae58b324d7613792`
+**Audited executable code/test commit:** `84236539b361e1d4f46fc5bfae58b324d7613792`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-On exact `main` HEAD `8dac4d372285247caa8524c174081a852a84825a`, Application CI `52107795016` passed 429 tests in 1.02 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52107795079` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52107795087` passed 105 tests in 24.270 seconds and uploaded artifact `17975297366` (SHA-256 `a417bb0ad55aa10aa0d7d45eabb85465de2ff9d92c0e4caadbcdd517c2ba9265`). The The ArticleRepository contract tests now verify source-scoped identity lookup using `(source_id, canonical_source_identifier, normalization_version)` and treat `canonical_url` as a mutable secondary hint. The duplicate SourceArticleIdentity class has been removed; the existing ArticleRevision domain type is canonical. All results remain development/PoC evidence; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged. The PoC includes migration-upgrade preservation (test 14), concurrent logical backup plus isolated restore and authenticated-encryption tamper checks (test 15), restart/process-kill recovery (tests 16 and 41), cluster-global role restore into a clean pinned instance (test 19), separate least-privilege backup/restore identities (test 20), migration rollback/idempotency/concurrent-runner tests (22–24), and recovery-worker heartbeat/fencing behavior (52–55). These remain disposable synthetic experiments. Migrations 020–021 provide atomic lease claim, renewal, release, monotonic fencing-token takeover, and the mandatory reconciliation transition for expired `IN_PROGRESS` operations. The backup-retention planner normalizes aware timestamps to UTC before elapsed-time, immutability, future-date, and ordering comparisons; regression tests cover Europe's repeated daylight-saving hour and reject immutable deadlines that are earlier as instants despite later wall-clock labels. The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. Replay checks bind supplied Evidence and Analysis arguments to the stored report request. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
+On exact `main` HEAD `84236539b361e1d4f46fc5bfae58b324d7613792`, Application CI `52108324817` passed 417 tests in 0.91 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52108324827` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52108324857` passed 105 tests in 19.694 seconds and uploaded artifact `17975568799` (SHA-256 `b84cdb24ab1f02847433105afec040d351992c134e7d131a56d77ceec30e6be5`). ArticleRepository contract tests verify the identity key `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is a mutable secondary hint. SourceArticleIdentity remains a single canonical type in the ArticleRevision domain module. These are development/PoC results; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -317,3 +317,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.51):** Records the correction that removes the duplicate SourceArticleIdentity type and makes repository contract tests assert normalization-version scoping and canonical-URL independence. Exact-HEAD validation of this correction is pending; prior green evidence remains pinned to its recorded snapshot.
+
+
+**Revision Note (v2.52):** Refreshes exact-main audit and verification evidence to `84236539b361e1d4f46fc5bfae58b324d7613792`: 417 passing Application CI tests, 23 passing documentation validator tests, and 105 passing PostgreSQL PoC tests (artifact `17975568799`). Records the canonical SourceArticleIdentity consolidation and repository identity-key tests. Production qualification and owner decision gates remain open.

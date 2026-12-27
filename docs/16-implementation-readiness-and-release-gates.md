@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 6.00  
+**Version:** 6.01  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
-**Baseline:** Exact `main` HEAD `8dac4d372285247caa8524c174081a852a84825a` (2026-12-27); executable code/test snapshot `6e5796f3177ca15e0cc69b348baa90c1892bec9b`. On exact `main` HEAD `8dac4d372285247caa8524c174081a852a84825a`, Application CI `52107795016` passed 429 tests in 1.02 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52107795079` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52107795087` passed 105 tests in 24.270 seconds and uploaded artifact `17975297366` (SHA-256 `a417bb0ad55aa10aa0d7d45eabb85465de2ff9d92c0e4caadbcdd517c2ba9265`). The 14 new unit cases cover immutable source-scoped `SourceArticleIdentity` validation, optional secondary URL hygiene, and the distinction between source-scoped and global identity. All results remain development/PoC evidence; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged. The PoC evidence includes migration-upgrade preservation, concurrent logical backup/restore, authenticated-envelope tamper detection, least-privilege backup/restore identities, clean-instance cluster-global role restore, migration rollback/idempotency/concurrency, process-kill recovery, and recovery-worker lease renewal/fencing. Migration 022 preserves indeterminate reconciliation outcomes as non-terminal; tests 52–55 cover reconciliation outcomes, provider errors, heartbeat renewal, and stale-worker fencing. These remain isolated disposable-PoC guarantees, not a production recovery service, provider integration, stale-operation scheduler, or external exactly-once guarantee. The workload-profile worksheet is recorded in GENI-OPS-013 §8.1; all workload, capacity, availability, retention, RPO and RTO values remain UNSET pending owner decisions. The bounded synthetic ArticleRevision-to-Report orchestration remains fixture-only; production adapters, source acquisition, provider egress, production authorization, economic assessment, publication, delivery, and production qualification remain outside scope.
+**Baseline:** Exact `main` HEAD and executable code/test snapshot `84236539b361e1d4f46fc5bfae58b324d7613792` (2026-12-27). On exact `main` HEAD `84236539b361e1d4f46fc5bfae58b324d7613792`, Application CI `52108324817` passed 417 tests in 0.91 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52108324827` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52108324857` passed 105 tests in 19.694 seconds and uploaded artifact `17975568799` (SHA-256 `b84cdb24ab1f02847433105afec040d351992c134e7d131a56d77ceec30e6be5`). ArticleRepository contract tests verify the identity key `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is a mutable secondary hint. SourceArticleIdentity remains a single canonical type in the ArticleRevision domain module. These are development/PoC results; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
 
 ---
 
@@ -848,3 +848,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v6.00):** Updates all active GENI-IMPL-015 references to v4.46 and records the corrected single-source-identity implementation snapshot `72483fc2bd372981878d7049ab641c4e157003ad` pending exact-HEAD validation. Historical revision notes retain their contemporaneous references.
+
+
+**Revision Note (v6.01):** Records exact-HEAD successful validation on `84236539b361e1d4f46fc5bfae58b324d7613792`: Application CI 417 tests, Documentation Validation 23 validator tests, and PostgreSQL PoC 105 tests. SourceArticleIdentity is one canonical domain type; source collection, production adapters, ADR acceptance, and production qualification remain gated.
