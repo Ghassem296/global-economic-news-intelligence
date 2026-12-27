@@ -3227,5 +3227,56 @@ asyncio.run(main())
         self.assertEqual(await attempts.fetchall(), [("EXECUTE",), ("RECONCILE",)])
         await self.connection.commit()
 
+
+    async def test_poc_50_concurrent_external_lease_claims_have_one_winner(self) -> None:
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            "INSERT INTO external_operations (operation_id, operation_kind, status) "
+            "VALUES (%s, 'PUBLICATION', 'PENDING')",
+            (operation_id,),
+        )
+        await self.connection.commit()
+
+        barrier = asyncio.Event()
+        ready = 0
+        ready_lock = asyncio.Lock()
+
+        async def claim(owner: str) -> tuple[str, int, Any] | None:
+            nonlocal ready
+            connection = await connect_to_schema(DATABASE_URL, self.schema)
+            try:
+                async with ready_lock:
+                    ready += 1
+                    if ready == 2:
+                        barrier.set()
+                await barrier.wait()
+                async with connection.transaction():
+                    cursor = await connection.execute(
+                        "SELECT * FROM claim_external_operation_lease(%s, %s, 60)",
+                        (operation_id, owner),
+                    )
+                    return await cursor.fetchone()
+            finally:
+                await connection.close()
+
+        outcomes = await asyncio.gather(claim("worker-a"), claim("worker-b"))
+        winners = [outcome for outcome in outcomes if outcome is not None]
+        losers = [outcome for outcome in outcomes if outcome is None]
+        self.assertEqual(len(winners), 1)
+        self.assertEqual(len(losers), 1)
+        self.assertIn(winners[0][:2], [("worker-a", 1), ("worker-b", 1)])
+
+        state = await self.connection.execute(
+            "SELECT status, version FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual(await state.fetchone(), ("IN_PROGRESS", 2))
+        lease = await self.connection.execute(
+            "SELECT owner_id, fencing_token FROM external_operation_leases "
+            "WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual(await lease.fetchone(), winners[0][:2])
+
 if __name__ == "__main__":
     unittest.main()
