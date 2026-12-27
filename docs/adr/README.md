@@ -4,9 +4,9 @@
 **Owner:** Project Owner  
 **Document:** Architecture Decision Records Registry  
 **Document ID:** GENI-ADR-REGISTRY-001  
-**Version:** 1.53
+**Version:** 1.54
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-27
 
 ---
 
@@ -482,3 +482,6 @@ The registry is the central reference for ADR inventory and status tracking. Ind
 **Revision Note (v1.52):** Synchronizes the ADR evidence inventory with GENI-ADR-005-POC-001 v1.40. Records the 77-method/14-migration PostgreSQL PoC run on development commit `4d70696fa08981bf100d71f15a0a100c8dde5137` (run `46822325423`, artifact `15575044723`) and explicitly distinguishes it from the later direct-main port, whose exact-main CI and PoC results remain unconfirmed. GENI-ADR-005 and GENI-ADR-016 remain Proposed; production qualification and formal acceptance remain open.
 
 **Revision Note (v1.53):** Synchronizes the ADR inventory with GENI-ADR-005 v4.3 and PoC-001 v1.40. Records the 77-method development-branch PoC evidence while explicitly keeping exact-main validation pending. ADR-005 and ADR-016 remain Proposed; no production qualification or formal acceptance is implied.
+
+
+**Revision Note (v1.54):** Synchronizes GENI-ADR-005 v4.4 and GENI-ADR-016 v1.3 with exact-main PostgreSQL 18.7 / Python 3.15 disposable PoC evidence on executable commit `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` (run `52093955906`, 88 tests, artifact `17970305384`). Both ADRs remain Proposed; this evidence does not establish workload qualification, production operations, or formal acceptance. All twenty ADRs remain Proposed.
