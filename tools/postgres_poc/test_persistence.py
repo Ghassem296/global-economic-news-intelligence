@@ -2899,5 +2899,94 @@ asyncio.run(main())
         self.assertEqual((await effect_count.fetchone())[0], 1)
         await self.connection.commit()
 
+
+    async def test_poc_44_retry_only_after_reconciliation_confirms_not_applied(
+        self,
+    ) -> None:
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            """
+            INSERT INTO external_operations (operation_id, operation_kind, status)
+            VALUES (%s, 'DELIVERY', 'PENDING')
+            """,
+            (operation_id,),
+        )
+        await self.connection.execute(
+            """
+            UPDATE external_operations
+            SET status = 'IN_PROGRESS', version = version + 1
+            WHERE operation_id = %s AND status = 'PENDING'
+            """,
+            (operation_id,),
+        )
+        await self.connection.execute(
+            """
+            INSERT INTO external_attempts
+                (attempt_id, operation_id, attempt_number, attempt_type, outcome)
+            VALUES (%s, %s, 1, 'EXECUTE', 'OUTCOME_UNKNOWN')
+            """,
+            (uuid.uuid4(), operation_id),
+        )
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "RECONCILIATION_REQUIRED")
+
+        await self.connection.execute(
+            """
+            INSERT INTO external_attempts
+                (attempt_id, operation_id, attempt_number, attempt_type, outcome)
+            VALUES (%s, %s, 2, 'RECONCILE', 'RECONCILED_NOT_APPLIED')
+            """,
+            (uuid.uuid4(), operation_id),
+        )
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "PENDING")
+
+        # A new side-effecting attempt is allowed only after the reconciler
+        # positively confirms that the prior attempt was not applied.
+        await self.connection.execute(
+            """
+            UPDATE external_operations
+            SET status = 'IN_PROGRESS', version = version + 1
+            WHERE operation_id = %s AND status = 'PENDING'
+            """,
+            (operation_id,),
+        )
+        await self.connection.execute(
+            """
+            INSERT INTO external_attempts
+                (attempt_id, operation_id, attempt_number, attempt_type, outcome)
+            VALUES (%s, %s, 3, 'EXECUTE', 'CONFIRMED_SUCCESS')
+            """,
+            (uuid.uuid4(), operation_id),
+        )
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "SUCCEEDED")
+
+        attempts = await self.connection.execute(
+            """
+            SELECT attempt_type, outcome FROM external_attempts
+            WHERE operation_id = %s ORDER BY attempt_number
+            """,
+            (operation_id,),
+        )
+        self.assertEqual(
+            await attempts.fetchall(),
+            [
+                ("EXECUTE", "OUTCOME_UNKNOWN"),
+                ("RECONCILE", "RECONCILED_NOT_APPLIED"),
+                ("EXECUTE", "CONFIRMED_SUCCESS"),
+            ],
+        )
+        await self.connection.commit()
+
 if __name__ == "__main__":
     unittest.main()
