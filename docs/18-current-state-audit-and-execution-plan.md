@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.43  
+**Version:** 2.44  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`
+**Inspected exact-main repository commit:** `3df2c0629c12d7f82e8e6697a316c6349e066d40`
 **Audited executable code/test commit:** `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The inspected executable code/test snapshot is `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`. On this exact commit, Application CI `52101430643` passed 415 tests in 0.88 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52101430634` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC `52101430666` passed 101 tests in 24.551 seconds and uploaded artifact `17972677745` (SHA-256 `16f62bda098cf7c4c3c2412996ef86c0c347613664e683bdda66689820fbb8b9`). Migrations 020–021 add atomic lease claim, renewal, release, and safe takeover semantics. Tests 46–50 cover lease ownership, fencing and concurrent claim exclusion; test 51 proves an expired `IN_PROGRESS` operation is moved to `RECONCILIATION_REQUIRED`, blocks a second execution, and permits retry only after reconciliation confirms not applied and the reconciler releases its lease. The backup-retention planner now normalizes aware timestamps to UTC before elapsed-time, immutability, future-date, and ordering comparisons; regression tests cover Europe's repeated daylight-saving hour and reject immutable deadlines that are earlier as instants despite later wall-clock labels. The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
+The inspected executable code/test snapshot is `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. On the exact current `main` HEAD `3df2c0629c12d7f82e8e6697a316c6349e066d40` (a documentation-only commit over that executable snapshot), Application CI `52104820132` passed 415 tests in 0.75 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52104820098` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC `52104820102` succeeded and uploaded artifact `17974268101`. The unchanged executable snapshot includes migration 022 and recovery-worker tests 52–53, test 54 for lease heartbeat during a slow provider lookup, and test 55 proving a stale worker returns `LEASE_LOST` and records no outcome after fencing takeover. Migrations 020–021 provide atomic lease claim, renewal, release, monotonic fencing-token takeover, and the mandatory reconciliation transition for expired `IN_PROGRESS` operations. The backup-retention planner normalizes aware timestamps to UTC before elapsed-time, immutability, future-date, and ordering comparisons; regression tests cover Europe's repeated daylight-saving hour and reject immutable deadlines that are earlier as instants despite later wall-clock labels. The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. Replay checks bind supplied Evidence and Analysis arguments to the stored report request. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -29,9 +29,9 @@ The current exact-HEAD verification is the three successful runs recorded in §1
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 52101430643 | Success | 415 tests passed in 0.88 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 52101430666 | Success | 101 tests passed in 24.551 seconds; artifact `17972677745` (SHA-256 `16f62bda098cf7c4c3c2412996ef86c0c347613664e683bdda66689820fbb8b9`). |
-| Documentation Validation | 52101430634 | Success | 23 validator tests and repository-wide documentation validation passed. |
+| Application CI | 52104820132 | Success | 415 tests passed in 0.75 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52104820102 | Success | Successful exact-HEAD run; executable snapshot unchanged from `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`; artifact `17974268101`. |
+| Documentation Validation | 52104820098 | Success | 23 validator tests and repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -293,3 +293,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.43):** Adds the stale-worker takeover test to the current audit. Test 55 forces a lease takeover through a second PostgreSQL connection while provider reconciliation is running; the original worker detects the changed fencing token, returns `LEASE_LOST`, and writes no reconciliation attempt. Exact-main executable commit `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. Application CI `52104665134` passed 415 tests; Documentation Validation `52104665146` passed 23 tests; PostgreSQL PoC `52104665141` passed 105 tests in 21.673 seconds (artifact `17974606192`, SHA-256 `793ed0277f731dad5ab3be46cd1562ed6c7361a59045a1af977cdb19201cf0ab`). The recovery worker remains a disposable PoC and is not a production service.
+
+
+**Revision Note (v2.44):** Refreshes the repository snapshot to exact `main` HEAD `3df2c0629c12d7f82e8e6697a316c6349e066d40` and distinguishes it from the unchanged executable code/test baseline `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. All three workflows succeeded on exact HEAD: Application CI `52104820132` passed 415 tests, Documentation Validation `52104820098` passed 23 validator tests and repository-wide checks, and PostgreSQL PoC `52104820102` succeeded with artifact `17974268101`. Tests 54–55 verify recovery lease renewal and stale-worker fencing behavior. No production capability, ADR acceptance, or production qualification is implied.
