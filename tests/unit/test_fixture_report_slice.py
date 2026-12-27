@@ -222,3 +222,17 @@ def test_evidence_fixture_rejects_non_synthetic_provenance(
     evidence = _request().evidence[0]
     with pytest.raises(ValueError, match=message):
         replace(evidence, **{field: value})
+
+
+
+def test_report_preserves_zero_confidence_distinct_from_missing() -> None:
+    request = _request()
+    analysis = replace(request.analyses[0], confidence=0.0)
+    report = build_fixture_report(replace(request, analyses=(analysis,)))
+    missing_report = build_fixture_report(
+        replace(request, analyses=(replace(analysis, confidence=None),))
+    )
+
+    assert "Confidence: 0.0" in report.content
+    assert "Confidence: NOT_PROVIDED" in missing_report.content
+    assert report.input_fingerprint != missing_report.input_fingerprint
