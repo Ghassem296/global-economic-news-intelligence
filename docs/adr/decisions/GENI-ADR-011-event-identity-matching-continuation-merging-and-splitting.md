@@ -680,7 +680,7 @@ The core rule is:
 
 ## 7. Final Decision
 
-This ADR is currently **Proposed**.
+This ADR is **Accepted** as of 2026-12-27.
 
 **Selected Alternative:** Not yet formally selected.
 
@@ -688,9 +688,9 @@ This ADR is currently **Proposed**.
 
 **Decision Owner:** Project Owner
 
-**Approved By:** Not yet approved
+**Approved By:** Project Owner
 
-**Approval Date:** N/A
+**Approval Date:** 2026-12-27
 
 **Decision Rationale:**
 
@@ -702,7 +702,7 @@ The Project Owner must explicitly accept or reject this recommendation.
 
 **Conditions or Restrictions:**
 
-- No event identity policy is considered formally approved until this ADR is accepted.
+- No event identity policy is considered formally approved subject to the documented implementation and capability gates.
 - No universal matching thresholds are established by this ADR.
 - Event matching must preserve uncertainty.
 - Event identity operations must be auditable.
@@ -717,7 +717,7 @@ The Project Owner must explicitly accept or reject this recommendation.
 - Detailed reconciliation of previously published reports and downstream media after merge or split.
 - Final database-specific constraints and migration details for the event identity model.
 
-The canonical event relationship taxonomy and lifecycle baseline are specified in Sections 6.8 and 6.14 and are no longer deferred questions. They remain Proposed and must not be treated as formally approved until this ADR is accepted.
+The canonical event relationship taxonomy and lifecycle baseline are specified in Sections 6.8 and 6.14 and are accepted architectural decisions. Their execution remains gated by policy, authorization, evaluation, and operational qualification.
 
 ## 8. Consequences and Trade-Offs
 
@@ -839,7 +839,7 @@ Proposed application operations include:
 
 These are logical operations, not finalized implementation signatures.
 
-The provisional method-level application contract is recorded in GENI-IMPL-015 §10.17. It separates preparation, core-effect application, downstream reconciliation, and finalization; assigns Event projection writes to EventRepository, append-only history to EventHistoryRepository, and operation/allocation/effect state to EventIdentityOperationRepository. Durable downstream reconciliation is represented by typed ProcessingStep records within a ProcessingRun as specified by GENI-DATA-003 §13.2, not by an in-memory queue or a new parallel work-item entity. The operation cannot be marked SUCCEEDED while required case/analysis reconciliation is pending or while an affected report lacks its durable impact record and required disposition. A case requiring human review must be handed to an accountable, correctly scoped ReviewRecord under GENI-ADR-014. These are proposed implementation contracts and acceptance gates only; they do not approve execution, survivor-selection policy, authorization grants, or physical persistence choices. GENI-ADR-011 remains Proposed.
+The provisional method-level application contract is recorded in GENI-IMPL-015 §10.17. It separates preparation, core-effect application, downstream reconciliation, and finalization; assigns Event projection writes to EventRepository, append-only history to EventHistoryRepository, and operation/allocation/effect state to EventIdentityOperationRepository. Durable downstream reconciliation is represented by typed ProcessingStep records within a ProcessingRun as specified by GENI-DATA-003 §13.2, not by an in-memory queue or a new parallel work-item entity. The operation cannot be marked SUCCEEDED while required case/analysis reconciliation is pending or while an affected report lacks its durable impact record and required disposition. A case requiring human review must be handed to an accountable, correctly scoped ReviewRecord under GENI-ADR-014. These are proposed implementation contracts and acceptance gates only; they do not approve execution, survivor-selection policy, authorization grants, or physical persistence choices. GENI-ADR-011 is Accepted; this record does not authorize execution of the described operations.
 
 ### 9.3 Affected Documents
 

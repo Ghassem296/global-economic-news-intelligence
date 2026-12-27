@@ -19,6 +19,20 @@ class DocumentationValidatorTests(unittest.TestCase):
         names = [node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
         self.assertEqual(len(names), len(set(names)))
 
+    def test_accepted_adr_requires_explicit_owner_approval(self) -> None:
+        incomplete = "**Status:** Accepted\n**Approved By:** Not yet approved"
+        with self.assertRaises(SystemExit):
+            validator.validate_adr_approval_metadata("GENI-ADR-TEST", incomplete)
+
+    def test_accepted_adr_with_owner_record_is_valid(self) -> None:
+        accepted = (
+            "**Status:** Accepted\n"
+            "**Approved By:** Project Owner\n"
+            "**Approval Date:** 2026-12-27\n"
+            "**Approval Record — 2026-12-27**"
+        )
+        validator.validate_adr_approval_metadata("GENI-ADR-TEST", accepted)
+
     def test_registry_snapshot_requires_one_full_baseline_sha(self) -> None:
         valid = "**Baseline Commit Inspected:** `a4b54e6f397558d82e6b438f03d9dbfe9944f55e`"
         self.assertEqual(validator.registry_snapshot_baseline(valid), "a4b54e6f397558d82e6b438f03d9dbfe9944f55e")

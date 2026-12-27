@@ -37,7 +37,7 @@ How should event importance, economic relevance, and economic impact be assessed
 - Keep observed market reaction separate from event-causality attribution.
 
 ### 3.2 Technical Constraints
-- The distinctions are reflected in docs 01-03, but this ADR remains Proposed until approved.
+- The distinctions are reflected in docs 01-03 and are accepted by the Project Owner; numeric calibration and operational thresholds remain open.
 - No numeric range, threshold, weight, or global composite formula is approved.
 - Market observation/provider semantics are addressed by ADR-015.
 - Evidence provenance and uncertainty are addressed by ADR-008.
@@ -158,13 +158,13 @@ A recommendation is not an approval. The Project Owner must explicitly accept or
 **Selected Alternative:** The recommended alternative in Section 6, accepted by the Project Owner on 2026-12-27; unselected configuration and operational parameters remain open.
 **Decision Status:** Accepted
 **Decision Owner:** Project Owner  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
-**Decision Rationale:** Pending formal review; Section 6 contains the recommendation.
+**Decision Rationale:** The Project Owner explicitly accepted the recommended architectural direction in Section 6 on 2026-12-27. The recorded rationale and trade-offs remain authoritative; separately identified operational, legal, or numeric policy inputs remain open.
 
 **Conditions or Restrictions:**
-- Maintain Proposed status until explicit approval is recorded.
+- This ADR is Accepted; implementation remains subject to the conditions and gates recorded in this decision.
 - Do not treat deferred questions or example values as settled implementation details.
 - Any temporary implementation assumption must be reversible and documented with a review trigger.
 

@@ -152,8 +152,8 @@ A recommendation is not an approval. The Project Owner must explicitly accept or
 **Selected Alternative:** The recommended alternative in Section 6, accepted by the Project Owner on 2026-12-27; unselected configuration and operational parameters remain open.
 **Decision Status:** Accepted
 **Decision Owner:** Project Owner  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
 **Decision Rationale:** The Project Owner explicitly accepted the recommended architectural direction in Section 6 on 2026-12-27. The rationale and trade-offs recorded in Sections 5–6 remain authoritative; acceptance does not resolve separately identified operational, legal, or numeric policy inputs.
 

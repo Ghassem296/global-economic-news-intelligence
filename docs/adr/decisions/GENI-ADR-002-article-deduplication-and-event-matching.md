@@ -459,7 +459,7 @@ The event matching operation should support explicit outcomes such as:
 | NO_MATCH | Evaluated candidates do not represent the same event. |
 | REVIEW_REQUIRED | The case requires human evaluation under the applicable review policy. |
 
-These outcomes are the case-level decision vocabulary used by the current proposed model. Their persistence and relationship to event identity operations are defined by ADR-011 and the EventMatchCase / EventMatchDecision contracts in Document 03. They remain Proposed until approval.
+These outcomes are the accepted case-level decision vocabulary. Their persistence and relationship to event identity operations are defined by the accepted ADR-011 and the EventMatchCase / EventMatchDecision contracts in Document 03; implementation remains subject to the documented authorization and evaluation gates.
 
 A `NEW_EVENT_CANDIDATE` outcome is a proposal only; it does not create an Event or an ArticleEventLink.
 
@@ -791,11 +791,11 @@ Source URL acquisition and external content retrieval must follow the security r
 
 ## 7. Final Decision
 
-This ADR is currently **Proposed**.
+This ADR is **Accepted** as of 2026-12-27.
 
 The recommendation is to adopt separate logical responsibilities for article deduplication and event matching, supported by reusable technical infrastructure.
 
-No implementation should treat this proposal as a formally accepted architectural constraint until the designated decision owner approves it.
+The Project Owner accepted this direction on 2026-12-27; implementation must still satisfy the conditions and independent capability gates recorded in this ADR.
 
 Upon acceptance:
 
@@ -938,7 +938,7 @@ Any migration that changes existing article or event associations must preserve 
 
 ## 11. Acceptance Criteria
 
-The proposal is ready for acceptance only when all of the following are satisfied:
+The accepted direction may be implemented only when all of the following are satisfied:
 
 - Article deduplication and event matching have separate domain contracts, candidate types, decision outcomes, confidence semantics, policy versions, and audit histories.
 - Shared normalization, entity extraction, retrieval, embeddings, or LLM infrastructure cannot issue or substitute for either authoritative decision.
@@ -947,7 +947,7 @@ The proposal is ready for acceptance only when all of the following are satisfie
 - EventMatchCase scope, EventMatchDecision authority, and ArticleEventLink invariants are consistent with Documents 02 and 03.
 - Evaluation datasets and metrics separately measure duplicate detection and event matching, including false merges, missed matches, ambiguous cases, and correction rates.
 - Security, rights, privacy, and human-review gates are enforced by the relevant approved workflows.
-- The Project Owner explicitly accepts this ADR; Proposed status alone does not authorize implementation.
+- The Project Owner explicitly accepts this ADR; Accepted status alone does not authorize implementation.
 
 ## 12. Review and Reconsideration
 

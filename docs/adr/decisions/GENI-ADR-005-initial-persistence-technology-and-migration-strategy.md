@@ -164,7 +164,7 @@ A recommendation/owner direction is not production authorization. Formal ADR acc
 **Selected Alternative:** Alternative B — PostgreSQL-first implementation (Project Owner direction recorded 2026-11-26)  
 **Decision Status:** Accepted
 **Decision Owner:** Project Owner  
-**Approved By:** Project Owner direction recorded in repository history; formal ADR acceptance pending  
+**Approved By:** Project Owner
 **Approval Date:** 2026-11-26
 
 **Decision Rationale:** The Project Owner explicitly selected PostgreSQL as the target database. This direction does not establish measured capacity or production readiness; those claims remain subject to the PostgreSQL-specific PoC and formal ADR acceptance.
@@ -238,13 +238,13 @@ The PostgreSQL qualification test method, workload-profile template, mandatory c
 
 The latest verified exact-main executable baseline is `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` (2026-12-27). Application CI run `52093955791` passed 415 tests with lockfile verification, Ruff, and strict mypy. Documentation Validation run `52093955801` succeeded. PostgreSQL 18.7 / Python 3.15 disposable PoC run `52093955906` passed 88 tests in 18.748 seconds and uploaded artifact `17970305384` (SHA-256 `904fc5dcd7f91856738ff153e3e205e7003665b7a2a1de829d2e7137d77aab93`). The exact-main PoC exercises migration, integrity, transaction, concurrency, idempotency, lease/fencing, authorization/rights revocation serialization, backup/restore, least-privilege roles, and recovery behaviors using synthetic data and a disposable database. Application CI independently verifies the Python application/test suite; it is not PostgreSQL production qualification.
 
-This exact-main result supersedes the older development-branch-only evidence previously cited in this section. All adapters/migrations remain isolated PoC experiments, not production schema or production infrastructure. The evidence does not establish an approved representative workload profile or numeric thresholds, production key custody/rotation, production retention enforcement, shared-object reference counting, derived-artifact invalidation, off-site/immutable protection, restore authorization, full cluster/tablespace/configuration/secret recovery, formal security review, production toolchain approval, or formal ADR acceptance. The ADR remains Proposed.
+This exact-main result supersedes the older development-branch-only evidence previously cited in this section. All adapters/migrations remain isolated PoC experiments, not production schema or production infrastructure. The evidence does not establish an approved representative workload profile or numeric thresholds, production key custody/rotation, production retention enforcement, shared-object reference counting, derived-artifact invalidation, off-site/immutable protection, restore authorization, full cluster/tablespace/configuration/secret recovery, formal security review, production toolchain approval, or formal ADR acceptance. The ADR is Accepted; production qualification remains open.
 
-The PoC must test the persistence semantics required by GENI-ADR-016, including atomic idempotency state, lease ownership, fencing, unknown-outcome recovery, and stale-worker rejection. GENI-ADR-016 remains a separate Proposed decision: the PoC may validate candidate-engine behavior against the proposed contract, but it does not accept ADR-016 or authorize production durable execution.
+The PoC must test the persistence semantics required by GENI-ADR-016, including atomic idempotency state, lease ownership, fencing, unknown-outcome recovery, and stale-worker rejection. GENI-ADR-016 is separately Accepted; production qualification remains a separate gate: the PoC may validate candidate-engine behavior against the proposed contract, but it does not accept ADR-016 or authorize production durable execution.
 
 The evidence package must include raw results and failed runs, exact versions/configuration, workload profile, commit SHA, migration and backup/restore logs, and a reproducible qualification analysis. A narrative statement that a test passed without reproducible artifacts is insufficient.
 
-The PoC may use a separately documented, disposable experimental stack to execute the qualification protocol. Candidate PostgreSQL, driver, query/ORM, migration, and async tools may be selected provisionally for the PoC only; their exact versions and rationale must be recorded as experimental evidence. Such selection does not approve those tools for the product, add them to production dependencies, or authorize production migrations. The PoC must be reproducible and isolated from production data, secrets, and services. After qualification, the Project Owner may accept or reject ADR-005; only an Accepted ADR may promote a candidate stack into the production implementation baseline.
+The PoC may use a separately documented, disposable experimental stack to execute the qualification protocol. Candidate PostgreSQL, driver, query/ORM, migration, and async tools may be selected provisionally for the PoC only; their exact versions and rationale must be recorded as experimental evidence. Such selection does not approve those tools for the product, add them to production dependencies, or authorize production migrations. The PoC must be reproducible and isolated from production data, secrets, and services. The Project Owner has accepted ADR-005; after qualification, only an Accepted ADR may promote a candidate stack into the production implementation baseline.
 
 ---
 
@@ -282,7 +282,7 @@ Existing data and implementation choices must be inspected before migration is d
 - Run migrations from an empty PostgreSQL database and from every supported prior schema.
 - Verify repository contract behavior against the single supported PostgreSQL target; do not imply multi-engine support.
 
-Implementation verification remains deferred until this ADR is accepted and the corresponding capability is implemented.
+Implementation verification remains deferred subject to the documented implementation and capability gates and the corresponding capability is implemented.
 
 ## 11. Acceptance Criteria
 | ID | Acceptance Criterion | Verification Method |

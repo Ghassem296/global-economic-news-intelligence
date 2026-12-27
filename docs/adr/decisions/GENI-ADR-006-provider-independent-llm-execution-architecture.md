@@ -583,10 +583,10 @@ This ADR is currently a proposal.
 **Selected Alternative:** Not formally selected.  
 **Decision Status:** Accepted
 **Decision Owner:** Project Owner  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
-**Decision Rationale:** Pending formal review and approval.
+**Decision Rationale:** The Project Owner explicitly accepted the recommended architectural direction in Section 6 on 2026-12-27. The recorded rationale and trade-offs remain authoritative; provider, model, cost, privacy, and egress authorization inputs remain separate gates.
 
 **Conditions or Restrictions:**
 

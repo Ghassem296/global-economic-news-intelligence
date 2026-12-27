@@ -2,7 +2,7 @@
 # Architecture Decision Records Governance
 
 **Document ID:** GENI-GOV-005  
-**Version:** 1.9  
+**Version:** 1.10  
 **Status:** Draft — Under Architecture Review  
 **Document Type:** Architecture Decision Management and Governance  
 **Project:** Global Economic News Intelligence  
@@ -618,14 +618,17 @@ The governance process becomes effective for an individual decision only when th
 
 ## Privacy Architecture Decision
 
-GENI-ADR-020 defines the proposed cross-cutting architecture for privacy processing authorization, data-subject rights workflows, personal-data lineage, processor governance and derived-data deletion. It is independent of the content-rights decision in GENI-ADR-013. ADR-020 is Accepted as an architectural direction by the Project Owner on 2026-12-27. Acceptance does not select a legal basis, jurisdiction, processor, retention duration, provider, or production intake channel; it does not authorize production personal-data processing or establish legal compliance.
+GENI-ADR-020 defines the accepted cross-cutting architecture for privacy processing authorization, data-subject rights workflows, personal-data lineage, processor governance and derived-data deletion. It is independent of the content-rights decision in GENI-ADR-013. ADR-020 is Accepted as an architectural direction by the Project Owner on 2026-12-27. Acceptance does not select a legal basis, jurisdiction, processor, retention duration, provider, or production intake channel; it does not authorize production personal-data processing or establish legal compliance.
 
 
 **End of Document**
 
 **Document ID:** GENI-GOV-005  
-**Version:** 1.8  
+**Version:** 1.10  
 **Status:** Draft — Under Architecture Review  
-**Last Updated:** 2026-11-18
+**Last Updated:** 2026-12-27
 
 **Revision Note (v1.9):** Records the Project Owner's explicit 2026-12-27 approval of all twenty individual ADRs. Approval is limited to the architectural directions and constraints in each record. Implementation, legal review, source/content rights, privacy authorization, provider selection, operational SLO/workload values, and production activation remain separate gates.
+
+
+**Revision Note (v1.10):** Synchronizes the governance document footer and privacy-architecture description with the accepted status of all twenty ADRs. Production/legal/privacy/content-rights and operational gates remain independently binding.

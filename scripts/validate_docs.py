@@ -44,6 +44,23 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
+def validate_adr_approval_metadata(adr_id: str, adr_text: str) -> None:
+    """Accept an ADR only when its explicit Project Owner approval is recorded."""
+    status = re.search(r"^\*\*Status:\*\*\s*([A-Za-z]+)", adr_text, re.MULTILINE)
+    if status is None or status.group(1) not in VALID_ADR_STATUSES:
+        fail(f"{adr_id} has missing or invalid decision status")
+    if status.group(1) != "Accepted":
+        return
+    required = (
+        "**Approved By:** Project Owner",
+        "**Approval Date:** 2026-12-27",
+        "**Approval Record — 2026-12-27**",
+    )
+    missing = [item for item in required if item not in adr_text]
+    if missing:
+        fail(f"{adr_id} is Accepted without a complete Project Owner approval record: {missing}")
+
+
 def read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
@@ -259,11 +276,11 @@ def validate_persistence_poc_alignment() -> None:
     roadmap = read_text(ROOT / "docs/04-implementation-plan-and-roadmap.md")
     adr_registry = read_text(ROOT / "docs/adr/README.md")
 
-    if "**Status:** Proposed" not in adr or "**Decision Status:** Proposed" not in adr:
-        fail("GENI-ADR-005 must remain Proposed until explicit Project Owner acceptance")
+    validate_adr_approval_metadata("GENI-ADR-005", adr)
+    if "**Decision Status:** Accepted" not in adr:
+        fail("GENI-ADR-005 decision metadata must match its accepted status")
     adr_016 = read_text(ADR_DIR / "GENI-ADR-016-persistence-async-execution-idempotency-and-recovery.md")
-    if "**Status:** Proposed" not in adr_016:
-        fail("The persistence PoC must not implicitly accept GENI-ADR-016")
+    validate_adr_approval_metadata("GENI-ADR-016", adr_016)
 
     required_protocol = (
         "GENI-ADR-005-POC-001",
@@ -1102,9 +1119,10 @@ def validate_privacy_specification_contract() -> None:
 
     adr_path = ADR_DIR / "GENI-ADR-020-data-protection-privacy-processing-authorization-and-data-subject-rights.md"
     adr = read_text(adr_path)
-    if ("**ADR ID:** GENI-ADR-020" not in adr or "**Status:** Proposed" not in adr
+    if ("**ADR ID:** GENI-ADR-020" not in adr
             or "PrivacyAuthorizationDecision" not in adr):
-        fail("GENI-ADR-020 must exist with its identifier and Proposed status")
+        fail("GENI-ADR-020 must exist with its identifier and privacy authorization contract")
+    validate_adr_approval_metadata("GENI-ADR-020", adr)
     adr_registry = read_text(ADR_REGISTRY)
     if "GENI-ADR-020" not in adr_registry:
         fail("ADR Registry must contain GENI-ADR-020")

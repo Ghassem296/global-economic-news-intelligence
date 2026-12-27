@@ -796,21 +796,21 @@ The core rule is:
 
 ## 7. Final Decision
 
-This ADR is currently **Proposed**.
+This ADR is **Accepted** as of 2026-12-27.
 
 **Recommended Alternative:** Alternative C.
 
 **Owner-Selected Direction (2026-11-26):** The Project Owner selected the source-aware, mixed-retention policy represented by Alternative C. Full or partial article text may be retained only where the applicable source/content-specific persistent-storage permission is current and verified. Where that permission is absent, unknown, expired, revoked, or unverifiable, the system may retain only metadata and other content expressly permitted for the relevant operation, or record the revision as unavailable. Permission to retrieve or analyze content does not imply permission to persist, transmit externally, quote, or republish it.
 
-**Selected Alternative:** Alternative C is the Project Owner's selected architectural direction. Formal ADR acceptance remains pending.
+**Selected Alternative:** Alternative C is the Project Owner's selected architectural direction. Formal ADR acceptance is recorded; production qualification remains a separate gate.
 
 **Decision Status:** Accepted
 
 **Decision Owner:** Project Owner
 
-**Approved By:** Not yet approved
+**Approved By:** Project Owner
 
-**Approval Date:** N/A
+**Approval Date:** 2026-12-27
 
 **Decision Rationale:**
 

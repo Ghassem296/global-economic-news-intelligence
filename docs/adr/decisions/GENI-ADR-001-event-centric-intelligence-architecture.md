@@ -423,9 +423,9 @@ This ADR is currently a proposal and has not been formally approved.
 
 **Decision Owner:** Project Owner
 
-**Approved By:** Not yet approved
+**Approved By:** Project Owner
 
-**Approval Date:** N/A
+**Approval Date:** 2026-12-27
 
 **Decision Rationale:**
 

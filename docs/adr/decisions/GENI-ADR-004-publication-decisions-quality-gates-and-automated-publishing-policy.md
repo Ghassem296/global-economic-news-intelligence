@@ -166,13 +166,13 @@ A recommendation is not an approval. The authorized decision owner must explicit
 **Selected Alternative:** The recommended alternative in Section 6, accepted by the Project Owner on 2026-12-27; unselected configuration and operational parameters remain open.
 **Decision Status:** Accepted
 **Decision Owner:** Project Owner  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
 **Decision Rationale:** The Project Owner explicitly accepted the recommended architectural direction in Section 6 on 2026-12-27. The rationale and trade-offs recorded in Sections 5–6 remain authoritative; acceptance does not resolve separately identified operational, legal, or numeric policy inputs.
 
 **Conditions or Restrictions:**
-- Keep this ADR in Proposed status until explicit approval is recorded.
+- This ADR is Accepted; implementation remains subject to the conditions and gates recorded in this decision.
 - Do not treat deferred questions or illustrative examples as accepted implementation values.
 - Any implementation assumption made before approval must be reversible, documented, and assigned a review trigger.
 
@@ -277,7 +277,7 @@ Existing data and implementation choices must be inspected before migration is d
 - Test that delivery status cannot change publication state.
 - Measure false-allow and false-block rates on reviewed reports.
 
-Implementation verification remains deferred until this ADR is accepted and the corresponding capability is implemented.
+Implementation verification remains deferred subject to the documented implementation and capability gates and the corresponding capability is implemented.
 
 ## 11. Acceptance Criteria
 | ID | Acceptance Criterion | Verification Method |

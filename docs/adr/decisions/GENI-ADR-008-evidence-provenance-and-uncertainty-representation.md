@@ -799,7 +799,7 @@ The central rule is:
 
 ## 7. Final Decision
 
-This ADR is currently **Proposed**.
+This ADR is **Accepted** as of 2026-12-27.
 
 **Selected Alternative:** Not yet formally selected.
 
@@ -807,9 +807,9 @@ This ADR is currently **Proposed**.
 
 **Decision Owner:** Project Owner
 
-**Approved By:** Not yet approved
+**Approved By:** Project Owner
 
-**Approval Date:** N/A
+**Approval Date:** 2026-12-27
 
 **Decision Rationale:**
 

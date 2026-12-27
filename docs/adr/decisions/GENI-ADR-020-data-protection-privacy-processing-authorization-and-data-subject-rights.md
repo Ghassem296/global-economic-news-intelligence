@@ -83,13 +83,13 @@ This separation prevents publisher licensing from being mistaken for permission 
 **Selected Alternative:** The recommended alternative in Section 6, accepted by the Project Owner on 2026-12-27; unselected configuration and operational parameters remain open.
 **Decision Status:** Accepted
 **Decision Owner:** Project Owner  
-**Approved By:** Not yet approved  
+**Approved By:** Project Owner
 **Approval Date:** 2026-12-27
 
 **Decision Rationale:** Section 6 contains the recommendation. No production personal-data processing is authorized by this proposal.
 
 **Conditions or Restrictions:**
-- Maintain Proposed status until the Project Owner explicitly accepts or rejects this ADR.
+- This ADR is Accepted; production personal-data processing remains disabled until the separate legal, privacy, authorization, and release gates are satisfied.
 - Do not infer legal basis, jurisdiction, processor approval, transfer permission, retention duration, or rights-request deadlines.
 - Keep affected production processing disabled until the required legal/privacy review, implementation controls, and verification evidence are complete.
 
