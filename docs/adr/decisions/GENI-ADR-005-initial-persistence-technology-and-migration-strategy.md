@@ -4,7 +4,7 @@
 **ADR ID:** GENI-ADR-005  
 **Title:** Initial Persistence Technology and Migration Strategy  
 **Status:** Proposed  
-**Version:** 4.4  
+**Version:** 4.5  
 **Date:** 2026-11-18
 **Last Updated:** 2026-12-27  
 **Decision Owner:** Project Owner  
@@ -325,7 +325,7 @@ The references below are internal project documents used to establish the curren
 | `docs/03-data-model-and-storage-design.md` | Internal | Defines relational entities, integrity constraints, and transactions. |
 | `docs/04-implementation-plan-and-roadmap.md` | Internal | Records PostgreSQL as the owner-selected target, subject to qualification and formal ADR acceptance. |
 | `GENI-ADR-016` | Internal | Defines persistence and recovery behaviors that constrain engine selection. |
-| `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | Internal evidence protocol and partial results | GENI-ADR-005-POC-001 v1.40 defines the reproducible workload, correctness/failure matrix, measurement controls, and required decision artifacts; records the 77-method/14-migration development-branch PoC run on `4d70696fa08981bf100d71f15a0a100c8dde5137` (run `46822325423`, artifact `15575044723`). The direct-main port has no confirmed exact-main CI/PoC result. This remains partial evidence, not full production qualification. |
+| `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | Internal evidence protocol and partial results | GENI-ADR-005-POC-001 v1.42 defines the reproducible workload, correctness/failure matrix, measurement controls, and required decision artifacts. Its latest exact-main run passed 88 tests on executable source/test baseline `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` (run `52094170988`, artifact `17969039258`) using 18 PoC-only migrations. The evidence remains disposable correctness/recovery proof, not full production qualification; workload/performance, production security/operations, and formal ADR acceptance remain open. |
 
 External legal review, provider measurements, market-data coverage measurements, and model-quality benchmarks remain outstanding wherever relevant.
 
@@ -372,3 +372,4 @@ External legal review, provider measurements, market-data coverage measurements,
 | 4.2 | 2026-11-29 | Proposed | Synchronizes the evidence reference with GENI-ADR-005-POC-001 v1.39 and the successful exact-main 63-method rerun on commit `8b533a7de0b291a287d688b379478e5183db46fc` (run `46258807475`, artifact `15308459861`). The PoC remains isolated and partial; production qualification, approved workload/performance thresholds, security/operations, production adapters, and formal ADR-005/ADR-016 acceptance remain open. | AI Architecture Assistant |
 | 4.3 | 2026-12-02 | Proposed | Synchronizes the evidence reference with GENI-ADR-005-POC-001 v1.40 and the 77-method/14-migration development-branch PoC run `46822325423` on commit `4d70696fa08981bf100d71f15a0a100c8dde5137` (artifact `15575044723`). Explicitly marks the direct-main port's exact-main CI/PoC verification as unconfirmed. Production qualification, workload/performance thresholds, security/operations, production adapters, and formal ADR-005/ADR-016 acceptance remain open. | AI Architecture Assistant |
 | 4.4 | 2026-12-27 | Proposed | Refreshes the evidence record to exact-main executable commit `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`: Application CI passed 415 tests, Documentation Validation succeeded, and PostgreSQL 18.7 / Python 3.15 disposable PoC passed 88 tests (artifact `17970305384`). Clarifies that this verifies the main-branch PoC but does not establish workload qualification, production operations, or formal ADR acceptance. | AI Architecture Assistant |
+| 4.5 | 2026-12-27 | Proposed | Synchronizes the internal evidence reference to PoC protocol v1.42 and the latest exact-main 88-test / 18-migration PostgreSQL run `52094170988` (artifact `17969039258`), replacing stale development-branch-only evidence. All production qualification and formal acceptance gates remain open. | AI Architecture Assistant |
