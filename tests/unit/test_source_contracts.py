@@ -4,10 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from global_economic_news_intelligence.domain.source_contracts import (
-    SourceArticleIdentity,
-    SourceRecord,
-)
+from global_economic_news_intelligence.domain.source_contracts import SourceRecord
 
 NOW = datetime(2026, 11, 27, 8, 0, tzinfo=UTC)
 
