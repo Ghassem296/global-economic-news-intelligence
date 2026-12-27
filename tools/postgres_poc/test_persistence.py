@@ -3497,5 +3497,44 @@ asyncio.run(main())
         await self.connection.commit()
 
 
+    async def test_poc_54_recovery_worker_renews_lease_during_slow_provider_lookup(self) -> None:
+        from external_operation_recovery_worker import (
+            ExternalOperationRecoveryWorker,
+            ReconciliationOutcome,
+            RecoveryResult,
+        )
+
+        operation_id = await self._prepare_recovery_candidate()
+
+        class SlowAppliedReconciler:
+            async def reconcile(self, requested_id: uuid.UUID) -> ReconciliationOutcome:
+                self.asserted_id = requested_id
+                await asyncio.sleep(1.4)
+                return ReconciliationOutcome.CONFIRMED_APPLIED
+
+        provider = SlowAppliedReconciler()
+        worker = ExternalOperationRecoveryWorker(
+            self.connection,
+            provider,
+            owner_id="recovery-heartbeat",
+            lease_seconds=1,
+        )
+        self.assertEqual(await worker.run_once(), RecoveryResult.RECONCILED_APPLIED)
+        self.assertEqual(provider.asserted_id, operation_id)
+
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "SUCCEEDED")
+        lease = await self.connection.execute(
+            "SELECT expires_at > clock_timestamp(), fencing_token "
+            "FROM external_operation_leases WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual(await lease.fetchone(), (True, 3))
+        await self.connection.commit()
+
+
 if __name__ == "__main__":
     unittest.main()
