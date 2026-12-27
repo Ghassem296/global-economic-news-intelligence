@@ -726,9 +726,9 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.32  
+**Version:** 1.33  
 **Status:** Draft — Under Documentation Review  
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-27
 
 
 **Revision Note (v1.32):** Adds GENI-GATE-019 to the documentation tree and index as a draft Project Owner decision aid. No architectural approval or capability activation is implied.
