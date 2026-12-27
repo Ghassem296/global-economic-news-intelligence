@@ -1,7 +1,7 @@
 """Tests for immutable, versioned synthetic append contracts."""
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
 import pytest
@@ -88,3 +88,24 @@ def test_append_dto_fingerprints_are_stable_and_payload_sensitive() -> None:
 def test_append_dto_rejects_unknown_schema_versions(dto_type, value, schema) -> None:
     with pytest.raises(ValueError, match="unsupported"):
         dto_type(value, schema_version=schema)
+
+
+@dataclass(frozen=True)
+class _ExternalEvidence:
+    evidence_id: str = "evidence-from-publisher"
+    source_reference: str = "https://publisher.example/article"
+    origin: str = "PUBLISHER_WEB"
+    rights_assessment_reference: str = "rights-assessment:unapproved"
+
+
+def test_application_evidence_append_rejects_non_fixture_provenance() -> None:
+    with pytest.raises(ValueError, match="synthetic://fixture/"):
+        EvidenceAppendDTO(_ExternalEvidence())
+
+
+def test_append_dtos_are_application_contracts_not_test_definitions() -> None:
+    assert EvidenceAppendDTO.__module__ == (
+        "global_economic_news_intelligence.application.synthetic_report_ports"
+    )
+    assert AnalysisAppendDTO.__module__ == EvidenceAppendDTO.__module__
+    assert ReportAppendDTO.__module__ == EvidenceAppendDTO.__module__
