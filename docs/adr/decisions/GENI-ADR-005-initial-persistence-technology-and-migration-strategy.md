@@ -4,7 +4,7 @@
 **ADR ID:** GENI-ADR-005  
 **Title:** Initial Persistence Technology and Migration Strategy  
 **Status:** Accepted
-**Version:** 4.6
+**Version:** 4.7
 **Date:** 2026-11-18
 **Last Updated:** 2026-12-27
 **Decision Owner:** Project Owner  
@@ -16,9 +16,9 @@
 
 ## 1. Context and Problem Statement
 
-GENI requires durable relational relationships across articles, revisions, events, evidence, decisions, reports, and workflow records. On 2026-11-26, the Project Owner explicitly directed that PostgreSQL be the target relational database for GENI. This supersedes the earlier SQLite-first planning preference and removes SQLite from the active initial-engine selection. The PostgreSQL target is an owner-selected architectural direction; production qualification, exact engine/driver/tool versions, transaction and concurrency strategy, and operational readiness remain gated by the PostgreSQL-specific proof-of-concept and formal ADR acceptance.
+GENI requires durable relational relationships across articles, revisions, events, evidence, decisions, reports, and workflow records. On 2026-11-26, the Project Owner explicitly directed that PostgreSQL be the target relational database for GENI. This supersedes the earlier SQLite-first planning preference and removes SQLite from the active initial-engine selection. The PostgreSQL target is the accepted architectural direction. Production qualification, exact engine/driver/tool versions, transaction and concurrency strategy, and operational readiness remain gated by their respective evidence and approval requirements.
 
-This ADR is a proposal for formal review. It does not approve a production implementation or override an existing accepted decision.
+This ADR records the Project Owner's accepted PostgreSQL-first architectural direction. It does not approve a production implementation or waive the independent production, security, privacy, rights, workload, or operational gates.
 
 ## 2. Decision Question
 
@@ -35,7 +35,7 @@ What persistence architecture and selection criteria should govern the initial d
 - Preserve referential integrity, uniqueness, and audit-history requirements.
 
 ### 3.2 Technical Constraints
-- PostgreSQL is the Project Owner-selected target relational engine; production use remains gated by qualification and formal ADR acceptance.
+- PostgreSQL is the accepted target relational engine; production use remains gated by qualification and explicit production-readiness approval.
 - SQLite is not an active implementation or comparison target for the initial GENI persistence layer.
 - Repositories must preserve aggregate and transaction boundaries rather than simply wrap every table.
 - External side effects require durable intent and reconciliation, not a long database transaction.
@@ -43,7 +43,7 @@ What persistence architecture and selection criteria should govern the initial d
 ### 3.3 Business and Product Constraints
 - The initial product remains text-based economic intelligence.
 - The approach must support incremental implementation and traceable quality evaluation.
-- Proposed technology and policy choices are not mandatory until formally accepted.
+- Deferred technology and policy parameters remain unset unless explicitly selected through their applicable approval gates.
 
 ### 3.4 Security and Privacy Constraints
 - External source content and model outputs are untrusted until validated.
@@ -61,7 +61,7 @@ What persistence architecture and selection criteria should govern the initial d
 
 ### 3.7 Explicit Non-Goals
 - This ADR does not select unmeasured numeric thresholds or invent performance claims.
-- This ADR does not approve a database, provider, model, or external service unless explicitly stated as a proposed conditional choice.
+- This ADR accepts PostgreSQL as the target relational engine only; it does not select a provider, model, driver, ORM/query layer, migration tool, or production hosting service.
 - This ADR does not replace the approval process defined in the ADR governance document.
 
 ## 4. Alternatives Considered
@@ -157,7 +157,7 @@ Implement the persistence boundary against PostgreSQL only: repository contracts
 - Async access, transaction isolation, lock/fencing strategy, and connection-pool limits.
 - Quantitative throughput, concurrency, availability, RPO/RTO, and retention targets.
 
-A recommendation/owner direction is not production authorization. Formal ADR acceptance follows the qualification evidence.
+The architectural direction is Accepted. Acceptance is not production authorization; production qualification and operational approval remain separate gates.
 
 ## 7. Final Decision
 
@@ -167,11 +167,11 @@ A recommendation/owner direction is not production authorization. Formal ADR acc
 **Approved By:** Project Owner
 **Approval Date:** 2026-11-26
 
-**Decision Rationale:** The Project Owner explicitly selected PostgreSQL as the target database. This direction does not establish measured capacity or production readiness; those claims remain subject to the PostgreSQL-specific PoC and formal ADR acceptance.
+**Decision Rationale:** The Project Owner explicitly selected and accepted PostgreSQL as the target database. This direction does not establish measured capacity or production readiness; those claims remain subject to PostgreSQL-specific correctness, workload, security, recovery, and operational qualification.
 
 **Conditions or Restrictions:**
 - PostgreSQL is the sole target for new persistence implementation; do not add a parallel SQLite adapter.
-- Production activation requires passing the PostgreSQL qualification gates and formal acceptance of this ADR.
+- Production activation requires passing the PostgreSQL qualification gates and separate explicit production-readiness approval.
 - Do not treat deferred versions, drivers, migration tools, async strategies, or numeric workload targets as approved implementation values.
 - Database-specific implementation must remain behind infrastructure boundaries.
 
@@ -184,7 +184,7 @@ A recommendation/owner direction is not production authorization. Formal ADR acc
 
 ### 8.2 Negative Consequences
 - PostgreSQL introduces database-service operations, access control, monitoring, backup, restore, upgrade, and maintenance responsibilities that are heavier than an embedded database.
-- Production readiness cannot be claimed until the PostgreSQL-specific PoC and formal ADR acceptance are complete.
+- Production readiness cannot be claimed until the PostgreSQL-specific PoC evidence is supplemented by approved workload thresholds, production tooling, security, recovery, and operational qualification.
 - Exact driver, query/ORM layer, migration tool, async strategy, and transaction/locking configuration remain open and must be selected from reproducible evidence.
 
 ### 8.3 Technical Trade-Offs
@@ -230,7 +230,7 @@ Database choice should not change user-facing domain semantics or the traceabili
 | GENI-ADR-001 | Related to | The event-centric domain model determines relational aggregates and relationships. |
 | GENI-ADR-002 | Related to | Deduplication and event matching require reliable unique constraints and transactions. |
 
-These relationships do not imply that any related Proposed ADR has been accepted.
+These relationships do not imply that any related ADR's production, rights, privacy, or capability gates have been satisfied.
 
 ## 9.1 Required persistence proof-of-concept protocol
 
@@ -374,6 +374,7 @@ External legal review, provider measurements, market-data coverage measurements,
 | 4.4 | 2026-12-27 | Proposed | Refreshes the evidence record to exact-main executable commit `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`: Application CI passed 415 tests, Documentation Validation succeeded, and PostgreSQL 18.7 / Python 3.15 disposable PoC passed 88 tests (artifact `17970305384`). Clarifies that this verifies the main-branch PoC but does not establish workload qualification, production operations, or formal ADR acceptance. | AI Architecture Assistant |
 | 4.5 | 2026-12-27 | Proposed | Synchronizes the internal evidence reference to PoC protocol v1.42 and the latest exact-main 88-test / 18-migration PostgreSQL run `52094170988` (artifact `17969039258`), replacing stale development-branch-only evidence. All production qualification and formal acceptance gates remain open. | AI Architecture Assistant |
 | 4.6 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
+| 4.7 | 2026-12-27 | Accepted | Removes stale proposal/pre-acceptance wording from the current ADR body and distinguishes accepted PostgreSQL target direction from independent production qualification and activation gates. | AI Architecture Assistant |
 
 
 ### Approval Record
