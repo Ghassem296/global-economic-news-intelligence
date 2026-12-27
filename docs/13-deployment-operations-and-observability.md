@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-OPS-013  
-**Version:** 1.13  
+**Version:** 1.14  
 **Status:** Draft — Under Architecture Review  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27
@@ -200,3 +200,6 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 
 
 **Revision Note (v1.13):** Corrects the controlled footer version after adding the exploratory benchmark protocol; all benchmark scope and non-gating boundaries remain unchanged.
+
+
+**Revision Note (v1.14):** Records the benchmark harness and its seven helper tests, and clarifies that the manual workflow has not yet been run. No measured performance result, workload assumption, or production SLO is asserted.

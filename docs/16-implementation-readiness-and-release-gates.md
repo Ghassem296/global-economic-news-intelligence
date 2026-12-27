@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 6.02  
+**Version:** 6.03  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
-**Baseline:** Exact `main` HEAD `e27f5a068967dda4d19750513d452c5042f79342` (2026-12-27); executable code/test baseline `84236539b361e1d4f46fc5bfae58b324d7613792`. On exact `main` HEAD `e27f5a068967dda4d19750513d452c5042f79342`, Application CI `52108588718` passed 417 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52108588693` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52108588689` passed 105 tests in 16.998 seconds and uploaded artifact `17975728312` (SHA-256 `80d091111aeb7180aa44c3e6fa7661854821c72df736ba4554ed7c55a18de928`). ArticleRepository contract tests verify the identity key `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is a mutable secondary hint. SourceArticleIdentity remains a single canonical type in the ArticleRevision domain module. These are development/PoC results; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
+**Baseline:** Exact `main` HEAD and executable code/test snapshot `b2ff0720c0b6962bb6f891c8eb9b7ebc721ac508` (2026-12-27). On exact `main` HEAD `b2ff0720c0b6962bb6f891c8eb9b7ebc721ac508`, Application CI `52109398524` passed 417 tests in 0.93 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52109398582` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52109398567` passed 112 tests in 22.529 seconds and uploaded artifact `17976116914` (SHA-256 `034c27aeef6d5fa368b5fa4bd4b847a1e96b35e8aaf31441c1a698d83bfba818`). The PoC suite now includes seven benchmark-helper tests. A separate manually dispatched PostgreSQL synthetic benchmark workflow and harness are committed; no benchmark workload has yet been run, and no performance measurements or thresholds are claimed. The benchmark requires explicit rows, batch size, concurrency, and lookup-sample inputs, uses synthetic-only data, emits a machine-readable artifact, and drops its temporary schema. All results remain development/PoC evidence; production workload, SLO, ADR, and capability gates remain unchanged.
 
 ---
 
@@ -854,3 +854,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v6.02):** Refreshes exact-main readiness evidence to `e27f5a068967dda4d19750513d452c5042f79342` with successful 417-test Application CI, 23-test Documentation Validation, and 105-test PostgreSQL PoC. Production adapters, source collection, ADR acceptance, and production qualification remain gated.
+
+
+**Revision Note (v6.03):** Registers the non-gating synthetic PostgreSQL benchmark harness and seven helper tests. The workflow is manual-only and requires explicit workload parameters; no run or production performance qualification is claimed.
