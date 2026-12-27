@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.29  
+**Version:** 2.30  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `546c731b977602ca6ab2add9c72cbd2c6bfd7daf`
-**Audited executable code/test commit:** `8ac8f066c845bbcf613952ece3a502a449d8ce98`  
+**Inspected exact-main repository commit:** `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`
+**Audited executable code/test commit:** `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The inspected documentation snapshot is `546c731b977602ca6ab2add9c72cbd2c6bfd7daf`; the audited executable code/test snapshot is `8ac8f066c845bbcf613952ece3a502a449d8ce98`. Application CI `52095382841` passed 415 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095382885` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095382889` passed 88 tests in 13.298 seconds and uploaded artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
+The inspected exact-main repository and executable code/test snapshot is `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`. Application CI `52095817235` passed 415 tests in 0.96 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095817161` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095817189` passed 90 tests in 14.060 seconds and uploaded artifact `17970592078` (SHA-256 `217f17fb4a8a92ac4f428cd017fb8694d6abc9b88413ad68c915d2eec6c62f10`). The backup-retention planner now normalizes aware timestamps to UTC before elapsed-time, immutability, future-date, and ordering comparisons; regression tests cover Europe's repeated daylight-saving hour and reject immutable deadlines that are earlier as instants despite later wall-clock labels. The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -29,9 +29,9 @@ The current exact-HEAD verification is the three successful runs recorded in §1
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 52095382841 | Success | 415 tests passed in 1.01 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 52095382889 | Success | 88 tests passed in 13.298 seconds; artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). |
-| Documentation Validation | 52095382885 | Success | Repository-wide documentation validation passed. |
+| Application CI | 52095817235 | Success | 415 tests passed in 0.96 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52095817189 | Success | 90 tests passed in 14.060 seconds; artifact `17970592078` (SHA-256 `217f17fb4a8a92ac4f428cd017fb8694d6abc9b88413ad68c915d2eec6c62f10`). |
+| Documentation Validation | 52095817161 | Success | Repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -251,3 +251,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.29):** Refreshes the exact-main audit to `8ac8f066c845bbcf613952ece3a502a449d8ce98`. Application CI `52095382841` passed 415 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095382885` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095382889` passed 88 tests in 13.298 seconds and uploaded artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). All three workflows target this exact commit. The PostgreSQL run remains disposable PoC evidence, not production qualification; all source-rights, production-adapter, provider, economic-methodology, publication, delivery, security, and operational gates remain unchanged.
+
+
+**Revision Note (v2.30):** Records the UTC-instant retention fix and DST-fold regression coverage at exact-main commit `8511487fa21f4fcb20afaa1bcfbc2c3c43474d95`. Application CI `52095817235` passed 415 tests in 0.96 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095817161` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095817189` passed 90 tests in 14.060 seconds and uploaded artifact `17970592078` (SHA-256 `217f17fb4a8a92ac4f428cd017fb8694d6abc9b88413ad68c915d2eec6c62f10`). All three workflows succeeded on the same commit. The planner remains PoC-only and never deletes backups; no production retention policy, backup qualification, or capability activation is implied.
