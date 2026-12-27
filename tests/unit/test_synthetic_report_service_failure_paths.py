@@ -217,7 +217,7 @@ def test_synthetic_report_service_returns_verified_idempotency_replay_without_ap
     assert uow.rollback_calls == 1
 
 
-def test_synthetic_report_service_rolls_back_when_commit_fails() -> None
+def test_synthetic_report_service_rolls_back_when_commit_fails() -> None:
     uow = RecordingUnitOfWork(fail_commit=True)
     idempotency = Idempotency()
     service, repository = make_service(uow=uow, idempotency=idempotency)
