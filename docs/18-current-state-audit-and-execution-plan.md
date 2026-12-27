@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.28  
+**Version:** 2.29  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `6ea343f5576f4b2df0e30bf8a295c196028ec314`
-**Audited executable code/test commit:** `6ea343f5576f4b2df0e30bf8a295c196028ec314`  
+**Inspected exact-main repository commit:** `8ac8f066c845bbcf613952ece3a502a449d8ce98`
+**Audited executable code/test commit:** `8ac8f066c845bbcf613952ece3a502a449d8ce98`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-The inspected `main` HEAD is `6ea343f5576f4b2df0e30bf8a295c196028ec314`. Application CI `52094859542` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52094859477` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52094859544` passed 88 tests and uploaded artifact `17969944206` (SHA-256 `0af2b5c29057dd81c2c7c6d5ff055d361a7807ac2cb607dc73ca7c88d796ca80`). The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
+The inspected `main` HEAD is `8ac8f066c845bbcf613952ece3a502a449d8ce98`. Application CI `52095382841` passed 415 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095382885` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095382889` passed 88 tests in 13.298 seconds and uploaded artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). The synthetic application orchestration coordinates ArticleRevision, Evidence, deterministic Analysis, and immutable internal Report writes through one caller-owned UnitOfWork. It performs authorization preflight and revalidation, exact provenance closure, idempotency recording, a single commit on success, and full rollback on injected failures. New replay checks bind the supplied Evidence and Analysis arguments to the stored report request, preventing changed child arguments from being silently ignored. Issue #20 is closed; the follow-up regression fix is verified on exact main. The PostgreSQL PoC remains a separate disposable test environment; neither it nor the fixture orchestration qualifies production adapters, source acquisition, provider egress, economic methodology, publication, delivery, or deployment.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -29,9 +29,9 @@ The current exact-HEAD verification is the three successful runs recorded in §1
 
 | Workflow | Run | Result | Verified detail |
 |---|---:|---|---|
-| Application CI | 52094859542 | Success | 415 tests passed; lockfile verification, Ruff, and strict mypy succeeded. |
-| PostgreSQL persistence PoC | 52094859544 | Success | 88 tests passed; artifact `17969944206` (SHA-256 `0af2b5c29057dd81c2c7c6d5ff055d361a7807ac2cb607dc73ca7c88d796ca80`). |
-| Documentation Validation | 52094859477 | Success | Repository-wide documentation validation passed. |
+| Application CI | 52095382841 | Success | 415 tests passed in 1.01 seconds; lockfile verification, Ruff, and strict mypy succeeded. |
+| PostgreSQL persistence PoC | 52095382889 | Success | 88 tests passed in 13.298 seconds; artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). |
+| Documentation Validation | 52095382885 | Success | Repository-wide documentation validation passed. |
 
 
 The PostgreSQL run used the pinned PostgreSQL image digest:
@@ -248,3 +248,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.28):** Refreshes the audited repository and executable/test snapshot to exact `main` HEAD `6ea343f5576f4b2df0e30bf8a295c196028ec314`. Application CI `52094859542` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52094859477` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52094859544` passed 88 tests and uploaded artifact `17969944206` (SHA-256 `0af2b5c29057dd81c2c7c6d5ff055d361a7807ac2cb607dc73ca7c88d796ca80`). The three successful workflow runs target the same exact commit. The open-issue search returned no open issues; production adapters, legal/source-rights authorization, provider egress, economic methodology, publication, delivery, and production qualification remain gated. No ADR acceptance or capability activation is implied.
+
+
+**Revision Note (v2.29):** Refreshes the exact-main audit to `8ac8f066c845bbcf613952ece3a502a449d8ce98`. Application CI `52095382841` passed 415 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52095382885` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52095382889` passed 88 tests in 13.298 seconds and uploaded artifact `17970995495` (SHA-256 `4519af4e671f1c34957ac3e4d19af2ba7fa7cc04f2ad535d4bdc21fb903a32db`). All three workflows target this exact commit. The PostgreSQL run remains disposable PoC evidence, not production qualification; all source-rights, production-adapter, provider, economic-methodology, publication, delivery, security, and operational gates remain unchanged.
