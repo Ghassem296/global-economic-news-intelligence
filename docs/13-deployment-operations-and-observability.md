@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-OPS-013  
-**Version:** 1.14  
+**Version:** 1.15  
 **Status:** Draft — Under Architecture Review  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27
@@ -124,7 +124,7 @@ Before a capacity experiment can be interpreted, the owner-approved profile must
 
 The repository provides a separate, manually dispatched workflow named PostgreSQL synthetic benchmark. It runs only against a fresh disposable PostgreSQL 18.7 service database and creates a uniquely named temporary schema. The operator must explicitly supply the synthetic row count, write batch size, writer concurrency, and indexed lookup sample count; there are no production-derived defaults or pass/fail performance thresholds.
 
-The run reports the commit, Python/psycopg/PostgreSQL versions, pinned image digest, dataset parameters, committed write-batch p50/p95/p99/mean latency, aggregate write throughput, indexed source-identity lookup p50/p95/p99/mean latency, database-wide size before/after, and schema/table/index size. It also records errors and schema-cleanup outcome in a machine-readable JSON artifact. The temporary schema is dropped after measurements. Database-wide growth is contextual only because it can include objects outside the benchmark schema.
+The run reports the commit, Python/psycopg/PostgreSQL versions, pinned image digest, dataset parameters, committed write-batch p50/p95/p99/mean latency, aggregate write throughput, indexed source-identity lookup p50/p95/p99/mean latency, database-wide size before/after, and schema/table/index size. The synthetic lookup key mirrors the repository identity contract: source_id, canonical_source_identifier, and normalization_version; canonical_url is stored only as a secondary hint and is not part of the unique key. It also records errors and schema-cleanup outcome in a machine-readable JSON artifact. The temporary schema is dropped after measurements. Database-wide growth is contextual only because it can include objects outside the benchmark schema.
 
 This benchmark is exploratory and non-gating. It is not a production workload profile, capacity forecast, latency SLO, database-selection decision, or qualification result. A run must record its exact parameters and environment; comparisons are meaningful only when those conditions are sufficiently comparable. Project Owner workload, retention, availability, RPO/RTO, and cost decisions remain UNSET until explicitly supplied and approved.
 
@@ -171,7 +171,7 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 ---
 
 **Document ID:** GENI-OPS-013  
-**Version:** 1.14  
+**Version:** 1.15  
 **Status:** Draft — Under Architecture Review  
 
 
@@ -203,3 +203,6 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 
 
 **Revision Note (v1.14):** Records the benchmark harness and its seven helper tests, and clarifies that the manual workflow has not yet been run. No measured performance result, workload assumption, or production SLO is asserted.
+
+
+**Revision Note (v1.15):** Aligns the benchmark schema and lookup measurement with the canonical source identity tuple `(source_id, canonical_source_identifier, normalization_version)` and explicitly excludes canonical_url from the unique lookup key. Exact-HEAD validation includes 113 PostgreSQL PoC tests; the manual benchmark remains undispatched and has no performance result.

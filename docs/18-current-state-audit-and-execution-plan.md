@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.54  
+**Version:** 2.55  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `b2ff0720c0b6962bb6f891c8eb9b7ebc721ac508`
-**Audited executable code/test commit:** `b2ff0720c0b6962bb6f891c8eb9b7ebc721ac508` (verified by exact-HEAD CI)  
+**Inspected exact-main repository commit:** `f11de79964efdbabe90f69020c11692eea0a8bff`
+**Audited executable code/test commit:** `f11de79964efdbabe90f69020c11692eea0a8bff` (verified by exact-HEAD CI)  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-On exact `main` HEAD `b2ff0720c0b6962bb6f891c8eb9b7ebc721ac508`, Application CI `52109398524` passed 417 tests in 0.93 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52109398582` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52109398567` passed 112 tests in 22.529 seconds and uploaded artifact `17976116914` (SHA-256 `034c27aeef6d5fa368b5fa4bd4b847a1e96b35e8aaf31441c1a698d83bfba818`). The PoC suite now includes seven benchmark-helper tests. A separate manually dispatched PostgreSQL synthetic benchmark workflow and harness are committed; no benchmark workload has yet been run, and no performance measurements or thresholds are claimed. The benchmark requires explicit rows, batch size, concurrency, and lookup-sample inputs, uses synthetic-only data, emits a machine-readable artifact, and drops its temporary schema. All results remain development/PoC evidence; production workload, SLO, ADR, and capability gates remain unchanged.
+On exact `main` HEAD `f11de79964efdbabe90f69020c11692eea0a8bff`, Application CI `52110226378` passed 417 tests in 0.72 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52110226200` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52110226170` passed 113 tests in 23.650 seconds and uploaded artifact `17976995548` (SHA-256 `eea2e44934b04f22bc116dbccb253375eb1c26903ec537c49ab08a9a9c12dff6`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, ADR, and capability gates remain unchanged.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -326,3 +326,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.54):** Adds the exploratory PostgreSQL benchmark harness and manual-only workflow to the audit. Exact-HEAD validation on `b2ff0720c0b6962bb6f891c8eb9b7ebc721ac508` passed 417 Application CI tests, 23 documentation validator tests, and 112 PostgreSQL PoC tests. The benchmark has not been dispatched; no throughput, latency, or capacity result is claimed.
+
+
+**Revision Note (v2.55):** Records the benchmark identity-key correction and exact-main validation on `f11de79964efdbabe90f69020c11692eea0a8bff`: 417 Application CI tests, 23 documentation validator tests, and 113 PostgreSQL PoC tests. The manual benchmark workflow remains unexecuted pending explicit run parameters; no measured performance claim is made.
