@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: postgres-benchmark-\${{ github.ref }}
+  group: postgres-benchmark-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -64,15 +64,15 @@ jobs:
       - name: Run exploratory synthetic benchmark
         run: |
           python tools/postgres_poc/benchmark_persistence.py \
-            --rows "\${{ inputs.rows }}" \
-            --batch-size "\${{ inputs.batch_size }}" \
-            --concurrency "\${{ inputs.concurrency }}" \
-            --lookup-samples "\${{ inputs.lookup_samples }}"
+            --rows "${{ inputs.rows }}" \
+            --batch-size "${{ inputs.batch_size }}" \
+            --concurrency "${{ inputs.concurrency }}" \
+            --lookup-samples "${{ inputs.lookup_samples }}"
       - name: Upload benchmark evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: postgres-benchmark-\${{ github.sha }}
+          name: postgres-benchmark-${{ github.sha }}
           path: tools/postgres_poc/results/benchmark-results.json
           if-no-files-found: warn
           retention-days: 30

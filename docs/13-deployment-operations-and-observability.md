@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-OPS-013  
-**Version:** 1.12  
+**Version:** 1.13  
 **Status:** Draft — Under Architecture Review  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27
@@ -171,7 +171,7 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 ---
 
 **Document ID:** GENI-OPS-013  
-**Version:** 1.11  
+**Version:** 1.13  
 **Status:** Draft — Under Architecture Review  
 
 
@@ -197,3 +197,6 @@ Runbook publication is not evidence of successful exercise. See Documents 02, 03
 
 
 **Revision Note (v1.12):** Adds a manually dispatched, non-gating synthetic PostgreSQL benchmark with explicit workload parameters, latency/throughput and storage-growth measurements, machine-readable evidence, and temporary-schema cleanup. No production workload or performance threshold is assumed.
+
+
+**Revision Note (v1.13):** Corrects the controlled footer version after adding the exploratory benchmark protocol; all benchmark scope and non-gating boundaries remain unchanged.

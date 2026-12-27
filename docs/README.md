@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.36
+**Version:** 1.37
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -726,7 +726,7 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.35  
+**Version:** 1.37  
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -744,3 +744,6 @@ A documentation baseline should be approved only after these checks have been co
 
 
 **Revision Note (v1.36):** Adds the PostgreSQL synthetic benchmark workflow and documents its non-gating status in GENI-OPS-013 v1.12. No production workload, performance target, or database decision is approved by this index update.
+
+
+**Revision Note (v1.37):** Corrects the controlled footer version and registers GENI-OPS-013 v1.13 with the manual non-gating benchmark workflow.
