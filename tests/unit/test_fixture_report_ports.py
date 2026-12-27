@@ -5,6 +5,16 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
 import pytest
+
+from global_economic_news_intelligence.application.synthetic_report_service import (
+    SyntheticReportAppendService,
+)
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata,
+    CommitResult,
+    UnitOfWork,
+)
+from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 from fixture_report_ports import (
     AnalysisAppendDTO,
     EvidenceAppendDTO,
@@ -110,16 +120,6 @@ def test_append_dtos_are_application_contracts_not_test_definitions() -> None:
     assert AnalysisAppendDTO.__module__ == EvidenceAppendDTO.__module__
     assert ReportAppendDTO.__module__ == EvidenceAppendDTO.__module__
 
-
-from global_economic_news_intelligence.application.synthetic_report_service import (
-    SyntheticReportAppendService,
-)
-from global_economic_news_intelligence.domain.contracts import (
-    CommandMetadata,
-    CommitResult,
-    UnitOfWork,
-)
-from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 
 
 class _AtomicUow:
@@ -253,7 +253,10 @@ def _append_service(*, fail_on=None, allowed=True):
 
 
 def test_synthetic_append_service_commits_all_aggregates_in_one_transaction() -> None:
-    service, store, authorization, idempotency, factory, metadata, evidence, analyses, report = _append_service()
+    (
+        service, store, authorization, idempotency, factory,
+        metadata, evidence, analyses, report,
+    ) = _append_service()
     result = service.execute(
         metadata=metadata, evidence=evidence, analyses=analyses, report=report
     )
@@ -268,11 +271,17 @@ def test_synthetic_append_service_commits_all_aggregates_in_one_transaction() ->
     assert len(authorization.calls) == 2
     assert authorization.calls[0][2] is None
     assert authorization.calls[1][2] is factory.items[0]
-    assert idempotency.entries[("synthetic-report-fixture", "fixture-key-1")][1] == metadata.command_id
+    assert (
+        idempotency.entries[("synthetic-report-fixture", "fixture-key-1")][1]
+        == metadata.command_id
+    )
 
 
 def test_synthetic_append_service_rolls_back_every_child_on_report_failure() -> None:
-    service, store, _, idempotency, factory, metadata, evidence, analyses, report = _append_service(fail_on="report")
+    (
+        service, store, _, idempotency, factory,
+        metadata, evidence, analyses, report,
+    ) = _append_service(fail_on="report")
 
     with pytest.raises(RuntimeError, match="injected report append failure"):
         service.execute(
@@ -288,7 +297,10 @@ def test_synthetic_append_service_rolls_back_every_child_on_report_failure() -> 
 
 
 def test_synthetic_append_service_denies_before_opening_transaction() -> None:
-    service, store, _, _, factory, metadata, evidence, analyses, report = _append_service(allowed=False)
+    (
+        service, store, _, _, factory,
+        metadata, evidence, analyses, report,
+    ) = _append_service(allowed=False)
 
     with pytest.raises(GeniError) as exc:
         service.execute(
