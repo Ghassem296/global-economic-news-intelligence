@@ -5,6 +5,8 @@ errors leave the operation in its safe state; the lease expires for retry.
 """
 from __future__ import annotations
 
+import asyncio
+from contextlib import suppress
 from enum import StrEnum
 from typing import Protocol
 from uuid import UUID, uuid4
@@ -27,6 +29,7 @@ class ExternalOperationReconciler(Protocol):
 class RecoveryResult(StrEnum):
     NO_CANDIDATE = "NO_CANDIDATE"
     LEASE_UNAVAILABLE = "LEASE_UNAVAILABLE"
+    LEASE_LOST = "LEASE_LOST"
     RECONCILED_APPLIED = "RECONCILED_APPLIED"
     RECONCILED_NOT_APPLIED = "RECONCILED_NOT_APPLIED"
     INDETERMINATE = "INDETERMINATE"
@@ -85,10 +88,48 @@ class ExternalOperationRecoveryWorker:
                 return RecoveryResult.LEASE_UNAVAILABLE
             owner_id, fencing_token, _expires_at = lease
 
-        # An exception here intentionally leaves RECONCILIATION_REQUIRED and
-        # the lease intact. After expiry another reconciler can claim a newer
-        # fencing token and safely retry the read-only provider lookup.
-        outcome = await self._reconciler.reconcile(operation_id)
+        # Keep the lease alive during provider I/O. Renewal is deliberately
+        # performed in short independent transactions; no DB lock is held while
+        # the provider lookup runs. A failed renewal fences this worker off.
+        lease_lost = asyncio.Event()
+        stop_heartbeat = asyncio.Event()
+
+        async def heartbeat() -> None:
+            interval = max(0.1, self._lease_seconds / 3)
+            while not stop_heartbeat.is_set():
+                try:
+                    await asyncio.wait_for(stop_heartbeat.wait(), timeout=interval)
+                    return
+                except TimeoutError:
+                    pass
+                try:
+                    async with self._connection.transaction():
+                        cursor = await self._connection.execute(
+                            "SELECT renew_external_operation_lease(%s, %s, %s, %s)",
+                            (operation_id, owner_id, fencing_token, self._lease_seconds),
+                        )
+                        renewed = (await cursor.fetchone())[0]
+                except Exception:
+                    lease_lost.set()
+                    return
+                if not renewed:
+                    lease_lost.set()
+                    return
+
+        heartbeat_task = asyncio.create_task(heartbeat())
+        try:
+            # Provider errors leave RECONCILIATION_REQUIRED and the lease
+            # renewed only until the last successful heartbeat; a later worker
+            # can retry the read-only lookup after expiry.
+            outcome = await self._reconciler.reconcile(operation_id)
+        finally:
+            stop_heartbeat.set()
+            heartbeat_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await heartbeat_task
+
+        if lease_lost.is_set():
+            return RecoveryResult.LEASE_LOST
         if not isinstance(outcome, ReconciliationOutcome):
             raise TypeError("reconciler returned an unsupported outcome")
 
