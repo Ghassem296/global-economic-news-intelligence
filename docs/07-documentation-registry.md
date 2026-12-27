@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.57
+**Version:** 16.58
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -169,7 +169,7 @@ The versions and lifecycle states below were read from the actual file headers i
 | GENI-OPS-013 | Deployment, Operations, and Observability | `docs/13-deployment-operations-and-observability.md` | 1.10 | Draft — Under Architecture Review | Published | Project Owner | 2026-12-02 | No approval recorded |
 | GENI-PRIV-014 | Data Protection and Privacy Specification | `docs/14-data-protection-and-privacy-specification.md` | 1.2 | Draft — Under Architecture Review | Published | Project Owner | 2026-11-18 | No approval recorded |
 | GENI-IMPL-015 | First-Slice Implementation Contracts | `docs/15-first-slice-implementation-contracts.md` | 4.43 | Accepted — bounded synthetic first-slice implementation; production gates remain | Published on main | Project Owner | 2026-12-13 | Project Owner approval recorded for bounded synthetic scope only |
-| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.89 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-27 | No architectural approval implied |
+| GENI-READY-016 | Implementation Readiness and Release Gates | `docs/16-implementation-readiness-and-release-gates.md` | 5.90 | Proposed — Readiness assessment; not an architectural approval | Published on main | Project Owner | 2026-12-27 | No architectural approval implied |
 | GENI-FOUNDATION-017 | Executable Foundation and Domain Lifecycle Contracts | `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` | 3.10 | Proposed — Executable baseline; architecture approval remains governed by ADRs | Published on main | Project Owner | 2026-12-13 | No ADR approval implied |
 
 The version column is a repository snapshot. It must be refreshed whenever a listed document is revised. Publication in `main` does not constitute Project Owner approval.
@@ -179,10 +179,10 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.57 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.58 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.32 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.55 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
-| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.41 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
+| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.42 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
 | GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.2 | Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only | Published on main | Project Owner | 2026-12-13 | Project Owner instruction recorded in §8; production gates remain open |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
 | N/A | Repository README / Project Entry Point | `README.md` | N/A | Entry-point document | Published | Not stated in file metadata | Not stated | Not applicable |
@@ -414,7 +414,7 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `e6e4591a09b18d74a39726fe589d781bbd0bf392`
+**Baseline Commit Inspected:** `497588a931bdc94182098b84c0664ab5f4f4fe5c`
 
 This repository-only snapshot reflects current documentation-only `main` HEAD `662d6aa8f5558d2a2786dc64a6fbd1c5ab15a557` and executable code/test baseline `674f8db8eccf131bff69524a7d774c15e920b3e3`. All three workflows succeeded on exact HEAD: Application CI `52096824836` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52096824873` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52096824882` passed 91 tests in 21.713 seconds and uploaded artifact `17971395460`. The PoC includes UTC-instant/DST retention coverage and a hard worker-process kill during an open transaction, verifying rollback, safe retry, and one-effect idempotent replay. The synthetic ArticleRevision-to-Report orchestration remains fixture-only, and PostgreSQL adapters remain disposable PoC-only. No production source acquisition, production adapters, provider egress, economic assessment methodology, publication, or delivery are enabled. These are development/PoC results, not production qualification, legal approval, or ADR acceptance. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` v2.31, readiness report `docs/16-implementation-readiness-and-release-gates.md` v5.80, and executable foundation `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` v3.10 record current scope and gates.
 
@@ -1195,3 +1195,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.57):** Registers GENI-AUDIT-018 v2.41, synchronizes the registry self-inventory row to v16.57, and refreshes the inspected repository snapshot to `e6e4591a09b18d74a39726fe589d781bbd0bf392`. The executable code/test baseline remains `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`; all three CI workflows passed on the inspected snapshot, including the 103-test PostgreSQL PoC (artifact `17973078568`).
+
+
+**Revision Note (v16.58):** Registers GENI-READY-016 v5.90 and GENI-AUDIT-018 v2.42 and synchronizes the registry self-inventory row. Inspected and executable baseline is `497588a931bdc94182098b84c0664ab5f4f4fe5c`. The PoC recovery worker now renews its lease during long provider lookups; test 54 verifies heartbeat behavior. Application CI `52104435817` passed 415 tests, Documentation Validation `52104435860` passed 23 tests, and PostgreSQL PoC `52104435797` passed 104 tests (artifact `17973682964`). This does not imply production readiness or an external exactly-once guarantee.
