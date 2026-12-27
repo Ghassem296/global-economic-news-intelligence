@@ -272,7 +272,7 @@ def test_synthetic_append_service_commits_all_aggregates_in_one_transaction() ->
     assert authorization.calls[0][2] is None
     assert authorization.calls[1][2] is factory.items[0]
     assert (
-        idempotency.entries[("synthetic-report-fixture", "fixture-key-1")][1]
+        idempotency.entries[(f"{service.ACTION}:synthetic-report-fixture", "fixture-key-1")][1]
         == metadata.command_id
     )
 
@@ -359,7 +359,7 @@ def test_synthetic_append_replay_is_bound_to_original_authorization_context() ->
 
     assert authorization.calls[0][1] == authorization.calls[1][1]
     assert (
-        idempotency.entries[(metadata.idempotency_scope, metadata.idempotency_key)][0]
+        idempotency.entries[(f"{service.ACTION}:{metadata.idempotency_scope}", metadata.idempotency_key)][0]
         == service._fingerprint(metadata, evidence, analyses, report)
     )
 
@@ -372,3 +372,17 @@ def test_synthetic_append_replay_is_bound_to_original_authorization_context() ->
             report=report,
         )
     assert factory.items[-1].rolled_back
+
+
+def test_synthetic_append_fingerprint_uses_unambiguous_metadata_encoding() -> None:
+    service, _, _, _, _, metadata, evidence, analyses, report = _append_service()
+    left = replace(
+        metadata, actor_reference="actor|segment", authorization_reference="grant"
+    )
+    right = replace(
+        metadata, actor_reference="actor", authorization_reference="segment|grant"
+    )
+
+    assert service._fingerprint(left, evidence, analyses, report) != (
+        service._fingerprint(right, evidence, analyses, report)
+    )
