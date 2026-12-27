@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.89
+**Version:** 16.90
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -414,15 +414,15 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `7337b9e95dd70bd391c713f3afc43528b48548da`
+**Baseline Commit Inspected:** `b6eb2507117e7bba984dccf6c756e7ed54d297ae`
 
-This repository-only snapshot reflects exact `main` HEAD `c990ba7802d7d0441ea0df22da0f6707ee732289` and executable code/test baseline `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. All three workflows succeeded on exact HEAD: Application CI `52106560067` passed 415 tests in 1.03 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52106560113` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52106560083` passed 105 tests in 25.827 seconds and uploaded artifact `17974414397` (SHA-256 `1dae049cea066e97f34ba3a86870510927199a340041837d0e9afcf425323b5e`). Current PoC evidence includes migration upgrade preservation, logical backup/restore under concurrent activity, authenticated-envelope tamper checks, least-privilege backup/restore identities, cluster-global role restoration into a clean instance, migration rollback/idempotency/concurrency, process-kill recovery and recovery-worker lease renewal/fencing. GENI-OPS-013 v1.11 records this evidence boundary and a workload-profile worksheet whose values remain UNSET pending owner decisions. The synthetic ArticleRevision-to-Report orchestration remains fixture-only, and PostgreSQL adapters remain disposable PoC-only. No production source acquisition, production adapters, provider egress, economic assessment methodology, publication or delivery are enabled. These are development/PoC results, not production qualification, legal approval or ADR acceptance. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` v2.31, readiness report `docs/16-implementation-readiness-and-release-gates.md` v5.80, and executable foundation `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` v3.10 record current scope and gates.
+This registry snapshot is anchored to the audited exact-main baseline `b6eb2507117e7bba984dccf6c756e7ed54d297ae`; the executable code/test baseline is `ce3941cbee2ac8b8edd46acb11357afb367538ca`. On the audited exact-main baseline, Application CI `52121783765` passed 432 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52121783783` passed 25 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15 disposable PoC `52121783793` passed 113 tests and uploaded artifact `17981555470` (SHA-256 `28393915b7d0d586db68d661e678a8c61bccc07cca42ed73e6a529ce67ae521a`). These are development/PoC results, not production qualification. All twenty ADRs were explicitly accepted by the Project Owner on 2026-12-27; their acceptance does not close independent implementation, legal, privacy, security, operational, or production-readiness gates. GENI-AUDIT-018 v2.60 is the current-state execution reference. The synthetic ArticleRevision-to-Report orchestration remains fixture-only; PostgreSQL adapters and migrations remain disposable PoC-only. Production source acquisition, provider egress, production persistence, completed economic-analysis methodology, publication, and delivery remain unqualified or inactive.
 
-All twenty individual ADRs remain Proposed; none is recorded as Accepted. Publication, passing CI, and PoC evidence do not constitute formal architecture approval, legal permission, production readiness, or operational acceptance.
+All twenty individual ADRs are recorded as Accepted following explicit Project Owner approval on 2026-12-27. This decision status is distinct from production qualification, legal permission, rights authorization, operational acceptance, and capability activation.
 
 ### 12.2 Core Documents
 
-The five primary product, architecture, data, planning, and ADR-governance documents and seven proposed technical specifications (Documents 08–14) are present in `main`. The first-slice implementation contract (Document 15 v4.43) is accepted for bounded synthetic first-slice implementation only; application services cover decision/link writes, not rights-aware candidate evaluation, complete orchestration, matching algorithms, or capability-specific ADR and production gates. Their actual versions and lifecycle statuses are recorded in Section 4.
+The five primary product, architecture, data, planning, and ADR-governance documents and seven proposed technical specifications (Documents 08–14) are present in `main`. The first-slice implementation contract and bounded synthetic ArticleRevision-to-Report orchestration are documented in the current controlled implementation/readiness records. Their fixture-only scope does not enable production adapters, automated matching, source acquisition, external provider execution, publication, or delivery. Their actual versions and lifecycle statuses are recorded in Section 4.
 
 ### 12.3 Governance Documents
 
@@ -1291,3 +1291,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.89):** Corrects the controlled audit metadata to GENI-AUDIT-018 v2.60, records the exact inspected `main` baseline `b6eb2507117e7bba984dccf6c756e7ed54d297ae`, and synchronizes GENI-DOC-INDEX-001 to v1.51. The audit's executable baseline and three successful exact-HEAD CI/PoC runs are recorded in the audit itself; production qualification gates remain open.
+
+
+**Revision Note (v16.90):** Replaces the stale historical snapshot in §12 with the audited exact-main baseline `b6eb2507117e7bba984dccf6c756e7ed54d297ae`, its 432/25/113 exact-commit CI/PoC evidence, the current audit reference GENI-AUDIT-018 v2.60, and the Project Owner's accepted status for all twenty ADRs. Explicitly preserves the independent production, rights, privacy, security, and capability gates. Synchronizes the documentation index to v1.51.
