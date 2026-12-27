@@ -182,7 +182,7 @@ class SyntheticReportAppendService:
                 report.fingerprint,
             )
         )
-        return hashlib.sha256(value.encode("ascii")).hexdigest()
+        return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
     def _require_authorization(
         self,
