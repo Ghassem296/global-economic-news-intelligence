@@ -56,6 +56,16 @@ class EvidenceFixture:
     def __post_init__(self) -> None:
         for name in ("evidence_id", "source_reference", "origin", "rights_assessment_reference"):
             _text(getattr(self, name), name)
+        if not self.source_reference.startswith("synthetic://fixture/"):
+            raise ValueError(
+                "source_reference must use the synthetic://fixture/ namespace."
+            )
+        if self.origin != "SYNTHETIC_FIXTURE":
+            raise ValueError("origin must be SYNTHETIC_FIXTURE.")
+        if not self.rights_assessment_reference.startswith("fixture-rights:"):
+            raise ValueError(
+                "rights_assessment_reference must use the fixture-rights: namespace."
+            )
 
 
 @dataclass(frozen=True, slots=True)
