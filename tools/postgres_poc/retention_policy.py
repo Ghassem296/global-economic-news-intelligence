@@ -8,12 +8,17 @@ audited operational workflow.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def _require_aware(value: datetime, field_name: str) -> None:
     if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{field_name} must be a timezone-aware datetime")
+
+
+def _as_utc(value: datetime) -> datetime:
+    """Normalize aware timestamps before ordering or elapsed-time comparisons."""
+    return value.astimezone(UTC)
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +39,7 @@ class BackupArtifact:
             raise ValueError("legal_hold must be a boolean")
         if self.immutable_until is not None:
             _require_aware(self.immutable_until, "immutable_until")
-            if self.immutable_until < self.created_at:
+            if _as_utc(self.immutable_until) < _as_utc(self.created_at):
                 raise ValueError("immutable_until cannot precede created_at")
 
 
@@ -71,12 +76,12 @@ def plan_backup_deletions(
     artifact_ids = [artifact.artifact_id for artifact in artifacts]
     if len(artifact_ids) != len(set(artifact_ids)):
         raise ValueError("artifact IDs must be unique")
-    if any(artifact.created_at > now for artifact in artifacts):
+    if any(_as_utc(artifact.created_at) > _as_utc(now) for artifact in artifacts):
         raise ValueError("future-dated backup artifacts are not eligible for planning")
 
     verified = sorted(
         (artifact for artifact in artifacts if artifact.verified),
-        key=lambda artifact: (artifact.created_at, artifact.artifact_id),
+        key=lambda artifact: (_as_utc(artifact.created_at), artifact.artifact_id),
         reverse=True,
     )
     keep_ids = {
@@ -90,10 +95,10 @@ def plan_backup_deletions(
             continue
         if artifact.artifact_id in keep_ids:
             continue
-        if artifact.immutable_until is not None and artifact.immutable_until > now:
+        if artifact.immutable_until is not None and _as_utc(artifact.immutable_until) > _as_utc(now):
             continue
-        if now - artifact.created_at >= policy.retention_period:
+        if _as_utc(now) - _as_utc(artifact.created_at) >= policy.retention_period:
             candidates.append(artifact)
 
-    candidates.sort(key=lambda artifact: (artifact.created_at, artifact.artifact_id))
+    candidates.sort(key=lambda artifact: (_as_utc(artifact.created_at), artifact.artifact_id))
     return tuple(artifact.artifact_id for artifact in candidates)
