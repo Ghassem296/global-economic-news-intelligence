@@ -266,3 +266,91 @@ def test_duplicate_candidate_is_authorized_and_appended_under_pair_scope() -> No
         'article-pair:v1:["article-a","revision-a","article-b","revision-b"]'
     )
     assert uow_factory.items[0].committed
+
+
+def test_decision_runner_rolls_back_when_commit_fails() -> None:
+    class FailingCommitUnitOfWork:
+        def __init__(self) -> None:
+            self.rolled_back = False
+
+        def commit(self):
+            raise RuntimeError("commit failed")
+
+        def rollback(self) -> None:
+            self.rolled_back = True
+
+    class FailingCommitFactory:
+        def __init__(self) -> None:
+            self.items: list[FailingCommitUnitOfWork] = []
+
+        def begin(self) -> FailingCommitUnitOfWork:
+            item = FailingCommitUnitOfWork()
+            self.items.append(item)
+            return item
+
+    factory = FailingCommitFactory()
+    repository = FakeDuplicateRepository()
+    service = DuplicateDecisionService(
+        repository=repository,  # type: ignore[arg-type]
+        idempotency=FakeOperationIdempotency(),  # type: ignore[arg-type]
+        unit_of_work_factory=factory,  # type: ignore[arg-type]
+        authorization=FakeAuthorization(),
+    )
+    command = AppendDuplicateDecision(
+        duplicate_candidate_id="duplicate-candidate-1",
+        outcome=DuplicateDecisionOutcome.CONFIRMED_DUPLICATE,
+        decision_reason="Synthetic test decision.",
+        decision_method="fixture-only",
+        decision_policy_version="fixture-v1",
+        decision_confidence=None,
+        actor_reference="service:collector",
+        authorization_reference="authorization-1",
+        decided_at=datetime(2026, 12, 13, 12, 0, tzinfo=UTC),
+    )
+
+    with pytest.raises(RuntimeError, match="commit failed"):
+        service.append_decision(make_metadata(), command)
+
+    assert len(repository.decision_calls) == 1
+    assert factory.items[0].rolled_back
+
+
+def test_decision_runner_rolls_back_when_idempotency_completion_fails() -> None:
+    class FailingCompletionIdempotency(FakeOperationIdempotency):
+        def complete(
+            self,
+            *,
+            scope: str,
+            key: str,
+            request_fingerprint: str,
+            resource_id: str,
+            uow: object,
+        ) -> None:
+            raise RuntimeError("idempotency completion failed")
+
+    factory = FakeUnitOfWorkFactory()
+    repository = FakeDuplicateRepository()
+    service = DuplicateDecisionService(
+        repository=repository,  # type: ignore[arg-type]
+        idempotency=FailingCompletionIdempotency(),  # type: ignore[arg-type]
+        unit_of_work_factory=factory,
+        authorization=FakeAuthorization(),
+    )
+    command = AppendDuplicateDecision(
+        duplicate_candidate_id="duplicate-candidate-1",
+        outcome=DuplicateDecisionOutcome.CONFIRMED_DUPLICATE,
+        decision_reason="Synthetic test decision.",
+        decision_method="fixture-only",
+        decision_policy_version="fixture-v1",
+        decision_confidence=None,
+        actor_reference="service:collector",
+        authorization_reference="authorization-1",
+        decided_at=datetime(2026, 12, 13, 12, 0, tzinfo=UTC),
+    )
+
+    with pytest.raises(RuntimeError, match="idempotency completion failed"):
+        service.append_decision(make_metadata(), command)
+
+    assert len(repository.decision_calls) == 1
+    assert factory.items[0].rolled_back
+    assert not factory.items[0].committed
