@@ -373,7 +373,11 @@ def build_fixture_report(request: ReportRequest) -> ReportVersionFixture:
             f"Analysis: {analysis_ref['analysis_id']} (version {analysis_ref['version']})",
             f"Schema: {analysis_ref['schema_version']}; "
             f"methodology: {analysis_ref['methodology_version']}",
-            f"Confidence: {analysis_ref['confidence'] or 'NOT_PROVIDED'}",
+            f"Confidence: {(
+                'NOT_PROVIDED'
+                if analysis_ref['confidence'] is None
+                else analysis_ref['confidence']
+            )}",
             "", str(block["content"]), "", "Evidence links:",
         ])
         if block["evidence_references"]:
