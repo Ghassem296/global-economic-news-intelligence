@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.82
+**Version:** 16.83
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -179,10 +179,10 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.82 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.83 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.44 | Draft — Under Documentation Review | Published on main | Project Owner | 2026-12-27 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.56 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
-| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.58 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
+| GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.59 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
 | GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.2 | Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only | Published on main | Project Owner | 2026-12-13 | Project Owner instruction recorded in §8; production gates remain open |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
 | N/A | Repository README / Project Entry Point | `README.md` | N/A | Entry-point document | Published | Not stated in file metadata | Not stated | Not applicable |
@@ -199,7 +199,7 @@ The published `main` branch contains all twenty individual ADR documents. The fi
 | GENI-ADR-002 | Article Deduplication and Event Matching Separation | `docs/adr/decisions/GENI-ADR-002-article-deduplication-and-event-matching.md` | 1.10 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
 | GENI-ADR-003 | Economic Intelligence as the Primary Editorial Focus | `docs/adr/decisions/GENI-ADR-003-economic-intelligence-as-primary-editorial-focus.md` | 1.4 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
 | GENI-ADR-004 | Publication Decisions, Quality Gates, and Automated Publishing Policy | `docs/adr/decisions/GENI-ADR-004-publication-decisions-quality-gates-and-automated-publishing-policy.md` | 1.3 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
-| GENI-ADR-005 | Initial Persistence Technology and Migration Strategy | `docs/adr/decisions/GENI-ADR-005-initial-persistence-technology-and-migration-strategy.md` | 4.6 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
+| GENI-ADR-005 | Initial Persistence Technology and Migration Strategy | `docs/adr/decisions/GENI-ADR-005-initial-persistence-technology-and-migration-strategy.md` | 4.7 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
 | GENI-ADR-006 | Provider-Independent LLM Execution Architecture | `docs/adr/decisions/GENI-ADR-006-provider-independent-llm-execution-architecture.md` | 1.4 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
 | GENI-ADR-007 | Deterministic Workflows and Selective Agent Reasoning | `docs/adr/decisions/GENI-ADR-007-deterministic-workflows-and-selective-agent-reasoning.md` | 1.3 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
 | GENI-ADR-008 | Evidence Provenance and Uncertainty Representation | `docs/adr/decisions/GENI-ADR-008-evidence-provenance-and-uncertainty-representation.md` | 1.8 | Accepted | Published | Project Owner | 2026-12-27 | Accepted by Project Owner on 2026-12-27; production/implementation gates remain separate |
@@ -1270,3 +1270,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.82):** Synchronizes the documentation index footer/header to GENI-DOC-INDEX-001 v1.44 and refreshes the registry self-version. GENI-AUDIT-018 v2.58 remains the current audit snapshot.
+
+
+**Revision Note (v16.83):** Registers GENI-ADR-005 v4.7 and GENI-AUDIT-018 v2.59. The ADR inventory continues to show GENI-ADR-005 as Accepted; its accepted PostgreSQL target is distinct from the remaining production qualification gates. The audit records the verified 432-test Application CI, 25-test Documentation Validation, and 113-test disposable PostgreSQL PoC baseline.
