@@ -196,6 +196,7 @@ class SyntheticReportAppendService:
             raise GeniError(
                 ErrorCode.AUTHORIZATION_DENIED,
                 "Synthetic fixture report append is not authorized.",
+                correlation_id=metadata.correlation_id,
             )
 
     @staticmethod
