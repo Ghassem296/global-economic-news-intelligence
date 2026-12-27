@@ -166,7 +166,7 @@ class PostgreSQLPersistencePoCTests(unittest.IsolatedAsyncioTestCase):
         self.connection = await connect_to_schema(DATABASE_URL, self.schema)
         await apply_migrations(
             self.connection,
-            ("001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql", "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql"),
+            ("001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql", "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql", "022_indeterminate_reconciliation_remains_safe.sql"),
         )
         self.source_id = "source-test"
         self.article_id = uuid.uuid4()
@@ -969,7 +969,7 @@ asyncio.run(main())
             "SELECT version FROM schema_migrations ORDER BY version"
         )
         versions = [row[0] for row in await result.fetchall()]
-        self.assertEqual(versions, ["001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql", "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql"])
+        self.assertEqual(versions, ["001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql", "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql", "022_indeterminate_reconciliation_remains_safe.sql"])
         result = await self.connection.execute(
             """
             SELECT column_name FROM information_schema.columns
@@ -1291,7 +1291,7 @@ asyncio.run(main())
                         "011_idempotency_result_payload.sql",
                         "016_evidence_analysis_report_aggregates.sql",
                         "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql",
-                        "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql",
+                        "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql", "022_indeterminate_reconciliation_remains_safe.sql",
                     ],
                 )
         finally:
@@ -1596,7 +1596,7 @@ asyncio.run(main())
                     "011_idempotency_result_payload.sql",
                     "016_evidence_analysis_report_aggregates.sql",
                     "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql",
-                    "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql",
+                    "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql", "022_indeterminate_reconciliation_remains_safe.sql",
                 ],
             )
             owner = await restored.execute(
@@ -1912,7 +1912,7 @@ asyncio.run(main())
             "011_idempotency_result_payload.sql",
             "016_evidence_analysis_report_aggregates.sql",
             "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql",
-            "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql",
+            "020_external_operation_lease_claim_renew_release.sql", "021_expired_execution_lease_requires_reconciliation.sql", "022_indeterminate_reconciliation_remains_safe.sql",
         )
         before = await self.connection.execute(
             "SELECT version, applied_at FROM schema_migrations ORDER BY version"
