@@ -155,9 +155,11 @@ class PostgreSQLUnitOfWorkFailureTests(unittest.TestCase):
             schema="poc_test",
         )
 
-        with patch("postgres_poc_uow.psycopg.connect", return_value=connection):
-            with self.assertRaisesRegex(RuntimeError, "search path setup failed"):
-                factory.begin()
+        with (
+            patch("postgres_poc_uow.psycopg.connect", return_value=connection),
+            self.assertRaisesRegex(RuntimeError, "search path setup failed"),
+        ):
+            factory.begin()
 
         connection.execute.assert_called_once()
         connection.close.assert_called_once_with()
