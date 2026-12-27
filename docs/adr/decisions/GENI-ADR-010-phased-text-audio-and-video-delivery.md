@@ -300,6 +300,7 @@ External legal, provider, and measured performance evidence must be added where 
 |---|---|---|---|---|
 | 1.0 | 2026-11-18 | Proposed | Expanded ADR proposal prepared for architecture review | AI Architecture Assistant |
 | 1.1 | 2026-11-18 | Proposed | Aligned the affected rights-profile model name with the canonical SourceRightsProfile entity in Document 03 and ADR-013. | AI Architecture Assistant |
+| 1.2 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 **End of ADR**
 
