@@ -104,8 +104,8 @@ class SyntheticReportAppendService:
     ) -> SyntheticReportAppendResult:
         """Commit all child aggregates together, or roll back the entire batch."""
         self._validate_batch(evidence, analyses, report)
-        fingerprint = self._fingerprint(evidence, analyses, report)
-        resource_reference = f"synthetic-report-batch:{metadata.command_id}"
+        fingerprint = self._fingerprint(metadata, evidence, analyses, report)
+        resource_reference = f"synthetic-report-batch:{fingerprint}"
         self._require_authorization(metadata, resource_reference, None)
 
         uow = self._uow_factory.begin()
@@ -165,6 +165,7 @@ class SyntheticReportAppendService:
 
     @staticmethod
     def _fingerprint(
+        metadata: CommandMetadata,
         evidence: tuple[EvidenceAppendDTO, ...],
         analyses: tuple[AnalysisAppendDTO, ...],
         report: ReportAppendDTO,
@@ -172,6 +173,10 @@ class SyntheticReportAppendService:
         value = "|".join(
             (
                 "synthetic-report-batch-v1",
+                metadata.schema_version,
+                metadata.actor_reference,
+                metadata.authorization_reference,
+                metadata.expected_aggregate_version or "",
                 *(item.fingerprint for item in evidence),
                 *(item.fingerprint for item in analyses),
                 report.fingerprint,
