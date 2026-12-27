@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 6.08  
+**Version:** 6.09  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
-**Baseline:** Exact `main` HEAD `b913b72bd933572b48d7eebcb8ffe02e18d5bc98` (2026-12-27); executable code/test baseline `f11de79964efdbabe90f69020c11692eea0a8bff`. On exact `main` HEAD `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`, Application CI `52110501258` passed 417 tests in 1.06 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52110501254` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52110501262` passed 113 tests in 22.095 seconds and uploaded artifact `17977075312` (SHA-256 `ba7b807e322138ead932947953e32b07673e043da76ee77620991ebe5d9c012f`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged. All twenty ADRs were explicitly accepted by the Project Owner on 2026-12-27.
+**Baseline:** Exact `main` HEAD `5783e2b0b586dd2984bab826a9b7d9d2208a243e` (2026-12-27); executable code/test baseline `5783e2b0b586dd2984bab826a9b7d9d2208a243e`. On this exact HEAD, Application CI `52127483261` passed 473 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52127483179` completed successfully; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52127483185` completed successfully and uploaded artifact `17983451341` (SHA-256 `93fe6b7ea9bf8a65a77915ed8f822ea284487a85328864ae634baf245be5e902`). The PostgreSQL image was pinned to `postgres:18.7@sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`; the runner recorded container ID `26509bc114b7` and completed container/network cleanup. These results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged.
 
 ---
 
@@ -872,3 +872,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v6.08):** Synchronizes active first-slice contract references to GENI-IMPL-015 v4.47 after correcting the remaining pre-acceptance ADR-005/ADR-002 language. The overall readiness verdict and all production qualification, rights, privacy, security, provider, workload/SLO, and release gates remain unchanged.
+
+
+**Revision Note (v6.09):** Refreshes the exact-main baseline to `5783e2b0b586dd2984bab826a9b7d9d2208a243e` and records successful Application CI (473 tests), Documentation Validation, and PostgreSQL 18.7 / Python 3.15.3 disposable PoC. The PoC uploaded machine-readable evidence artifact `17983451341`; its image digest and ephemeral container identity are recorded above. This is not production persistence qualification and does not close any workload, SLO, backup/key custody, security, rights, privacy, operational, or release gate.
