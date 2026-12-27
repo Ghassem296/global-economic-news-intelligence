@@ -168,11 +168,12 @@ def test_source_article_identity_requires_identifier_and_normalization_version(
     field: str, value: str
 ) -> None:
     with pytest.raises(ValueError, match=field):
-        SourceArticleIdentity(
-            canonical_source_identifier="publisher-item-42",
-            normalization_version="identity-v1",
-            **{field: value},
-        )
+        values = {
+            "canonical_source_identifier": "publisher-item-42",
+            "normalization_version": "identity-v1",
+        }
+        values[field] = value
+        SourceArticleIdentity(**values)
 
 
 @pytest.mark.parametrize(
