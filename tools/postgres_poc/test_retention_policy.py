@@ -109,7 +109,7 @@ class BackupRetentionPolicyTests(unittest.TestCase):
                 ),
                 second_0230,
             ),
-            (),
+            ("first-fold",),
         )
 
     def test_immutable_until_must_not_precede_created_in_utc(self) -> None:
