@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 5.98  
+**Version:** 5.99  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -20,7 +20,7 @@ The authority order is:
 
 1. An accepted ADR governs the architectural decision within its scope.
 2. Approved product, architecture, data, security, privacy, and implementation specifications define the applicable requirements.
-3. Document 15 v4.45 is approved for bounded synthetic first-slice implementation; unresolved DTO/query schemas and all applicable ADR, rights, privacy, security, and production gates remain binding.
+3. Document 15 v4.46 is approved for bounded synthetic first-slice implementation; unresolved DTO/query schemas and all applicable ADR, rights, privacy, security, and production gates remain binding.
 4. This document reports readiness and links the outstanding evidence; it cannot supersede those sources.
 
 A published file, passing documentation check, or merged change is not by itself an approval of an architectural decision.
@@ -842,3 +842,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v5.98):** Replaces the pending candidate snapshot with exact-HEAD verified results on `8dac4d372285247caa8524c174081a852a84825a`: Application CI 429 tests, Documentation Validation 23 validator tests, and PostgreSQL PoC 105 tests. SourceArticleIdentity is recorded as a domain contract only; no source acquisition, production adapter, ADR acceptance, or production qualification is implied.
+
+
+**Revision Note (v5.99):** Aligns the readiness references with GENI-IMPL-015 v4.46 and records the single canonical SourceArticleIdentity domain type plus repository identity-key tests. No source collection, adapter, or ADR gate is activated.

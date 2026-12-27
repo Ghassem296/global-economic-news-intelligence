@@ -43,6 +43,7 @@ class FakeArticleRepository:
         if (
             source_id == self.article["source_id"]
             and external_identity.canonical_source_identifier == "publisher:123"
+            and external_identity.normalization_version == "source-id-v1"
         ):
             return self.article
         return None
@@ -102,3 +103,30 @@ def test_article_repository_projection_write_preserves_version_and_caller_unit_o
     assert saved["current_revision_id"] == "revision-2"
     assert repository.saved_expected_version == expected_version
     assert repository.saved_uow is uow
+
+
+
+def test_article_repository_identity_includes_normalization_version() -> None:
+    repository = FakeArticleRepository()
+    uow = FakeUnitOfWork()
+
+    assert repository.find_by_source_identity(
+        "source-1", SourceArticleIdentity("publisher:123", "source-id-v1"), uow
+    ) is not None
+    assert repository.find_by_source_identity(
+        "source-1", SourceArticleIdentity("publisher:123", "source-id-v2"), uow
+    ) is None
+
+
+def test_article_repository_uses_canonical_url_only_as_secondary_hint() -> None:
+    repository = FakeArticleRepository()
+    uow = FakeUnitOfWork()
+    first = SourceArticleIdentity(
+        "publisher:123", "source-id-v1", "https://example.com/old-path"
+    )
+    updated_url = SourceArticleIdentity(
+        "publisher:123", "source-id-v1", "https://example.com/new-path"
+    )
+
+    assert repository.find_by_source_identity("source-1", first, uow) is not None
+    assert repository.find_by_source_identity("source-1", updated_url, uow) is not None

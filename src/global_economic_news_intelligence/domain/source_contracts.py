@@ -114,23 +114,3 @@ class SourceRecord:
         if not isinstance(frozen, Mapping):
             raise TypeError("collection_config must be a mapping.")
         object.__setattr__(self, "collection_config", frozen)
-
-
-@dataclass(frozen=True, slots=True)
-class SourceArticleIdentity:
-    """Stable article identity scoped by the SourceRepository call's source_id.
-
-    This value object records the selected identifier and the normalization
-    ruleset version. It deliberately does not choose or perform canonicalization,
-    resolve redirects, or define collision remediation.
-    """
-
-    canonical_source_identifier: str
-    normalization_version: str
-    canonical_url: str | None = None
-
-    def __post_init__(self) -> None:
-        require_text(self.canonical_source_identifier, "canonical_source_identifier")
-        require_text(self.normalization_version, "normalization_version")
-        if self.canonical_url is not None:
-            require_http_url(self.canonical_url, "canonical_url")

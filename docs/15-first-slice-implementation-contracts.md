@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-IMPL-015  
-**Version:** 4.45  
+**Version:** 4.46  
 **Status:** Accepted — bounded synthetic first-slice implementation; production gates remain  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-13
@@ -1623,7 +1623,10 @@ Provider selection, source-specific retention/deletion rules, legal holds, exact
 **Revision Note (v4.43):** Adds application-layer `EventMatchDecisionService` and `DuplicateDecisionService` for decision writes and ArticleEventLink activation/deactivation. These services perform authorization preflight and transaction-bound rechecks, claim and complete generic idempotency records in the same UnitOfWork as the decision mutation, replay identical completed requests, and reject same-key/different-payload reuse. The PostgreSQL PoC integration test verifies authorization revocation between checks, exact replay, key-reuse conflict, stale decision predecessor rejection, stale case-version rejection, and append-only decision/link history. EventMatch case creation/candidate evaluation and DuplicateCandidate evaluation remain PoC repository operations without production rights-aware application services; no matching algorithm, automatic duplicate classifier, transitive grouping, production source acquisition, or production adapter is enabled.
 
 
-**Revision Note (v4.44):** Adds an immutable executable `SourceArticleIdentity` value object with required canonical source identifier and normalization version plus optional structurally validated canonical URL. Tests enforce immutability, URL credential hygiene, and source-scoped rather than global identity semantics. Canonicalization, redirect handling, collision policy, and normalization migration remain intentionally unresolved; no source acquisition is enabled.
+**Revision Note (v4.44):** Documents the existing immutable `SourceArticleIdentity` value object from the ArticleRevision domain contract, including required canonical source identifier and normalization version plus optional structurally validated canonical URL. The enclosing ArticleRepository call supplies `source_id`; canonicalization, redirect handling, collision policy, and normalization migration remain intentionally unresolved; no source acquisition is enabled.
 
 
 **Revision Note (v4.45):** Corrects the controlled footer version to match the document header and updates the source-identity contract documentation. No scope or approval status changes.
+
+
+**Revision Note (v4.46):** Strengthens ArticleRepository contract tests to require the identity tuple `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is only a mutable secondary lookup hint. Removes a duplicate SourceArticleIdentity definition so the ArticleRevision and repository ports share one canonical domain type.
