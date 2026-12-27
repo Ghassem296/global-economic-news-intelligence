@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.41  
+**Version:** 2.42  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `e6e4591a09b18d74a39726fe589d781bbd0bf392`
-**Audited executable code/test commit:** `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`  
+**Inspected exact-main repository commit:** `497588a931bdc94182098b84c0664ab5f4f4fe5c`
+**Audited executable code/test commit:** `497588a931bdc94182098b84c0664ab5f4f4fe5c`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -287,3 +287,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.41):** Separates the inspected documentation snapshot from the executable code/test baseline. The inspected exact-main repository snapshot is `e6e4591a09b18d74a39726fe589d781bbd0bf392`; the executable recovery-worker code/test baseline remains `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`. All three workflows passed on the inspected snapshot: Application CI `52103032405`, Documentation Validation `52103032492`, and PostgreSQL PoC `52103032431` (103 tests; artifact `17973078568`).
+
+
+**Revision Note (v2.42):** Audits the lease-heartbeat improvement in exact-main executable commit `497588a931bdc94182098b84c0664ab5f4f4fe5c`. During provider reconciliation, the PoC worker renews the lease at one-third of the configured lease duration using the current owner and fencing token. If renewal fails, it reports `LEASE_LOST` and does not persist the provider result. New test 54 validates a 1.4-second provider lookup with a one-second lease. Application CI `52104435817` passed 415 tests; Documentation Validation `52104435860` passed 23 tests; PostgreSQL PoC `52104435797` passed 104 tests in 19.066 seconds (artifact `17973682964`, SHA-256 `4909dad5f62fe4d3355f34fe9f29471e14986dd256a6311685784363d5e2fec9`). This is still PoC-only; production scheduling, provider adapters, deployment, and external exactly-once guarantees remain absent.
