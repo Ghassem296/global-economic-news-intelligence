@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.83
+**Version:** 16.84
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -179,8 +179,8 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.83 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
-| GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.44 | Draft — Under Documentation Review | Published on main | Project Owner | 2026-12-27 | Pending documentation review |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.84 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
+| GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.45 | Draft — Under Documentation Review | Published on main | Project Owner | 2026-12-27 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.56 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.59 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
 | GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.2 | Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only | Published on main | Project Owner | 2026-12-13 | Project Owner instruction recorded in §8; production gates remain open |
@@ -414,7 +414,7 @@ A periodic review should verify that the registry matches:
 **Inspection Date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Reference Branch:** `main`  
-**Baseline Commit Inspected:** `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`
+**Baseline Commit Inspected:** `306a45d26a26ddf9fd993ac21a4a00c70280d1aa`
 
 This repository-only snapshot reflects exact `main` HEAD `c990ba7802d7d0441ea0df22da0f6707ee732289` and executable code/test baseline `5a1cae5d4ded3967f2eb076e2e2622e2a0a2bfa2`. All three workflows succeeded on exact HEAD: Application CI `52106560067` passed 415 tests in 1.03 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52106560113` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52106560083` passed 105 tests in 25.827 seconds and uploaded artifact `17974414397` (SHA-256 `1dae049cea066e97f34ba3a86870510927199a340041837d0e9afcf425323b5e`). Current PoC evidence includes migration upgrade preservation, logical backup/restore under concurrent activity, authenticated-envelope tamper checks, least-privilege backup/restore identities, cluster-global role restoration into a clean instance, migration rollback/idempotency/concurrency, process-kill recovery and recovery-worker lease renewal/fencing. GENI-OPS-013 v1.11 records this evidence boundary and a workload-profile worksheet whose values remain UNSET pending owner decisions. The synthetic ArticleRevision-to-Report orchestration remains fixture-only, and PostgreSQL adapters remain disposable PoC-only. No production source acquisition, production adapters, provider egress, economic assessment methodology, publication or delivery are enabled. These are development/PoC results, not production qualification, legal approval or ADR acceptance. All twenty ADRs remain Proposed. Audit report `docs/18-current-state-audit-and-execution-plan.md` v2.31, readiness report `docs/16-implementation-readiness-and-release-gates.md` v5.80, and executable foundation `docs/17-executable-foundation-and-domain-lifecycle-contracts.md` v3.10 record current scope and gates.
 
@@ -1273,3 +1273,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.83):** Registers GENI-ADR-005 v4.7 and GENI-AUDIT-018 v2.59. The ADR inventory continues to show GENI-ADR-005 as Accepted; its accepted PostgreSQL target is distinct from the remaining production qualification gates. The audit records the verified 432-test Application CI, 25-test Documentation Validation, and 113-test disposable PostgreSQL PoC baseline.
+
+
+**Revision Note (v16.84):** Corrects the controlled documentation index version to GENI-DOC-INDEX-001 v1.45 and refreshes the registry's single inspected-baseline SHA to `306a45d26a26ddf9fd993ac21a4a00c70280d1aa`. The accepted PostgreSQL ADR remains distinct from production qualification.
