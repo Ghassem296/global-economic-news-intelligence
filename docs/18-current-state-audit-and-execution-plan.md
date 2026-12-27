@@ -2,13 +2,13 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.40  
+**Version:** 2.41  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`
+**Inspected exact-main repository commit:** `e6e4591a09b18d74a39726fe589d781bbd0bf392`
 **Audited executable code/test commit:** `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
@@ -284,3 +284,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.40):** Corrects the inspected exact-main and audited executable baseline to `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`. The recovery worker described in v2.39 is a disposable PostgreSQL PoC component, not a deployed production recovery service. Its provider adapter, scheduler, and lease heartbeat remain outstanding. The verified PoC evidence remains 103 passing tests (run `52102674210`, artifact `17973297336`).
+
+
+**Revision Note (v2.41):** Separates the inspected documentation snapshot from the executable code/test baseline. The inspected exact-main repository snapshot is `e6e4591a09b18d74a39726fe589d781bbd0bf392`; the executable recovery-worker code/test baseline remains `dfb1ece915d3ecba8b4108dec9d08bfb0bc2a868`. All three workflows passed on the inspected snapshot: Application CI `52103032405`, Documentation Validation `52103032492`, and PostgreSQL PoC `52103032431` (103 tests; artifact `17973078568`).
