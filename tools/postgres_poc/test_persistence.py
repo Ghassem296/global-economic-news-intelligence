@@ -3278,6 +3278,11 @@ asyncio.run(main())
             (operation_id,),
         )
         self.assertEqual((await state.fetchone())[0], "PENDING")
+        released = await self.connection.execute(
+            "SELECT release_external_operation_lease(%s, 'recovery-b', 2)",
+            (operation_id,),
+        )
+        self.assertTrue((await released.fetchone())[0])
 
         retry = await self.connection.execute(
             "SELECT * FROM claim_external_operation_lease(%s, 'worker-c', 60)",
