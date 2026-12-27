@@ -146,6 +146,24 @@ class PostgreSQLUnitOfWorkPoCTests(unittest.TestCase):
 
 
 class PostgreSQLUnitOfWorkFailureTests(unittest.TestCase):
+    def test_commit_failure_remains_rollbackable_and_closes_connection(self) -> None:
+        connection = Mock()
+        connection.commit.side_effect = RuntimeError("commit failed")
+        uow = PostgreSQLUnitOfWork(connection)
+
+        with self.assertRaisesRegex(RuntimeError, "commit failed"):
+            uow.commit()
+
+        self.assertEqual(uow.state, "ACTIVE")
+        connection.close.assert_not_called()
+
+        uow.rollback()
+
+        self.assertEqual(uow.state, "ROLLED_BACK")
+        connection.commit.assert_called_once_with()
+        connection.rollback.assert_called_once_with()
+        connection.close.assert_called_once_with()
+
     def test_rollback_error_is_not_masked_by_connection_close_error(self) -> None:
         connection = Mock()
         connection.rollback.side_effect = RuntimeError("rollback failed")
