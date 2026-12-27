@@ -582,3 +582,61 @@ def test_synthetic_article_to_report_rolls_back_all_writes_when_commit_fails(
     assert store.evidence == {}
     assert store.analyses == {}
     assert store.reports == {}
+
+
+@pytest.mark.parametrize("changed_input", ["evidence", "analysis"])
+def test_synthetic_orchestration_replay_rejects_changed_child_arguments(
+    changed_input: str,
+) -> None:
+    service, dependencies = build_service()
+    store = FixtureReportStore()
+    orchestrator = FixtureArticleToReportOrchestrator(
+        article_revisions=service, dependencies=dependencies, report_store=store
+    )
+    evidence, analyses, request = _atomic_fixture_inputs("revision-1")
+    command = PersistArticleRevisionCommand(
+        metadata=make_metadata(),
+        revision=replace(
+            make_revision("Synthetic changed child replay input"),
+            source_id=f"fixture-source-replay-child-{changed_input}",
+            source_article_identity=SourceArticleIdentity(
+                f"fixture:replay-child:{changed_input}", "fixture-source-identity-v1"
+            ),
+            original_url=f"https://fixture.invalid/replay-child/{changed_input}",
+            rights_assessment_references=("fixture-rights:metadata-only-allow",),
+        ),
+    )
+    first = orchestrator.execute(
+        command, evidence=evidence, analyses=analyses,
+        report_request_factory=request,
+    )
+
+    replay_evidence = evidence
+    replay_analyses = analyses
+    if changed_input == "evidence":
+        replay_evidence = (
+            replace(evidence[0], source_reference="synthetic://fixture/changed"),
+        )
+    else:
+        replay_analyses = (
+            replace(analyses[0], content="Changed child analysis argument."),
+            *analyses[1:],
+        )
+
+    # The factory intentionally keeps the original persisted report inputs. The
+    # replay arguments must still be bound to that report, not silently ignored.
+    with pytest.raises(ValueError, match="report inputs must equal the child fixture writes"):
+        orchestrator.execute(
+            command, evidence=replay_evidence, analyses=replay_analyses,
+            report_request_factory=request,
+        )
+
+    factory = dependencies["uow_factory"]
+    assert isinstance(factory, FakeUnitOfWorkFactory)
+    assert len(factory.items) == 2
+    assert factory.items[0].committed
+    assert factory.items[1].rolled_back
+    assert not factory.items[1].committed
+    assert store.reports == {first.report.report_id: first.report}
+    assert store.evidence == {item.evidence_id: item for item in evidence}
+    assert store.analyses == {item.analysis_id: item for item in analyses}
