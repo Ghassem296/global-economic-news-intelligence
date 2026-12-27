@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.39
+**Version:** 16.40
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -181,7 +181,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
 | GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.38 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.32 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
-| GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.54 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
+| GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.55 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.27 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
 | GENI-GATE-019 | Gate A Owner Decision Packet | `docs/19-gate-a-owner-decision-packet.md` | 1.2 | Owner decisions recorded — D1–D7 accepted for bounded synthetic fixture implementation only | Published on main | Project Owner | 2026-12-13 | Project Owner instruction recorded in §8; production gates remain open |
 | N/A | ADR Template | `docs/adr/adr-template.md` | 1.2 | Template | Published | Project Owner | 2026-11-18 | Not applicable — supporting template |
@@ -199,7 +199,7 @@ The published `main` branch contains all twenty individual ADR documents. The fi
 | GENI-ADR-002 | Article Deduplication and Event Matching Separation | `docs/adr/decisions/GENI-ADR-002-article-deduplication-and-event-matching.md` | 1.9 | Proposed | Published | Project Owner | 2026-11-27 | Not yet approved |
 | GENI-ADR-003 | Economic Intelligence as the Primary Editorial Focus | `docs/adr/decisions/GENI-ADR-003-economic-intelligence-as-primary-editorial-focus.md` | 1.3 | Proposed | Published | Project Owner | 2026-11-18 | Not yet approved |
 | GENI-ADR-004 | Publication Decisions, Quality Gates, and Automated Publishing Policy | `docs/adr/decisions/GENI-ADR-004-publication-decisions-quality-gates-and-automated-publishing-policy.md` | 1.2 | Proposed | Published | Project Owner | 2026-11-18 | Not yet approved |
-| GENI-ADR-005 | Initial Persistence Technology and Migration Strategy | `docs/adr/decisions/GENI-ADR-005-initial-persistence-technology-and-migration-strategy.md` | 4.4 | Proposed | Published | Project Owner | 2026-12-27 | PostgreSQL target direction recorded; exact-main PoC passed 88 tests on executable commit `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` (run `52093955906`, artifact `17970305384`); production qualification and formal acceptance pending |
+| GENI-ADR-005 | Initial Persistence Technology and Migration Strategy | `docs/adr/decisions/GENI-ADR-005-initial-persistence-technology-and-migration-strategy.md` | 4.5 | Proposed | Published | Project Owner | 2026-12-27 | PostgreSQL target direction recorded; exact-main PoC protocol v1.42 passed 88 tests across 18 migrations (run `52094170988`, artifact `17969039258`); production qualification and formal acceptance pending |
 | GENI-ADR-006 | Provider-Independent LLM Execution Architecture | `docs/adr/decisions/GENI-ADR-006-provider-independent-llm-execution-architecture.md` | 1.3 | Proposed | Published | Project Owner | 2026-11-18 | Not yet approved |
 | GENI-ADR-007 | Deterministic Workflows and Selective Agent Reasoning | `docs/adr/decisions/GENI-ADR-007-deterministic-workflows-and-selective-agent-reasoning.md` | 1.2 | Proposed | Published | Project Owner | 2026-11-18 | Not yet approved |
 | GENI-ADR-008 | Evidence Provenance and Uncertainty Representation | `docs/adr/decisions/GENI-ADR-008-evidence-provenance-and-uncertainty-representation.md` | 1.7 | Proposed | Published | Project Owner | 2026-11-18 | Not yet approved |
@@ -247,7 +247,7 @@ They are not automatically binding project specifications.
 | Agent Template Reference Guide | `docs/references/agent-template/README.md` | Reference | Published |
 | Agent Template Architecture | `docs/references/agent-template/agent-template-architecture.md` | Reference | Published |
 | Agent Template Implementation Specification | `docs/references/agent-template/agent-template-implementation-specification.md` | Reference | Published |
-| GENI-ADR-005 Persistence Proof-of-Concept Protocol | `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | v1.41 Proposed protocol; latest verified exact-main snapshot `66582dc953e54a69377b20d12313b589b9d7f196` passed 88 PostgreSQL 18.7 / Python 3.15 PoC tests on run `49107809666` (artifact `16673945326`); experimental correctness/recovery evidence only; production qualification remains partial | Published |
+| GENI-ADR-005 Persistence Proof-of-Concept Protocol | `docs/adr/evidence/GENI-ADR-005-persistence-proof-of-concept-protocol.md` | v1.42 Proposed protocol; latest exact-main PoC run `52094170988` passed 88 tests on 18 PoC-only migrations (executable baseline `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`, artifact `17969039258`); disposable correctness/recovery evidence only; production qualification remains partial | Published |
 
 Reference material may inform project design, but product-specific requirements and accepted decisions must be documented in the appropriate authoritative project documents.
 
@@ -1141,3 +1141,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.39):** Synchronizes GENI-ADR-005 v4.4, GENI-ADR-016 v1.3, and ADR Registry v1.54 with exact-main PostgreSQL PoC evidence on executable commit `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119` (88 tests; run `52093955906`; artifact `17970305384`). Both ADRs remain Proposed. No workload profile, production toolchain, production operations, rights authorization, or formal ADR acceptance is implied.
+
+
+**Revision Note (v16.40):** Synchronizes GENI-ADR-005 v4.5, GENI-ADR-005-POC-001 v1.42, and ADR Registry v1.55. Records the exact-main PostgreSQL 18.7 / Python 3.15 disposable PoC run `52094170988` (88 tests, 18 PoC-only migrations, artifact `17969039258`). GENI-ADR-005 and GENI-ADR-016 remain Proposed; workload, production operations, security, rights, and formal acceptance gates remain open.
