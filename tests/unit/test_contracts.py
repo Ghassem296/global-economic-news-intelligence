@@ -133,3 +133,51 @@ def test_page_request_rejects_empty_or_non_string_cursor() -> None:
         PageRequest(limit=10, cursor=" ")
     with pytest.raises(ValueError, match="cursor"):
         PageRequest(limit=10, cursor=123)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "field_name",
+    (
+        "command_id",
+        "schema_version",
+        "actor_reference",
+        "authorization_reference",
+        "correlation_id",
+        "idempotency_scope",
+        "idempotency_key",
+    ),
+)
+@pytest.mark.parametrize("invalid_value", (None, 123, True))
+def test_command_metadata_rejects_non_string_required_context(
+    field_name: str, invalid_value: object
+) -> None:
+    with pytest.raises(ValueError, match=field_name):
+        valid_metadata(**{field_name: invalid_value})
+
+
+@pytest.mark.parametrize("field_name", ("causation_id", "expected_aggregate_version"))
+@pytest.mark.parametrize("invalid_value", (123, True))
+def test_command_metadata_rejects_non_string_optional_references(
+    field_name: str, invalid_value: object
+) -> None:
+    with pytest.raises(ValueError, match=field_name):
+        valid_metadata(**{field_name: invalid_value})
+
+
+def test_command_metadata_accepts_absent_optional_references_and_deadline() -> None:
+    metadata = valid_metadata()
+    assert metadata.causation_id is None
+    assert metadata.expected_aggregate_version is None
+    assert metadata.deadline is None
+
+
+def test_page_request_accepts_absent_cursor() -> None:
+    request = PageRequest(limit=1)
+    assert request.limit == 1
+    assert request.cursor is None
+
+
+def test_page_accepts_empty_immutable_result() -> None:
+    page: Page[str] = Page(items=())
+    assert page.items == ()
+    assert page.next_cursor is None
