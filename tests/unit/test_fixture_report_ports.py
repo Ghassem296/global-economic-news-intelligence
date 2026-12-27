@@ -358,9 +358,12 @@ def test_synthetic_append_replay_is_bound_to_original_authorization_context() ->
     )
 
     assert authorization.calls[0][1] == authorization.calls[1][1]
-    assert (
-        idempotency.entries[(f"{service.ACTION}:{metadata.idempotency_scope}", metadata.idempotency_key)][0]
-        == service._fingerprint(metadata, evidence, analyses, report)
+    entry_key = (
+        f"{service.ACTION}:{metadata.idempotency_scope}",
+        metadata.idempotency_key,
+    )
+    assert idempotency.entries[entry_key][0] == service._fingerprint(
+        metadata, evidence, analyses, report
     )
 
     different_actor = replace(retry_metadata, actor_reference="fixture-other-actor")
