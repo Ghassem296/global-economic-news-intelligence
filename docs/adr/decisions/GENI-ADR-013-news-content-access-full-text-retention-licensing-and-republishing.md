@@ -1203,8 +1203,8 @@ Source-specific rights and legal requirements must be verified before production
 
 **ADR ID:** `GENI-ADR-013`  
 **File:** `GENI-ADR-013-news-content-access-full-text-retention-licensing-and-republishing.md`  
-**Version:** 1.7  
-**Status:** Proposed
+**Version:** 1.8  
+**Status:** Accepted
 
 ### Approval Record
 
