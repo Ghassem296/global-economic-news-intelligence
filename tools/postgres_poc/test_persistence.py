@@ -166,7 +166,7 @@ class PostgreSQLPersistencePoCTests(unittest.IsolatedAsyncioTestCase):
         self.connection = await connect_to_schema(DATABASE_URL, self.schema)
         await apply_migrations(
             self.connection,
-            ("001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql"),
+            ("001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql", "020_external_operation_lease_claim_renew_release.sql"),
         )
         self.source_id = "source-test"
         self.article_id = uuid.uuid4()
@@ -969,7 +969,7 @@ asyncio.run(main())
             "SELECT version FROM schema_migrations ORDER BY version"
         )
         versions = [row[0] for row in await result.fetchall()]
-        self.assertEqual(versions, ["001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql"])
+        self.assertEqual(versions, ["001_initial.sql", "002_article_last_seen.sql", "003_backup_payload.sql", "004_domain_integrity.sql", "005_deferred_article_revision_owner_fk.sql", "006_atomic_idempotency_claims.sql", "007_external_outcome_reconciliation.sql", "008_automatic_external_outcome_transitions.sql", "009_transaction_bound_authorization_and_rights.sql", "010_article_revision_service_payload.sql", "011_idempotency_result_payload.sql", "016_evidence_analysis_report_aggregates.sql", "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql", "020_external_operation_lease_claim_renew_release.sql"])
         result = await self.connection.execute(
             """
             SELECT column_name FROM information_schema.columns
@@ -1291,6 +1291,7 @@ asyncio.run(main())
                         "011_idempotency_result_payload.sql",
                         "016_evidence_analysis_report_aggregates.sql",
                         "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql",
+                        "020_external_operation_lease_claim_renew_release.sql",
                     ],
                 )
         finally:
@@ -1595,6 +1596,7 @@ asyncio.run(main())
                     "011_idempotency_result_payload.sql",
                     "016_evidence_analysis_report_aggregates.sql",
                     "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql",
+                    "020_external_operation_lease_claim_renew_release.sql",
                 ],
             )
             owner = await restored.execute(
@@ -1910,6 +1912,7 @@ asyncio.run(main())
             "011_idempotency_result_payload.sql",
             "016_evidence_analysis_report_aggregates.sql",
             "017_append_only_intelligence_aggregates.sql", "018_event_match_and_duplicate_decisions.sql", "019_external_operation_lease_fencing.sql",
+            "020_external_operation_lease_claim_renew_release.sql",
         )
         before = await self.connection.execute(
             "SELECT version, applied_at FROM schema_migrations ORDER BY version"
@@ -3080,6 +3083,148 @@ asyncio.run(main())
             await attempts.fetchall(),
             [("EXECUTE", "OUTCOME_UNKNOWN", 2), ("RECONCILE", "RECONCILED_SUCCESS", 2)],
         )
+        await self.connection.commit()
+
+
+    async def test_poc_46_atomic_lease_claim_blocks_a_live_competitor(self) -> None:
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            "INSERT INTO external_operations (operation_id, operation_kind, status) "
+            "VALUES (%s, 'PUBLICATION', 'PENDING')",
+            (operation_id,),
+        )
+        first = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'worker-a', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await first.fetchone())[:2], ("worker-a", 1))
+        second = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'worker-b', 60)",
+            (operation_id,),
+        )
+        self.assertIsNone(await second.fetchone())
+        state = await self.connection.execute(
+            "SELECT status, version FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual(await state.fetchone(), ("IN_PROGRESS", 2))
+        await self.connection.commit()
+
+    async def test_poc_47_expired_lease_takeover_increments_fencing_token(self) -> None:
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            "INSERT INTO external_operations (operation_id, operation_kind, status) "
+            "VALUES (%s, 'PUBLICATION', 'PENDING')",
+            (operation_id,),
+        )
+        first = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'worker-a', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await first.fetchone())[:2], ("worker-a", 1))
+        await self.connection.execute(
+            "UPDATE external_operation_leases SET expires_at = clock_timestamp() - interval '1 second' "
+            "WHERE operation_id = %s",
+            (operation_id,),
+        )
+        second = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'worker-b', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await second.fetchone())[:2], ("worker-b", 2))
+        with self.assertRaises(CheckViolation):
+            async with self.connection.transaction():
+                await self.connection.execute(
+                    "INSERT INTO external_attempts "
+                    "(attempt_id, operation_id, attempt_number, attempt_type, outcome, fencing_token) "
+                    "VALUES (%s, %s, 1, 'EXECUTE', 'CONFIRMED_SUCCESS', 1)",
+                    (uuid.uuid4(), operation_id),
+                )
+        await self.connection.commit()
+
+    async def test_poc_48_lease_renewal_and_release_require_current_owner_and_token(self) -> None:
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            "INSERT INTO external_operations (operation_id, operation_kind, status) "
+            "VALUES (%s, 'PUBLICATION', 'PENDING')",
+            (operation_id,),
+        )
+        claim = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'worker-a', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await claim.fetchone())[:2], ("worker-a", 1))
+        renew = await self.connection.execute(
+            "SELECT renew_external_operation_lease(%s, 'worker-stale', 1, 60)",
+            (operation_id,),
+        )
+        self.assertFalse((await renew.fetchone())[0])
+        renew = await self.connection.execute(
+            "SELECT renew_external_operation_lease(%s, 'worker-a', 1, 60)",
+            (operation_id,),
+        )
+        self.assertTrue((await renew.fetchone())[0])
+        release = await self.connection.execute(
+            "SELECT release_external_operation_lease(%s, 'worker-stale', 1)",
+            (operation_id,),
+        )
+        self.assertFalse((await release.fetchone())[0])
+        release = await self.connection.execute(
+            "SELECT release_external_operation_lease(%s, 'worker-a', 1)",
+            (operation_id,),
+        )
+        self.assertTrue((await release.fetchone())[0])
+        next_claim = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'worker-b', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await next_claim.fetchone())[:2], ("worker-b", 2))
+        await self.connection.commit()
+
+    async def test_poc_49_reconciliation_lease_can_be_reclaimed_without_reexecution(self) -> None:
+        operation_id = uuid.uuid4()
+        await self.connection.execute(
+            "INSERT INTO external_operations (operation_id, operation_kind, status) "
+            "VALUES (%s, 'PUBLICATION', 'PENDING')",
+            (operation_id,),
+        )
+        claim = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'worker-a', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await claim.fetchone())[:2], ("worker-a", 1))
+        await self.connection.execute(
+            "INSERT INTO external_attempts "
+            "(attempt_id, operation_id, attempt_number, attempt_type, outcome, fencing_token) "
+            "VALUES (%s, %s, 1, 'EXECUTE', 'OUTCOME_UNKNOWN', 1)",
+            (uuid.uuid4(), operation_id),
+        )
+        await self.connection.execute(
+            "UPDATE external_operation_leases SET expires_at = clock_timestamp() - interval '1 second' "
+            "WHERE operation_id = %s",
+            (operation_id,),
+        )
+        reconcile_claim = await self.connection.execute(
+            "SELECT * FROM claim_external_operation_lease(%s, 'reconciler-b', 60)",
+            (operation_id,),
+        )
+        self.assertEqual((await reconcile_claim.fetchone())[:2], ("reconciler-b", 2))
+        await self.connection.execute(
+            "INSERT INTO external_attempts "
+            "(attempt_id, operation_id, attempt_number, attempt_type, outcome, fencing_token) "
+            "VALUES (%s, %s, 2, 'RECONCILE', 'RECONCILED_SUCCESS', 2)",
+            (uuid.uuid4(), operation_id),
+        )
+        state = await self.connection.execute(
+            "SELECT status FROM external_operations WHERE operation_id = %s",
+            (operation_id,),
+        )
+        self.assertEqual((await state.fetchone())[0], "SUCCEEDED")
+        attempts = await self.connection.execute(
+            "SELECT attempt_type FROM external_attempts WHERE operation_id = %s ORDER BY attempt_number",
+            (operation_id,),
+        )
+        self.assertEqual(await attempts.fetchall(), [("EXECUTE",), ("RECONCILE",)])
         await self.connection.commit()
 
 if __name__ == "__main__":
