@@ -1034,6 +1034,7 @@ Such measurements must be obtained through a representative evaluation dataset b
 | 1.13 | 2026-11-27 | Proposed | Cross-references the gated application contract and ProcessingStep reconciliation mapping; clarifies repository ownership, downstream completion and ADR-014 review handoff. | AI Architecture Assistant |
 | 1.14 | 2026-11-27 | Proposed | Requires initial durable reconciliation work to be typed ProcessingStep records committed atomically with the core identity effect; removes the parallel outbox/queue implication. | AI Architecture Assistant |
 | 1.15 | 2026-11-27 | Proposed | Aligns SUCCEEDED with report-impact disposition and durable remediation ownership; prevents APPLIED identity effects from being failed or cancelled. | AI Architecture Assistant |
+| 1.16 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 ---
 
