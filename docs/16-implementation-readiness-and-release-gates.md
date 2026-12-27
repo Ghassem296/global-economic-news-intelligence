@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 6.09  
+**Version:** 6.10  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
-**Baseline:** Exact `main` HEAD `5783e2b0b586dd2984bab826a9b7d9d2208a243e` (2026-12-27); executable code/test baseline `5783e2b0b586dd2984bab826a9b7d9d2208a243e`. On this exact HEAD, Application CI `52127483261` passed 473 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52127483179` completed successfully; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52127483185` completed successfully and uploaded artifact `17983451341` (SHA-256 `93fe6b7ea9bf8a65a77915ed8f822ea284487a85328864ae634baf245be5e902`). The PostgreSQL image was pinned to `postgres:18.7@sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`; the runner recorded container ID `26509bc114b7` and completed container/network cleanup. These results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged.
+**Baseline:** Exact `main` HEAD `93cb659ee691486e0cc70db0ef46a18dcb8fa425` (2026-12-27); executable code/test baseline remains `5783e2b0b586dd2984bab826a9b7d9d2208a243e` because the intervening commits are documentation-only. On exact HEAD, Application CI run `52128341433` passed 473 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation run `52128341237` completed successfully; PostgreSQL 18.7 / Python 3.15.3 disposable PoC run `52128341420` completed successfully and uploaded artifact `17982998743` (artifact digest `sha256:2535aa8a80370f31ac2bbcb27c397638e7fe6c542607ddc0f9d45aac898492cb`). PostgreSQL was pinned to `postgres:18.7@sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`; the runner recorded container ID `a5646f3a7a64a318410bbb4777c47e58e12d7ad32c67d8f834480ed94311152d` and completed container/network cleanup. These remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged.
 
 ---
 
@@ -875,3 +875,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v6.09):** Refreshes the exact-main baseline to `5783e2b0b586dd2984bab826a9b7d9d2208a243e` and records successful Application CI (473 tests), Documentation Validation, and PostgreSQL 18.7 / Python 3.15.3 disposable PoC. The PoC uploaded machine-readable evidence artifact `17983451341`; its image digest and ephemeral container identity are recorded above. This is not production persistence qualification and does not close any workload, SLO, backup/key custody, security, rights, privacy, operational, or release gate.
+
+
+**Revision Note (v6.10):** Refreshes the exact inspected `main` baseline to `93cb659ee691486e0cc70db0ef46a18dcb8fa425` and records successful exact-commit Application CI (473 tests), Documentation Validation, and PostgreSQL 18.7 / Python 3.15.3 disposable PoC evidence (run `52128341420`, artifact `17982998743`). The executable source/test baseline remains `5783e2b0b586dd2984bab826a9b7d9d2208a243e`; the inspected commits after it are documentation-only. This evidence does not qualify production persistence or activate source acquisition, provider egress, publication, or delivery.
