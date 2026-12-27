@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.33  
+**Version:** 2.34  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `579ecc923e0c24ce92b42af30202ca0e0ac4f8e5`
-**Audited executable code/test commit:** `579ecc923e0c24ce92b42af30202ca0e0ac4f8e5`  
+**Inspected exact-main repository commit:** `cca3b82836552a1f333242672074414e59f2288c`
+**Audited executable code/test commit:** `cca3b82836552a1f333242672074414e59f2288c`  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -263,3 +263,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.33):** Adds three crash-window regressions at exact-main executable commit `579ecc923e0c24ce92b42af30202ca0e0ac4f8e5`. Test 41 kills a worker before commit and verifies rollback/retry; test 42 kills the worker after commit but before acknowledgement and verifies the durable completed result is replayed with no duplicate local effect; test 43 kills a worker after a separate-transaction synthetic external effect but before outcome recording, then requires reconciliation to reach SUCCEEDED without repeating that effect. Application CI `52097749692` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52097749629` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `52097749660` passed 93 tests in 22.886 seconds and uploaded artifact `17971795353`. The external boundary is simulated within the disposable PostgreSQL test environment; it is not evidence of integration with a real provider or a distributed exactly-once guarantee. Production recovery, external provider reconciliation, backup/restore, and operational RPO/RTO remain unqualified.
+
+
+**Revision Note (v2.34):** Adds test 44, proving that an ambiguous external operation may be retried only after reconciliation positively records `RECONCILED_NOT_APPLIED`; a subsequent confirmed execution then transitions the operation to SUCCEEDED. The executable crash/recovery tranche at `cca3b82836552a1f333242672074414e59f2288c` now covers pre-commit rollback, post-commit/pre-ack idempotent replay, post-effect/pre-outcome reconciliation without duplicate execution, and safe retry only after a not-applied finding. Application CI `52098055937` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52098056016` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `52098055923` passed 94 tests in 19.115 seconds and uploaded artifact `17970784746`. The external effect remains simulated in the disposable PostgreSQL test environment. No actual provider integration, production recovery qualification, distributed exactly-once guarantee, backup/restore qualification, or operational RPO/RTO is established.
