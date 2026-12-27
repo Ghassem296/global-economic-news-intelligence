@@ -2,11 +2,11 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-READY-016  
-**Version:** 6.01  
+**Version:** 6.02  
 **Status:** Proposed — Readiness assessment; not an architectural approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
-**Baseline:** Exact `main` HEAD and executable code/test snapshot `84236539b361e1d4f46fc5bfae58b324d7613792` (2026-12-27). On exact `main` HEAD `84236539b361e1d4f46fc5bfae58b324d7613792`, Application CI `52108324817` passed 417 tests in 0.91 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52108324827` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52108324857` passed 105 tests in 19.694 seconds and uploaded artifact `17975568799` (SHA-256 `b84cdb24ab1f02847433105afec040d351992c134e7d131a56d77ceec30e6be5`). ArticleRepository contract tests verify the identity key `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is a mutable secondary hint. SourceArticleIdentity remains a single canonical type in the ArticleRevision domain module. These are development/PoC results; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
+**Baseline:** Exact `main` HEAD `e27f5a068967dda4d19750513d452c5042f79342` (2026-12-27); executable code/test baseline `84236539b361e1d4f46fc5bfae58b324d7613792`. On exact `main` HEAD `e27f5a068967dda4d19750513d452c5042f79342`, Application CI `52108588718` passed 417 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52108588693` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52108588689` passed 105 tests in 16.998 seconds and uploaded artifact `17975728312` (SHA-256 `80d091111aeb7180aa44c3e6fa7661854821c72df736ba4554ed7c55a18de928`). ArticleRepository contract tests verify the identity key `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is a mutable secondary hint. SourceArticleIdentity remains a single canonical type in the ArticleRevision domain module. These are development/PoC results; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
 
 ---
 
@@ -851,3 +851,6 @@ If new evidence changes readiness, update this document and the affected source-
 
 
 **Revision Note (v6.01):** Records exact-HEAD successful validation on `84236539b361e1d4f46fc5bfae58b324d7613792`: Application CI 417 tests, Documentation Validation 23 validator tests, and PostgreSQL PoC 105 tests. SourceArticleIdentity is one canonical domain type; source collection, production adapters, ADR acceptance, and production qualification remain gated.
+
+
+**Revision Note (v6.02):** Refreshes exact-main readiness evidence to `e27f5a068967dda4d19750513d452c5042f79342` with successful 417-test Application CI, 23-test Documentation Validation, and 105-test PostgreSQL PoC. Production adapters, source collection, ADR acceptance, and production qualification remain gated.

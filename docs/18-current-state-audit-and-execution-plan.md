@@ -2,14 +2,14 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.52  
+**Version:** 2.53  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
 **Repository:** `Ghassem296/global-economic-news-intelligence`  
 **Inspected branch:** `main`  
-**Inspected exact-main repository commit:** `84236539b361e1d4f46fc5bfae58b324d7613792`
-**Audited executable code/test commit:** `84236539b361e1d4f46fc5bfae58b324d7613792`  
+**Inspected exact-main repository commit:** `e27f5a068967dda4d19750513d452c5042f79342`
+**Audited executable code/test commit:** `84236539b361e1d4f46fc5bfae58b324d7613792` (verified by exact-HEAD CI)  
 **Audit branch:** `main`  
 **Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-On exact `main` HEAD `84236539b361e1d4f46fc5bfae58b324d7613792`, Application CI `52108324817` passed 417 tests in 0.91 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52108324827` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52108324857` passed 105 tests in 19.694 seconds and uploaded artifact `17975568799` (SHA-256 `b84cdb24ab1f02847433105afec040d351992c134e7d131a56d77ceec30e6be5`). ArticleRepository contract tests verify the identity key `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is a mutable secondary hint. SourceArticleIdentity remains a single canonical type in the ArticleRevision domain module. These are development/PoC results; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
+On exact `main` HEAD `e27f5a068967dda4d19750513d452c5042f79342`, Application CI `52108588718` passed 417 tests in 1.01 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52108588693` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52108588689` passed 105 tests in 16.998 seconds and uploaded artifact `17975728312` (SHA-256 `80d091111aeb7180aa44c3e6fa7661854821c72df736ba4554ed7c55a18de928`). ArticleRepository contract tests verify the identity key `(source_id, canonical_source_identifier, normalization_version)` and prove that canonical_url is a mutable secondary hint. SourceArticleIdentity remains a single canonical type in the ArticleRevision domain module. These are development/PoC results; production qualification, workload approval, ADR acceptance, and capability activation remain unchanged.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -320,3 +320,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.52):** Refreshes exact-main audit and verification evidence to `84236539b361e1d4f46fc5bfae58b324d7613792`: 417 passing Application CI tests, 23 passing documentation validator tests, and 105 passing PostgreSQL PoC tests (artifact `17975568799`). Records the canonical SourceArticleIdentity consolidation and repository identity-key tests. Production qualification and owner decision gates remain open.
+
+
+**Revision Note (v2.53):** Refreshes exact-main verification to `e27f5a068967dda4d19750513d452c5042f79342`: Application CI 417 tests, Documentation Validation 23 validator tests, and PostgreSQL PoC 105 tests (artifact `17975728312`). The executable source/test baseline remains `84236539b361e1d4f46fc5bfae58b324d7613792`; no production approval or capability activation is implied.
