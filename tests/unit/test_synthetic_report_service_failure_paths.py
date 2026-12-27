@@ -1,0 +1,183 @@
+"""Failure-path tests for the bounded synthetic report orchestration service."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+import pytest
+
+from global_economic_news_intelligence.application.synthetic_report_ports import (
+    AnalysisAppendDTO,
+    EvidenceAppendDTO,
+    ReportAppendDTO,
+)
+from global_economic_news_intelligence.application.synthetic_report_service import (
+    SyntheticReportAppendService,
+)
+from global_economic_news_intelligence.domain.contracts import CommandMetadata
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceFixture:
+    evidence_id: str = "evidence-1"
+    source_reference: str = "synthetic://fixture/source-1"
+    origin: str = "SYNTHETIC_FIXTURE"
+    rights_assessment_reference: str = "fixture-rights:assessment-1"
+
+
+@dataclass(frozen=True, slots=True)
+class AnalysisFixture:
+    analysis_id: str = "analysis-1"
+
+
+@dataclass(frozen=True, slots=True)
+class ReportFixture:
+    report_id: str = "report-1"
+
+
+class RecordingUnitOfWork:
+    def __init__(self, *, fail_commit: bool = False) -> None:
+        self.fail_commit = fail_commit
+        self.commit_calls = 0
+        self.rollback_calls = 0
+
+    def commit(self) -> None:
+        self.commit_calls += 1
+        if self.fail_commit:
+            raise RuntimeError("commit failed")
+
+    def rollback(self) -> None:
+        self.rollback_calls += 1
+
+
+class UnitOfWorkFactory:
+    def __init__(self, uow: RecordingUnitOfWork) -> None:
+        self.uow = uow
+
+    def begin(self) -> RecordingUnitOfWork:
+        return self.uow
+
+
+class Authorization:
+    def is_authorized(
+        self,
+        metadata: CommandMetadata,
+        *,
+        action: str,
+        resource_reference: str,
+        uow: object | None,
+    ) -> bool:
+        return True
+
+
+class Idempotency:
+    def __init__(self, *, fail_complete: bool = False) -> None:
+        self.fail_complete = fail_complete
+        self.complete_calls = 0
+
+    def claim(
+        self,
+        *,
+        scope: str,
+        key: str,
+        request_fingerprint: str,
+        uow: object,
+    ) -> None:
+        return None
+
+    def complete(
+        self,
+        *,
+        scope: str,
+        key: str,
+        request_fingerprint: str,
+        resource_id: str,
+        uow: object,
+    ) -> None:
+        self.complete_calls += 1
+        if self.fail_complete:
+            raise RuntimeError("idempotency completion failed")
+
+
+class RecordingRepository:
+    def __init__(self) -> None:
+        self.calls: list[object] = []
+
+    def append_evidence(self, command: EvidenceAppendDTO, *, uow: object) -> object:
+        self.calls.append(command)
+        return command.evidence
+
+    def append_analysis(self, command: AnalysisAppendDTO, *, uow: object) -> object:
+        self.calls.append(command)
+        return command.analysis
+
+    def append_report(self, command: ReportAppendDTO, *, uow: object) -> object:
+        self.calls.append(command)
+        return command.report
+
+
+def make_service(
+    *,
+    uow: RecordingUnitOfWork,
+    idempotency: Idempotency,
+) -> tuple[SyntheticReportAppendService, RecordingRepository]:
+    repository = RecordingRepository()
+    service = SyntheticReportAppendService(
+        evidence=repository,  # type: ignore[arg-type]
+        analyses=repository,  # type: ignore[arg-type]
+        reports=repository,  # type: ignore[arg-type]
+        authorization=Authorization(),
+        idempotency=idempotency,
+        unit_of_work_factory=UnitOfWorkFactory(uow),  # type: ignore[arg-type]
+    )
+    return service, repository
+
+
+def make_metadata() -> CommandMetadata:
+    return CommandMetadata(
+        command_id="command-1",
+        schema_version="1",
+        actor_reference="service:synthetic-test",
+        authorization_reference="fixture-authorization:1",
+        correlation_id="correlation-1",
+        idempotency_scope="synthetic-batch",
+        idempotency_key="key-1",
+    )
+
+
+def execute(service: SyntheticReportAppendService) -> None:
+    service.execute(
+        metadata=make_metadata(),
+        evidence=(EvidenceAppendDTO(EvidenceFixture()),),
+        analyses=(AnalysisAppendDTO(AnalysisFixture()),),
+        report=ReportAppendDTO(ReportFixture()),
+    )
+
+
+def test_synthetic_report_service_rolls_back_when_commit_fails() -> None:
+    uow = RecordingUnitOfWork(fail_commit=True)
+    idempotency = Idempotency()
+    service, repository = make_service(uow=uow, idempotency=idempotency)
+
+    with pytest.raises(RuntimeError, match="commit failed"):
+        execute(service)
+
+    assert len(repository.calls) == 3
+    assert idempotency.complete_calls == 1
+    assert uow.commit_calls == 1
+    assert uow.rollback_calls == 1
+
+
+def test_synthetic_report_service_rolls_back_when_idempotency_completion_fails() -> None:
+    uow = RecordingUnitOfWork()
+    idempotency = Idempotency(fail_complete=True)
+    service, repository = make_service(uow=uow, idempotency=idempotency)
+
+    with pytest.raises(RuntimeError, match="idempotency completion failed"):
+        execute(service)
+
+    assert len(repository.calls) == 3
+    assert idempotency.complete_calls == 1
+    assert uow.commit_calls == 0
+    assert uow.rollback_calls == 1
