@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.46
+**Version:** 1.47
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -726,7 +726,7 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.46  
+**Version:** 1.47  
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -770,7 +770,10 @@ A documentation baseline should be approved only after these checks have been co
 **Revision Note (v1.44):** Synchronizes the controlled index version after the registry update to GENI-GOV-007 v16.82. The exact-main audit and verified workflow evidence remain recorded in GENI-AUDIT-018 v2.58.
 
 
-**Revision Note (v1.45):** Updates the current audit reference to GENI-AUDIT-018 v2.59 and synchronizes the documentation registry to GENI-GOV-007 v16.84. The accepted PostgreSQL target decision remains separate from production qualification and capability activation.
+**Revision Note (v1.45):** Updates the current audit reference to GENI-AUDIT-018 v2.59 and synchronizes the documentation registry to GENI-GOV-007 v16.85. The accepted PostgreSQL target decision remains separate from production qualification and capability activation.
 
 
 **Revision Note (v1.46):** Synchronizes the documentation registry to GENI-GOV-007 v16.84, including the controlled index version and inspected-baseline SHA. The current audit remains GENI-AUDIT-018 v2.59.
+
+
+**Revision Note (v1.47):** Synchronizes the documentation registry to GENI-GOV-007 v16.85 and registers GENI-ADR-005 v4.8. The audit remains GENI-AUDIT-018 v2.59.
