@@ -5,16 +5,6 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
 import pytest
-
-from global_economic_news_intelligence.application.synthetic_report_service import (
-    SyntheticReportAppendService,
-)
-from global_economic_news_intelligence.domain.contracts import (
-    CommandMetadata,
-    CommitResult,
-    UnitOfWork,
-)
-from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 from fixture_report_ports import (
     AnalysisAppendDTO,
     EvidenceAppendDTO,
@@ -29,6 +19,16 @@ from fixture_report_slice import (
     ReportRequest,
     build_fixture_report,
 )
+
+from global_economic_news_intelligence.application.synthetic_report_service import (
+    SyntheticReportAppendService,
+)
+from global_economic_news_intelligence.domain.contracts import (
+    CommandMetadata,
+    CommitResult,
+    UnitOfWork,
+)
+from global_economic_news_intelligence.exceptions import ErrorCode, GeniError
 
 
 def _fixtures():
