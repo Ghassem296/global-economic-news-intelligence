@@ -687,11 +687,9 @@ async def main():
     await connection.execute(f'SET search_path TO "{schema}"')
     key = os.environ["GENI_POC_IDEMPOTENCY_KEY"]
     await connection.execute(
-        """
-        INSERT INTO idempotency_records
-            (operation_scope, idempotency_key, request_fingerprint, state, completed_at)
-        VALUES ('article.persist', %s, 'same-request', 'CLAIMED', NULL)
-        """,
+        "INSERT INTO idempotency_records "
+        "(operation_scope, idempotency_key, request_fingerprint, state, completed_at) "
+        "VALUES ('article.persist', %s, 'same-request', 'CLAIMED', NULL)",
         (key,),
     )
     await connection.execute(
