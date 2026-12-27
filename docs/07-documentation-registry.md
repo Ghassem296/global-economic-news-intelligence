@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.41
+**Version:** 16.42
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -1147,3 +1147,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.41):** Synchronizes the registry self-version and inspected baseline SHA with the latest exact-main ADR evidence update. Registers GENI-ADR-005 v4.5, GENI-ADR-016 v1.3, ADR Registry v1.55, and PoC protocol v1.42. The exact-main PostgreSQL PoC remains disposable evidence (88 tests, 18 PoC-only migrations); both ADRs remain Proposed and production qualification remains incomplete.
+
+
+**Revision Note (v16.42):** Synchronizes GENI-READY-016 v5.77 and GENI-AUDIT-018 v2.28 with exact-main commit `6ea343f5576f4b2df0e30bf8a295c196028ec314`. Application CI `52094859542` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52094859477` succeeded; PostgreSQL 18.7 / Python 3.15 disposable PoC `52094859544` passed 88 tests and uploaded artifact `17969944206` (SHA-256 `0af2b5c29057dd81c2c7c6d5ff055d361a7807ac2cb607dc73ca7c88d796ca80`). Registers the current exact-commit evidence; the PostgreSQL result remains disposable PoC evidence only. No ADR acceptance, rights authorization, production qualification, or capability activation is implied.
