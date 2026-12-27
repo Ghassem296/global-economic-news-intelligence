@@ -3,12 +3,12 @@
 **Project:** Global Economic News Intelligence  
 **ADR ID:** GENI-ADR-020  
 **Title:** Data Protection, Privacy Processing Authorization, and Data Subject Rights Architecture  
-**Status:** Proposed  
-**Version:** 1.3  
+**Status:** Accepted
+**Version:** 1.4
 **Date:** 2026-11-27  
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
-**Approved By:** Not yet approved
+**Approved By:** Project Owner
 
 ---
 
@@ -80,11 +80,11 @@ This separation prevents publisher licensing from being mistaken for permission 
 
 ## 7. Final Decision
 
-**Selected Alternative:** Pending formal approval  
-**Decision Status:** Proposed  
+**Selected Alternative:** The recommended alternative in Section 6, accepted by the Project Owner on 2026-12-27; unselected configuration and operational parameters remain open.
+**Decision Status:** Accepted
 **Decision Owner:** Project Owner  
 **Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approval Date:** 2026-12-27
 
 **Decision Rationale:** Section 6 contains the recommendation. No production personal-data processing is authorized by this proposal.
 
@@ -221,3 +221,14 @@ Reconsider if legal review changes the applicable roles/rights, provider capabil
 | 1.3 | 2026-11-27 | Proposed | Completes the standard consequences and impact subsections, separates related ADRs from affected documents, and records explicit component/data-contract impacts without authorizing production processing. | AI Architecture Assistant |
 
 **End of ADR**
+
+
+### Approval Record
+
+**Approval Record — 2026-12-27**
+
+- **Decision:** Accepted.
+- **Decision authority:** Project Owner.
+- **Approval basis:** Explicit Project Owner instruction in this conversation: approve the ADRs and proceed without further approval prompts.
+- **Scope:** Acceptance applies to the architectural direction and constraints recorded in this ADR, including its explicit fail-closed boundaries and non-goals. It does not constitute implementation completion, production readiness, legal advice or legal compliance certification, a third-party licence or authorization, a provider contract, an operational SLO/workload selection, or activation of gated capabilities.
+- **Open inputs:** Any explicitly unresolved provider, jurisdiction, retention, workload, threshold, authorization, cost, or operational parameter remains unset and must be resolved through its stated gate before the dependent capability is enabled.

@@ -4,7 +4,7 @@
 **Owner:** Project Owner  
 **Document:** Architecture Decision Records Registry  
 **Document ID:** GENI-ADR-REGISTRY-001  
-**Version:** 1.55
+**Version:** 1.56
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -111,30 +111,30 @@ These are separate properties and must not be confused.
 
 ### 4.1 Individual ADR Documents
 
-The following twenty individual ADR documents are committed to the published main branch. All twenty have status Proposed; none is an approved architectural decision.
+The following twenty individual ADR documents are committed to the published main branch. All twenty have status Accepted by the Project Owner as of 2026-12-27; implementation and production authorization remain separate.
 
 | ADR ID | Title | Document Availability | Decision Status | Repository Path |
 |---|---|---|---|---|
-| GENI-ADR-001 | Event-Centric Intelligence Architecture | Published | Proposed | `decisions/GENI-ADR-001-event-centric-intelligence-architecture.md` |
-| GENI-ADR-002 | Article Deduplication and Event Matching Separation | Published | Proposed | `decisions/GENI-ADR-002-article-deduplication-and-event-matching.md` |
-| GENI-ADR-003 | Economic Intelligence as the Primary Editorial Focus | Published | Proposed | `decisions/GENI-ADR-003-economic-intelligence-as-primary-editorial-focus.md` |
-| GENI-ADR-004 | Publication Decisions, Quality Gates, and Automated Publishing Policy | Published | Proposed | `decisions/GENI-ADR-004-publication-decisions-quality-gates-and-automated-publishing-policy.md` |
-| GENI-ADR-005 | Initial Persistence Technology and Migration Strategy | Published | Proposed | `decisions/GENI-ADR-005-initial-persistence-technology-and-migration-strategy.md` |
-| GENI-ADR-006 | Provider-Independent LLM Execution Architecture | Published | Proposed | `decisions/GENI-ADR-006-provider-independent-llm-execution-architecture.md` |
-| GENI-ADR-007 | Deterministic Workflows and Selective Agent Reasoning | Published | Proposed | `decisions/GENI-ADR-007-deterministic-workflows-and-selective-agent-reasoning.md` |
-| GENI-ADR-008 | Evidence Provenance and Uncertainty Representation | Published | Proposed | `decisions/GENI-ADR-008-evidence-provenance-and-uncertainty-representation.md` |
-| GENI-ADR-009 | Near-Real-Time News Acquisition Strategy | Published | Proposed | `decisions/GENI-ADR-009-near-real-time-news-acquisition-strategy.md` |
-| GENI-ADR-010 | Phased Text, Audio, and Video Delivery | Published | Proposed | `decisions/GENI-ADR-010-phased-text-audio-and-video-delivery.md` |
-| GENI-ADR-011 | Event Identity, Matching, Continuation, Merging, and Splitting | Published | Proposed | `decisions/GENI-ADR-011-event-identity-matching-continuation-merging-and-splitting.md` |
-| GENI-ADR-012 | Semantic Retrieval, Similarity Calculation, and Embedding Storage | Published | Proposed | `decisions/GENI-ADR-012-semantic-retrieval-similarity-calculation-and-embedding-storage.md` |
-| GENI-ADR-013 | News Content Access, Full-Text Retention, Licensing, and Republishing | Published | Proposed | `decisions/GENI-ADR-013-news-content-access-full-text-retention-licensing-and-republishing.md` |
-| GENI-ADR-014 | Human Review, Corrections, and Withdrawals | Published | Proposed | `decisions/GENI-ADR-014-human-review-corrections-and-withdrawals.md` |
-| GENI-ADR-015 | Market Data Integration and Economic Impact Classification | Published | Proposed | `decisions/GENI-ADR-015-market-data-integration-and-economic-impact-classification.md` |
-| GENI-ADR-016 | Persistence, Async Execution, Idempotency, and Recovery | Published | Proposed | `decisions/GENI-ADR-016-persistence-async-execution-idempotency-and-recovery.md` |
-| GENI-ADR-017 | LLM Budgets, Usage Tracking, and Evaluation Strategy | Published | Proposed | `decisions/GENI-ADR-017-llm-budgets-usage-tracking-and-evaluation-strategy.md` |
-| GENI-ADR-018 | Multilingual Source Processing, Translation, and Language Policy | Published | Proposed | `decisions/GENI-ADR-018-multilingual-source-processing-translation-and-language-policy.md` |
-| GENI-ADR-019 | Event Importance, Economic Relevance, and Economic Impact Assessment Methodology | Published | Proposed | `decisions/GENI-ADR-019-event-importance-economic-relevance-and-economic-impact-assessment-methodology.md` |
-| GENI-ADR-020 | Data Protection, Privacy Processing Authorization, and Data Subject Rights Architecture | Published | Proposed | `decisions/GENI-ADR-020-data-protection-privacy-processing-authorization-and-data-subject-rights.md` |
+| GENI-ADR-001 | Event-Centric Intelligence Architecture | Published | Accepted | `decisions/GENI-ADR-001-event-centric-intelligence-architecture.md` |
+| GENI-ADR-002 | Article Deduplication and Event Matching Separation | Published | Accepted | `decisions/GENI-ADR-002-article-deduplication-and-event-matching.md` |
+| GENI-ADR-003 | Economic Intelligence as the Primary Editorial Focus | Published | Accepted | `decisions/GENI-ADR-003-economic-intelligence-as-primary-editorial-focus.md` |
+| GENI-ADR-004 | Publication Decisions, Quality Gates, and Automated Publishing Policy | Published | Accepted | `decisions/GENI-ADR-004-publication-decisions-quality-gates-and-automated-publishing-policy.md` |
+| GENI-ADR-005 | Initial Persistence Technology and Migration Strategy | Published | Accepted | `decisions/GENI-ADR-005-initial-persistence-technology-and-migration-strategy.md` |
+| GENI-ADR-006 | Provider-Independent LLM Execution Architecture | Published | Accepted | `decisions/GENI-ADR-006-provider-independent-llm-execution-architecture.md` |
+| GENI-ADR-007 | Deterministic Workflows and Selective Agent Reasoning | Published | Accepted | `decisions/GENI-ADR-007-deterministic-workflows-and-selective-agent-reasoning.md` |
+| GENI-ADR-008 | Evidence Provenance and Uncertainty Representation | Published | Accepted | `decisions/GENI-ADR-008-evidence-provenance-and-uncertainty-representation.md` |
+| GENI-ADR-009 | Near-Real-Time News Acquisition Strategy | Published | Accepted | `decisions/GENI-ADR-009-near-real-time-news-acquisition-strategy.md` |
+| GENI-ADR-010 | Phased Text, Audio, and Video Delivery | Published | Accepted | `decisions/GENI-ADR-010-phased-text-audio-and-video-delivery.md` |
+| GENI-ADR-011 | Event Identity, Matching, Continuation, Merging, and Splitting | Published | Accepted | `decisions/GENI-ADR-011-event-identity-matching-continuation-merging-and-splitting.md` |
+| GENI-ADR-012 | Semantic Retrieval, Similarity Calculation, and Embedding Storage | Published | Accepted | `decisions/GENI-ADR-012-semantic-retrieval-similarity-calculation-and-embedding-storage.md` |
+| GENI-ADR-013 | News Content Access, Full-Text Retention, Licensing, and Republishing | Published | Accepted | `decisions/GENI-ADR-013-news-content-access-full-text-retention-licensing-and-republishing.md` |
+| GENI-ADR-014 | Human Review, Corrections, and Withdrawals | Published | Accepted | `decisions/GENI-ADR-014-human-review-corrections-and-withdrawals.md` |
+| GENI-ADR-015 | Market Data Integration and Economic Impact Classification | Published | Accepted | `decisions/GENI-ADR-015-market-data-integration-and-economic-impact-classification.md` |
+| GENI-ADR-016 | Persistence, Async Execution, Idempotency, and Recovery | Published | Accepted | `decisions/GENI-ADR-016-persistence-async-execution-idempotency-and-recovery.md` |
+| GENI-ADR-017 | LLM Budgets, Usage Tracking, and Evaluation Strategy | Published | Accepted | `decisions/GENI-ADR-017-llm-budgets-usage-tracking-and-evaluation-strategy.md` |
+| GENI-ADR-018 | Multilingual Source Processing, Translation, and Language Policy | Published | Accepted | `decisions/GENI-ADR-018-multilingual-source-processing-translation-and-language-policy.md` |
+| GENI-ADR-019 | Event Importance, Economic Relevance, and Economic Impact Assessment Methodology | Published | Accepted | `decisions/GENI-ADR-019-event-importance-economic-relevance-and-economic-impact-assessment-methodology.md` |
+| GENI-ADR-020 | Data Protection, Privacy Processing Authorization, and Data Subject Rights Architecture | Published | Accepted | `decisions/GENI-ADR-020-data-protection-privacy-processing-authorization-and-data-subject-rights.md` |
 
 **Publication terminology:**
 
@@ -153,7 +153,7 @@ The existence of an ADR file does not imply that its implementation is complete.
 
 All twenty registered decision topics currently have individual ADR files in published main branch. There are no remaining uncreated topics in the current registry.
 
-Document publication does not imply approval. All twenty ADRs remain Proposed pending explicit Project Owner decisions.
+Document publication does not itself imply approval. All twenty ADRs are Accepted by the Project Owner as of 2026-12-27; implementation and production authorization remain separate.
 
 ### 4.3 Inventory Rules
 
@@ -384,9 +384,9 @@ At the time of this revision:
 - The ADR registry exists.
 - Twenty architectural decision topics are registered.
 - All twenty individual ADR documents are committed to the published main branch.
-- All twenty ADRs have Proposed status.
+- All twenty ADRs have Accepted status, with individual approval records dated 2026-12-27.
 - No registered decision topic remains without an individual ADR document in this branch.
-- No individual ADR is currently recorded as Accepted in this registry.
+- All twenty individual ADRs are recorded as Accepted in this registry.
 - No claim of implementation completion is implied by the existence or publication of an ADR.
 
 The registry must be updated as ADR documents are revised, reviewed, accepted, rejected, superseded, or withdrawn.
@@ -399,7 +399,7 @@ This registry is an inventory and planning tool.
 
 It does not independently approve architectural decisions, authorize implementation, or replace the Project Owner's decision authority.
 
-The distinction between an identified decision topic, an ADR that has not yet been created, a published Proposed ADR, an Accepted ADR, and an implemented decision must be preserved throughout the project lifecycle.
+The distinction between an identified decision topic, an ADR that has not yet been created, an Accepted ADR, and an implemented decision must be preserved throughout the project lifecycle.
 
 The registry is the central reference for ADR inventory and status tracking. Individual ADR documents remain the authoritative records for their respective decision contexts, rationale, consequences, and approval history.
 
@@ -488,3 +488,6 @@ The registry is the central reference for ADR inventory and status tracking. Ind
 
 
 **Revision Note (v1.55):** Synchronizes GENI-ADR-005 v4.5 with PoC protocol GENI-ADR-005-POC-001 v1.42 and its latest exact-main 88-test / 18-migration PostgreSQL 18.7 run `52094170988` (artifact `17969039258`). GENI-ADR-005 and GENI-ADR-016 remain Proposed; all twenty ADRs remain Proposed and no production qualification or approval is implied.
+
+
+**Revision Note (v1.56):** Records the Project Owner's explicit approval dated 2026-12-27 for all twenty ADRs. Every individual ADR carries an Accepted status, incremented document version, approval date/authority, and a scope-limited approval record. Acceptance does not imply implementation completion or production authorization; legal, privacy, rights, operational, security, workload, SLO, and release gates remain separate.

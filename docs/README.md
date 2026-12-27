@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.39
+**Version:** 1.40
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -753,3 +753,6 @@ A documentation baseline should be approved only after these checks have been co
 
 
 **Revision Note (v1.39):** Reflects GENI-OPS-013 v1.15's source-identity-aligned synthetic benchmark protocol and the latest 113-test PostgreSQL PoC validation. No benchmark performance result is asserted.
+
+
+**Revision Note (v1.40):** Updates the documentation index after the Project Owner's 2026-12-27 approval of all twenty ADRs. The ADR registry and individual decision records are authoritative for approval status; this index does not imply implementation completion or production authorization.

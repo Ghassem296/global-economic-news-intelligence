@@ -3,13 +3,13 @@
 **Project:** Global Economic News Intelligence  
 **ADR ID:** GENI-ADR-011  
 **Title:** Event Identity, Matching, Continuation, Merging, and Splitting  
-**Status:** Proposed  
-**Version:** 1.15  
+**Status:** Accepted
+**Version:** 1.16
 **Date:** 2026-11-18  
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
 ---
 
@@ -684,7 +684,7 @@ This ADR is currently **Proposed**.
 
 **Selected Alternative:** Not yet formally selected.
 
-**Decision Status:** Proposed
+**Decision Status:** Accepted
 
 **Decision Owner:** Project Owner
 
@@ -1053,3 +1053,14 @@ Such measurements must be obtained through a representative evaluation dataset b
 **Revision Note (v1.13):** Cross-references the gated GENI-IMPL-015 §10.17 application contract and GENI-DATA-003 §13.2 ProcessingStep reconciliation mapping. Clarifies Event/EventHistory/operation repository ownership, downstream completion requirements, and the GENI-ADR-014 review-handoff dependency. ADR status remains Proposed; no merge/split execution or production authorization is implied.
 
 **Revision Note (v1.14):** Aligns the core identity transaction with GENI-DATA-003 §13.2 and GENI-IMPL-015 §10.17 by requiring initial durable reconciliation work to be typed ProcessingStep records committed in the same UnitOfWork; removes the ambiguous parallel outbox/work-queue implication. ADR status remains Proposed; no merge/split execution or production authorization is implied.
+
+
+### Approval Record
+
+**Approval Record — 2026-12-27**
+
+- **Decision:** Accepted.
+- **Decision authority:** Project Owner.
+- **Approval basis:** Explicit Project Owner instruction in this conversation: approve the ADRs and proceed without further approval prompts.
+- **Scope:** Acceptance applies to the architectural direction and constraints recorded in this ADR, including its explicit fail-closed boundaries and non-goals. It does not constitute implementation completion, production readiness, legal advice or legal compliance certification, a third-party licence or authorization, a provider contract, an operational SLO/workload selection, or activation of gated capabilities.
+- **Open inputs:** Any explicitly unresolved provider, jurisdiction, retention, workload, threshold, authorization, cost, or operational parameter remains unset and must be resolved through its stated gate before the dependent capability is enabled.

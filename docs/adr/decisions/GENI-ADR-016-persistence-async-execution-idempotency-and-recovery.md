@@ -3,14 +3,14 @@
 **Project:** Global Economic News Intelligence  
 **ADR ID:** GENI-ADR-016  
 **Title:** Persistence, Async Execution, Idempotency, and Recovery  
-**Status:** Proposed  
-**Version:** 1.3  
+**Status:** Accepted
+**Version:** 1.4
 **Date:** 2026-11-18
-**Last Updated:** 2026-12-27  
+**Last Updated:** 2026-12-27
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
 ---
 
@@ -159,8 +159,8 @@ A recommendation is not an approval. The Project Owner must explicitly accept or
 
 ## 7. Final Decision
 
-**Selected Alternative:** Pending formal approval  
-**Decision Status:** Proposed  
+**Selected Alternative:** The recommended alternative in Section 6, accepted by the Project Owner on 2026-12-27; unselected configuration and operational parameters remain open.
+**Decision Status:** Accepted
 **Decision Owner:** Project Owner  
 **Approved By:** Not yet approved  
 **Approval Date:** N/A
@@ -330,3 +330,14 @@ External legal, provider, and empirical evidence must be added during formal rev
 | 1.3 | 2026-12-27 | Proposed | Records exact-main PostgreSQL 18.7 / Python 3.15 disposable PoC evidence (88 tests) while preserving the Proposed status and all production execution/recovery gates. | AI Architecture Assistant |
 
 **End of ADR**
+
+
+### Approval Record
+
+**Approval Record — 2026-12-27**
+
+- **Decision:** Accepted.
+- **Decision authority:** Project Owner.
+- **Approval basis:** Explicit Project Owner instruction in this conversation: approve the ADRs and proceed without further approval prompts.
+- **Scope:** Acceptance applies to the architectural direction and constraints recorded in this ADR, including its explicit fail-closed boundaries and non-goals. It does not constitute implementation completion, production readiness, legal advice or legal compliance certification, a third-party licence or authorization, a provider contract, an operational SLO/workload selection, or activation of gated capabilities.
+- **Open inputs:** Any explicitly unresolved provider, jurisdiction, retention, workload, threshold, authorization, cost, or operational parameter remains unset and must be resolved through its stated gate before the dependent capability is enabled.

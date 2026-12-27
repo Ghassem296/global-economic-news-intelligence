@@ -2,12 +2,12 @@
 # Architecture Decision Records Governance
 
 **Document ID:** GENI-GOV-005  
-**Version:** 1.8  
+**Version:** 1.9  
 **Status:** Draft — Under Architecture Review  
 **Document Type:** Architecture Decision Management and Governance  
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
-**Last Updated:** 2026-11-18
+**Last Updated:** 2026-12-27
 
 ---
 
@@ -606,9 +606,9 @@ According to the published GitHub `main` branch snapshot inspected on 2026-11-18
 - The ADR registry exists in `main`.
 - Twenty architectural decision topics are registered.
 - All twenty registered topics have individual ADR documents committed to and published in `main`.
-- All twenty individual ADRs have status `Proposed`.
-- No individual ADR is recorded as `Accepted`.
-- Publication does not imply approval or implementation; all twenty proposals remain unapproved.
+- All twenty individual ADRs have status `Accepted`, with approval records dated 2026-12-27.
+- All twenty individual ADRs are recorded as `Accepted`.
+- Publication does not imply implementation; all twenty ADRs are Accepted, while implementation and production qualification remain separate.
 - Architectural descriptions that depend on unresolved ADRs remain provisional where applicable.
 - Implementation must not treat unresolved proposals as finalized architectural decisions.
 
@@ -618,7 +618,7 @@ The governance process becomes effective for an individual decision only when th
 
 ## Privacy Architecture Decision
 
-GENI-ADR-020 defines the proposed cross-cutting architecture for privacy processing authorization, data-subject rights workflows, personal-data lineage, processor governance and derived-data deletion. It is independent of the content-rights decision in GENI-ADR-013. ADR-020 remains Proposed until explicitly approved by the Project Owner. Publication does not authorize production processing or establish legal compliance.
+GENI-ADR-020 defines the proposed cross-cutting architecture for privacy processing authorization, data-subject rights workflows, personal-data lineage, processor governance and derived-data deletion. It is independent of the content-rights decision in GENI-ADR-013. ADR-020 is Accepted as an architectural direction by the Project Owner on 2026-12-27. Acceptance does not select a legal basis, jurisdiction, processor, retention duration, provider, or production intake channel; it does not authorize production personal-data processing or establish legal compliance.
 
 
 **End of Document**
@@ -627,3 +627,5 @@ GENI-ADR-020 defines the proposed cross-cutting architecture for privacy process
 **Version:** 1.8  
 **Status:** Draft — Under Architecture Review  
 **Last Updated:** 2026-11-18
+
+**Revision Note (v1.9):** Records the Project Owner's explicit 2026-12-27 approval of all twenty individual ADRs. Approval is limited to the architectural directions and constraints in each record. Implementation, legal review, source/content rights, privacy authorization, provider selection, operational SLO/workload values, and production activation remain separate gates.

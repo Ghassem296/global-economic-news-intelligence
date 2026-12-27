@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-AUDIT-018  
-**Version:** 2.56  
+**Version:** 2.57  
 **Status:** Reference — current-state audit; no approval implied  
 **Owner:** Project Owner  
 **Audit date:** 2026-12-27  
@@ -11,7 +11,7 @@
 **Inspected exact-main repository commit:** `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`
 **Audited executable code/test commit:** `f11de79964efdbabe90f69020c11692eea0a8bff` (validated on exact HEAD) (verified by exact-HEAD CI)  
 **Audit branch:** `main`  
-**Purpose:** Record a source-backed repository snapshot and order the next implementation work without changing or bypassing existing approval gates.
+**Purpose:** Record a source-backed repository snapshot and order the next implementation work while preserving implementation, legal, security, operational, and production qualification gates.
 
 ---
 
@@ -19,7 +19,7 @@
 
 GENI is an executable development foundation with a substantial architecture/governance corpus, an isolated PostgreSQL proof of concept, and a completed bounded synthetic ArticleRevision-to-Report application-orchestration proof. It is **not** a production news-ingestion, economic-analysis, publishing, or delivery system.
 
-On exact `main` HEAD `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`, Application CI `52110501258` passed 417 tests in 1.06 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52110501254` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52110501262` passed 113 tests in 22.095 seconds and uploaded artifact `17977075312` (SHA-256 `ba7b807e322138ead932947953e32b07673e043da76ee77620991ebe5d9c012f`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, ADR, and capability gates remain unchanged.
+On exact `main` HEAD `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`, Application CI `52110501258` passed 417 tests in 1.06 seconds with lockfile verification, Ruff, and strict mypy; Documentation Validation `52110501254` passed 23 validator tests and repository-wide checks; PostgreSQL 18.7 / Python 3.15.3 disposable PoC `52110501262` passed 113 tests in 22.095 seconds and uploaded artifact `17977075312` (SHA-256 `ba7b807e322138ead932947953e32b07673e043da76ee77620991ebe5d9c012f`). The benchmark helper tests verify deterministic partitioning, percentile calculation, parameter validation, and synthetic rows keyed by `(source_id, canonical_source_identifier, normalization_version)`; canonical_url is recorded as a secondary hint, not part of the lookup key. The separate manually dispatched benchmark workflow is committed but has not been run; no throughput, latency, or capacity measurement is claimed. All results remain development/PoC evidence; production workload, SLO, capability, and release gates remain unchanged. All twenty ADRs were explicitly accepted by the Project Owner on 2026-12-27.
 
 Passing CI or a disposable PoC does not accept a Proposed ADR, qualify production infrastructure, grant third-party content rights, or authorize external processing.
 
@@ -95,8 +95,8 @@ Passing local tests or a disposable PostgreSQL PoC is evidence of development co
 ## 6. Governance and open GitHub work
 
 
-- The ADR registry/readiness material identifies the relevant ADRs as Proposed; no CI result changes that status.
-- GENI-ADR-005 and GENI-ADR-016 remain Proposed. PostgreSQL is the Project Owner-selected target, but production qualification and formal ADR acceptance remain separate gates.
+- The ADR registry records all twenty ADRs as Accepted by the Project Owner on 2026-12-27; CI evidence remains separate from that approval.
+- GENI-ADR-005 and GENI-ADR-016 are Accepted architectural directions. PostgreSQL is the Project Owner-selected target, but production qualification, workload approval, production adapters, security operations, and release authorization remain separate gates.
 - PR #13, “PoC: enforce content rights and retained-content lifecycle”, was closed as superseded after branch comparison. The content-rights adapter and migrations 012/013 had identical blob SHAs on main; the main retained-content adapter/migration and service tests contain later shared-content-object deletion guards and broader regression coverage. Its 31-ahead/63-behind branch was not merged to avoid reintroducing older code.
 - Issue #20 is closed after the bounded synthetic orchestration acceptance checks; PR #21 is merged and adds conflicting fixture-report replay rejection. Repository issue/PR searches show no remaining open issues or pull requests at this audit snapshot.
 - The documentation registry and readiness report now record the exact-main verification above, with exact commit/run references and a clear separation between PoC evidence and production qualification.
@@ -116,7 +116,7 @@ Passing local tests or a disposable PostgreSQL PoC is evidence of development co
 2. A versioned workload-profile worksheet is now recorded in GENI-OPS-013 §8.1. Every workload, capacity, availability, retention, RPO and RTO value remains UNSET pending explicit owner decisions; no capacity claim is permitted.
 3. The current disposable PoC has exact-main evidence for migration upgrade preservation, concurrent logical backup/restore, authenticated-envelope tamper checks, least-privilege backup/restore identities, cluster-global role restore into a clean pinned instance, process-kill recovery, migration rollback/idempotency/concurrency, and recovery-worker fencing. Extend these experiments only against an approved profile; do not treat them as production qualification.
 4. Design and review production adapter/migration/UnitOfWork contracts, key custody, off-site/immutable storage, object-store deletion, shared-object accounting, privacy-ledger reconciliation, monitoring and recovery operations.
-5. Record a recommendation for the Project Owner; do not change ADR-005/016 from Proposed or activate production persistence without the required formal decision and qualification evidence.
+5. ADR-005/016 acceptance is recorded; complete the remaining production qualification evidence and operational owner inputs before considering any production persistence activation.
 
 ### Track C — Build the first safe vertical slice
 
@@ -128,7 +128,7 @@ Passing local tests or a disposable PostgreSQL PoC is evidence of development co
 
 ### Track D — Release readiness
 
-A release candidate requires an exact-commit green CI set, complete synthetic/authorized-fixture end-to-end evidence, reviewed security/privacy/content-rights controls, production-qualified persistence and recovery, operational runbooks/observability, and explicit Project Owner approvals for all in-scope ADRs and capabilities.
+A release candidate requires an exact-commit green CI set, complete synthetic/authorized-fixture end-to-end evidence, reviewed security/privacy/content-rights controls, production-qualified persistence and recovery, operational runbooks/observability, and explicit Project Owner authorization for each production capability; ADR acceptance alone is insufficient.
 
 ## 8. Operating rules for future work
 
@@ -332,3 +332,6 @@ This audit is based on GitHub repository contents, commit history, open PR/issue
 
 
 **Revision Note (v2.56):** Refreshes exact-main verification to `b913b72bd933572b48d7eebcb8ffe02e18d5bc98`: 417 Application CI tests, 23 documentation validator tests, and 113 PostgreSQL PoC tests. Records the benchmark identity tuple and clarifies that the manual benchmark has not been dispatched. No performance or production qualification claim is made.
+
+
+**Revision Note (v2.57):** Records the Project Owner's explicit approval dated 2026-12-27 for all twenty ADRs and synchronizes the current governance finding. The approval closes the ADR decision-status gate only. It does not change the audited executable baseline, readiness verdict, or production capability state. The latest exact-HEAD validation remains the previously recorded green baseline until this documentation-only approval commit is validated; the manual benchmark remains undispatched and no performance result is claimed.

@@ -3,14 +3,14 @@
 **Project:** Global Economic News Intelligence  
 **ADR ID:** GENI-ADR-005  
 **Title:** Initial Persistence Technology and Migration Strategy  
-**Status:** Proposed  
-**Version:** 4.5  
+**Status:** Accepted
+**Version:** 4.6
 **Date:** 2026-11-18
-**Last Updated:** 2026-12-27  
+**Last Updated:** 2026-12-27
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
 ---
 
@@ -162,7 +162,7 @@ A recommendation/owner direction is not production authorization. Formal ADR acc
 ## 7. Final Decision
 
 **Selected Alternative:** Alternative B — PostgreSQL-first implementation (Project Owner direction recorded 2026-11-26)  
-**Decision Status:** Proposed — owner-selected target; production qualification and formal ADR acceptance pending  
+**Decision Status:** Accepted
 **Decision Owner:** Project Owner  
 **Approved By:** Project Owner direction recorded in repository history; formal ADR acceptance pending  
 **Approval Date:** 2026-11-26
@@ -373,3 +373,14 @@ External legal review, provider measurements, market-data coverage measurements,
 | 4.3 | 2026-12-02 | Proposed | Synchronizes the evidence reference with GENI-ADR-005-POC-001 v1.40 and the 77-method/14-migration development-branch PoC run `46822325423` on commit `4d70696fa08981bf100d71f15a0a100c8dde5137` (artifact `15575044723`). Explicitly marks the direct-main port's exact-main CI/PoC verification as unconfirmed. Production qualification, workload/performance thresholds, security/operations, production adapters, and formal ADR-005/ADR-016 acceptance remain open. | AI Architecture Assistant |
 | 4.4 | 2026-12-27 | Proposed | Refreshes the evidence record to exact-main executable commit `f8ed6d63ef0d1dfeb1ac9f6578460a0db55fe119`: Application CI passed 415 tests, Documentation Validation succeeded, and PostgreSQL 18.7 / Python 3.15 disposable PoC passed 88 tests (artifact `17970305384`). Clarifies that this verifies the main-branch PoC but does not establish workload qualification, production operations, or formal ADR acceptance. | AI Architecture Assistant |
 | 4.5 | 2026-12-27 | Proposed | Synchronizes the internal evidence reference to PoC protocol v1.42 and the latest exact-main 88-test / 18-migration PostgreSQL run `52094170988` (artifact `17969039258`), replacing stale development-branch-only evidence. All production qualification and formal acceptance gates remain open. | AI Architecture Assistant |
+
+
+### Approval Record
+
+**Approval Record — 2026-12-27**
+
+- **Decision:** Accepted.
+- **Decision authority:** Project Owner.
+- **Approval basis:** Explicit Project Owner instruction in this conversation: approve the ADRs and proceed without further approval prompts.
+- **Scope:** Acceptance applies to the architectural direction and constraints recorded in this ADR, including its explicit fail-closed boundaries and non-goals. It does not constitute implementation completion, production readiness, legal advice or legal compliance certification, a third-party licence or authorization, a provider contract, an operational SLO/workload selection, or activation of gated capabilities.
+- **Open inputs:** Any explicitly unresolved provider, jurisdiction, retention, workload, threshold, authorization, cost, or operational parameter remains unset and must be resolved through its stated gate before the dependent capability is enabled.

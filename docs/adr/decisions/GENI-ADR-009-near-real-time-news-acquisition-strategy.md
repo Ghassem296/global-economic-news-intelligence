@@ -3,13 +3,13 @@
 **Project:** Global Economic News Intelligence  
 **ADR ID:** GENI-ADR-009  
 **Title:** Near-Real-Time News Acquisition Strategy  
-**Status:** Proposed  
-**Version:** 1.0  
+**Status:** Accepted
+**Version:** 1.1
 **Date:** 2026-11-18  
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
 ---
 
@@ -149,13 +149,13 @@ A recommendation is not an approval. The Project Owner must explicitly accept or
 
 ## 7. Final Decision
 
-**Selected Alternative:** Pending formal approval  
-**Decision Status:** Proposed  
+**Selected Alternative:** The recommended alternative in Section 6, accepted by the Project Owner on 2026-12-27; unselected configuration and operational parameters remain open.
+**Decision Status:** Accepted
 **Decision Owner:** Project Owner  
 **Approved By:** Not yet approved  
 **Approval Date:** N/A
 
-**Decision Rationale:** Pending formal review; see Section 6 for the recommendation.
+**Decision Rationale:** The Project Owner explicitly accepted the recommended architectural direction in Section 6 on 2026-12-27. The rationale and trade-offs recorded in Sections 5–6 remain authoritative; acceptance does not resolve separately identified operational, legal, or numeric policy inputs.
 
 **Conditions or Restrictions:**
 - Keep this ADR Proposed until explicit approval is recorded.
@@ -301,3 +301,14 @@ External legal, provider, and measured performance evidence must be added where 
 | 1.0 | 2026-11-18 | Proposed | Expanded ADR proposal prepared for architecture review | AI Architecture Assistant |
 
 **End of ADR**
+
+
+### Approval Record
+
+**Approval Record — 2026-12-27**
+
+- **Decision:** Accepted.
+- **Decision authority:** Project Owner.
+- **Approval basis:** Explicit Project Owner instruction in this conversation: approve the ADRs and proceed without further approval prompts.
+- **Scope:** Acceptance applies to the architectural direction and constraints recorded in this ADR, including its explicit fail-closed boundaries and non-goals. It does not constitute implementation completion, production readiness, legal advice or legal compliance certification, a third-party licence or authorization, a provider contract, an operational SLO/workload selection, or activation of gated capabilities.
+- **Open inputs:** Any explicitly unresolved provider, jurisdiction, retention, workload, threshold, authorization, cost, or operational parameter remains unset and must be resolved through its stated gate before the dependent capability is enabled.

@@ -3,13 +3,13 @@
 **Project:** Global Economic News Intelligence  
 **ADR ID:** GENI-ADR-013  
 **Title:** News Content Access, Full-Text Retention, Licensing, and Republishing  
-**Version:** 1.7
-**Status:** Proposed  
+**Version:** 1.8
+**Status:** Accepted
 **Date:** 2026-11-18
 **Decision Owner:** Project Owner  
 **Prepared By:** AI Architecture Assistant  
-**Approved By:** Not yet approved  
-**Approval Date:** N/A
+**Approved By:** Project Owner
+**Approval Date:** 2026-12-27
 
 ---
 
@@ -804,7 +804,7 @@ This ADR is currently **Proposed**.
 
 **Selected Alternative:** Alternative C is the Project Owner's selected architectural direction. Formal ADR acceptance remains pending.
 
-**Decision Status:** Proposed
+**Decision Status:** Accepted
 
 **Decision Owner:** Project Owner
 
@@ -1205,3 +1205,13 @@ Source-specific rights and legal requirements must be verified before production
 **File:** `GENI-ADR-013-news-content-access-full-text-retention-licensing-and-republishing.md`  
 **Version:** 1.7  
 **Status:** Proposed
+
+### Approval Record
+
+**Approval Record — 2026-12-27**
+
+- **Decision:** Accepted.
+- **Decision authority:** Project Owner.
+- **Approval basis:** Explicit Project Owner instruction in this conversation: approve the ADRs and proceed without further approval prompts.
+- **Scope:** Acceptance applies to the architectural direction and constraints recorded in this ADR, including its explicit fail-closed boundaries and non-goals. It does not constitute implementation completion, production readiness, legal advice or legal compliance certification, a third-party licence or authorization, a provider contract, an operational SLO/workload selection, or activation of gated capabilities.
+- **Open inputs:** Any explicitly unresolved provider, jurisdiction, retention, workload, threshold, authorization, cost, or operational parameter remains unset and must be resolved through its stated gate before the dependent capability is enabled.
