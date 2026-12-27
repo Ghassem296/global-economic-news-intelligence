@@ -4,7 +4,7 @@
 **Project:** Global Economic News Intelligence  
 **Owner:** Project Owner  
 **Document ID:** GENI-DOC-INDEX-001  
-**Version:** 1.44
+**Version:** 1.45
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -726,7 +726,7 @@ A documentation baseline should be approved only after these checks have been co
 
 **Document ID:** `GENI-DOC-INDEX-001`  
 **Document:** `docs/README.md`  
-**Version:** 1.44  
+**Version:** 1.45  
 **Status:** Draft — Under Documentation Review  
 **Last Updated:** 2026-12-27
 
@@ -761,10 +761,13 @@ A documentation baseline should be approved only after these checks have been co
 **Revision Note (v1.41):** Synchronizes the first-slice implementation contract inventory to GENI-IMPL-015 v4.47 and records that all twenty ADRs have been accepted by the Project Owner. Production qualification and capability activation remain independently gated.
 
 
-**Revision Note (v1.42):** Refreshes the current-state audit reference to GENI-AUDIT-018 v2.58 and records exact-main verification on `76e0f313b2c6809bc831c6f60e2059a00b654799`. The audit distinguishes the verified development/PoC baseline from unresolved DTO, authorization, rights, privacy, and production qualification gates.
+**Revision Note (v1.42):** Refreshes the current-state audit reference to GENI-AUDIT-018 v2.59 and records exact-main verification on `76e0f313b2c6809bc831c6f60e2059a00b654799`. The audit distinguishes the verified development/PoC baseline from unresolved DTO, authorization, rights, privacy, and production qualification gates.
 
 
 **Revision Note (v1.43):** Synchronizes the registry self-reference to GENI-GOV-007 v16.81 and preserves GENI-AUDIT-018 v2.58 as the current verified audit snapshot. Footer metadata is aligned with the document header.
 
 
 **Revision Note (v1.44):** Synchronizes the controlled index version after the registry update to GENI-GOV-007 v16.82. The exact-main audit and verified workflow evidence remain recorded in GENI-AUDIT-018 v2.58.
+
+
+**Revision Note (v1.45):** Updates the current audit reference to GENI-AUDIT-018 v2.59 and synchronizes the documentation registry to GENI-GOV-007 v16.83. The accepted PostgreSQL target decision remains separate from production qualification and capability activation.
