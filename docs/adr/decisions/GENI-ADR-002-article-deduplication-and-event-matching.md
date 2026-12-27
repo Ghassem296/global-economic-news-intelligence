@@ -996,6 +996,7 @@ The proposal is based on the internal architecture and domain requirements liste
 | 1.7 | 2026-11-24 | Proposed | Reorganized the ADR to the standard 14-section template while preserving detailed design as subsections; added qualitative option evaluation and explicit acceptance criteria. | AI Architecture Assistant |
 | 1.8 | 2026-11-27 | Proposed | Completes the Section 9 impact structure, separates affected documents from related ADRs, and makes dependency relationships explicit without implying approval. | AI Architecture Assistant |
 | 1.9 | 2026-11-27 | Proposed | Aligns the Section 8.3 heading with the ADR template and uses singular, semantically precise relationship types in the Related ADRs table. | AI Architecture Assistant |
+| 1.10 | 2026-12-27 | Accepted | Records the Project Owner's acceptance of this architectural direction; production and capability gates remain separate. | Project Owner |
 
 **End of ADR-002**
 
