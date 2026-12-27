@@ -2,7 +2,7 @@
 
 **Project:** Global Economic News Intelligence  
 **Document ID:** GENI-GOV-007  
-**Version:** 16.49
+**Version:** 16.50
 **Status:** Proposed — Pending Project Owner Approval  
 **Owner:** Project Owner  
 **Last Updated:** 2026-12-27  
@@ -179,7 +179,7 @@ The version column is a repository snapshot. It must be refreshed whenever a lis
 | Document ID | Document | Repository Path | Actual Version | Lifecycle Status | Publication State | Owner | Last Updated | Approval Reference |
 |---|---|---|---:|---|---|---|---|---|
 | GENI-GOV-006 | Documentation Governance and Change Management | `docs/06-documentation-governance-and-change-management.md` | 1.4 | Proposed — Pending Project Owner Approval | Published | Project Owner | 2026-11-18 | Pending Project Owner approval |
-| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.49 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
+| GENI-GOV-007 | Documentation Registry | `docs/07-documentation-registry.md` | 16.50 | Proposed — Pending Project Owner Approval | Published on main | Project Owner | 2026-12-27 | Pending Project Owner approval |
 | GENI-DOC-INDEX-001 | Documentation Index | `docs/README.md` | 1.32 | Draft — Under Documentation Review | Published on audit branch; snapshot references main | Project Owner | 2026-12-11 | Pending documentation review |
 | GENI-ADR-REGISTRY-001 | ADR Registry | `docs/adr/README.md` | 1.55 | Draft — Under Documentation Review | Published | Project Owner | 2026-12-27 | Pending documentation review |
 | GENI-AUDIT-018 | Current-State Audit and Execution Plan | `docs/18-current-state-audit-and-execution-plan.md` | 2.35 | Reference — current-state audit; no approval implied | Published on main | Project Owner | 2026-12-27 | No approval implied |
@@ -1171,3 +1171,6 @@ Every controlled document and architectural decision must retain its own lifecyc
 
 
 **Revision Note (v16.49):** Registers GENI-AUDIT-018 v2.35 and GENI-READY-016 v5.84. The executable baseline `14dd5194b280ba0742eb904a8606cdd2ebd20dda` adds PoC migration 019 and test 45 for expiring external-operation leases and fencing-token rejection of a superseded worker. Application CI `52099302695` passed 415 tests; Documentation Validation `52099302711` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `52099302694` passed 95 tests in 22.814 seconds and uploaded artifact `17971229827`. This remains isolated PoC evidence only; it does not imply a production worker, automated recovery, provider-specific reconciliation, external exactly-once behavior, ADR approval, or production readiness.
+
+
+**Revision Note (v16.50):** Registers GENI-AUDIT-018 v2.36 and GENI-READY-016 v5.85 against executable code/test commit `55608fcc6e16185a6fcd74f52ca4ed731f28364b`. Migration 020 adds atomic external-operation lease claim, renewal, and release primitives; tests 46–49 cover live-lease exclusion, expiry takeover with a monotonic fencing token, stale-owner renew/release rejection, and reconciliation re-leasing without re-execution. Application CI `52100291132` passed 415 tests with lockfile verification, Ruff, and strict mypy; Documentation Validation `52100291118` passed 23 tests; PostgreSQL 18.7 / Python 3.15 disposable PoC `52100291098` passed 99 tests in 16.483 seconds and uploaded artifact `17971893228` (SHA-256 `c414a900a18f4778c06b6a97c25e6d648b505c0dccaab54da41ee207a8f9dfbc`). This remains isolated PoC evidence only; it does not imply a production worker, automated recovery, provider-specific reconciliation, external exactly-once behavior, ADR approval, or production readiness.
